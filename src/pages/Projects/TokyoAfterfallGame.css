@@ -1,0 +1,45 @@
+.taGame {
+    margin: 0;
+}
+
+/* Holds the console's shape while the game loads, so the page does not jump. */
+.taGameStage {
+    min-height: min(620px, 82vh);
+    display: grid;
+    align-items: center;
+}
+
+@media (min-width: 921px) {
+    .taGameStage {
+        aspect-ratio: 2529 / 1078;
+        min-height: 0;
+    }
+}
+
+/* On phones the game uses the full width of the screen. */
+@media (max-width: 920px) {
+    .taGameStage {
+        width: 100vw;
+        margin: 1rem calc(50% - 50vw) 0;
+    }
+}
+
+.taGameLoading {
+    text-align: center;
+    opacity: 0.6;
+}
+
+.taGame figcaption {
+    margin-top: 1rem;
+    font-family: var(--secondary-font);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: #555;
+    text-align: center;
+}
+
+.taGame figcaption a,
+.taGame figcaption a:visited {
+    color: var(--cs-accent-text);
+    text-decoration: underline;
+}

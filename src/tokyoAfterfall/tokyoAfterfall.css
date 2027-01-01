@@ -22,6 +22,9 @@
 }
 .ta-root *, .ta-root *::before { box-sizing: border-box; }
 .ta-root h1, .ta-root h2, .ta-root h3, .ta-root p { margin: 0; font-family: inherit; font-weight: 400; font-size: inherit; color: inherit; letter-spacing: normal; }
+/* The site sets these with !important on small screens, so the game has to as well. */
+.ta-root h1, .ta-root h2, .ta-root p { font-size: inherit !important; }
+.ta-root p { line-height: inherit !important; }
 .ta-root button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; border-radius: 0; }
 .ta-root :focus { outline: none; }
 .ta-root :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
@@ -51,16 +54,16 @@
 
 /* Title */
 .ta-start { position: absolute; inset: 0; font-size: var(--fs); }
-.ta-root .ta-start h1 { position: absolute; inset: 22% 0 auto; text-align: center; text-transform: uppercase; font-size: clamp(34px, 6.2cqw, 110px); line-height: 1.5; color: #ff1a1a; transform: skewX(-9deg); --o: .07em; text-shadow: var(--o) 0 #12060a, calc(var(--o) * -1) 0 #12060a, 0 var(--o) #12060a, 0 calc(var(--o) * -1) #12060a, 0 .15em #12060a; }
+.ta-root .ta-start h1 { position: absolute; inset: 22% 0 auto; text-align: center; text-transform: uppercase; font-size: clamp(24px, max(6.2cqw, min(8.6cqw, 34px)), 110px) !important; line-height: 1.5; color: #ff1a1a; transform: skewX(-9deg); --o: .07em; text-shadow: var(--o) 0 #12060a, calc(var(--o) * -1) 0 #12060a, 0 var(--o) #12060a, 0 calc(var(--o) * -1) #12060a, 0 .15em #12060a; }
 .ta-root .ta-start button { position: absolute; inset: 0; width: 100%; }
 .ta-root .ta-start button:focus-visible { outline: none; }
 .ta-start button span { position: absolute; right: 4.5%; bottom: 17%; font-size: 1.25em; text-shadow: 0 .15em 0 #001014, 0 0 .5em #001014; animation: ta-blink 1.8s steps(1) infinite; }
 .ta-root.is-still .ta-start span { animation: none; }
 @keyframes ta-blink { 70% { opacity: .35; } }
 .ta-title { position: relative; font-size: var(--fs); padding: 8cqw 5.4cqw 24px; height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 3.2em; }
-.ta-title h1 { font-size: 2.3em; line-height: 1.25; text-shadow: 0 .12em 0 #001014; }
+.ta-root .ta-title h1 { font-size: 2.3em !important; line-height: 1.25; text-shadow: 0 .12em 0 #001014; }
 .ta-title .ta-list { text-shadow: 0 .12em 0 #001014; }
-.ta-status { margin-top: auto !important; font-size: max(13px, .8em) !important; color: #dfe7e7; text-shadow: 0 2px 0 #001014; }
+.ta-root .ta-status { margin-top: auto !important; font-size: max(13px, .8em) !important; color: #dfe7e7; text-shadow: 0 2px 0 #001014; }
 .ta-link { text-decoration: underline; }
 
 .ta-list { display: flex; flex-direction: column; align-items: flex-start; gap: .55em; }
@@ -92,7 +95,7 @@
 
 .ta-preview { display: grid; gap: 1.4em; align-content: start; padding-top: .7em; }
 .ta-screen { aspect-ratio: 575 / 252; width: 100%; background: #000; position: relative; }
-.ta-preview p { line-height: 2; color: #dfe5e5; }
+.ta-root .ta-preview p { line-height: 2 !important; color: #dfe5e5; }
 .ta-shot { width: 100%; aspect-ratio: 575 / 252; object-fit: cover; display: block; }
 .ta-play { animation: ta-in .6s ease-out; }
 .ta-root.is-still .ta-play { animation: none; }
@@ -119,7 +122,7 @@
 .ta-corner button { display: inline-flex; }
 .ta-touch { display: none; position: absolute; inset: auto 12px 12px; justify-content: space-between; pointer-events: none; }
 .ta-touch div { display: flex; gap: 8px; }
-.ta-touch span { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; min-width: 54px; height: 60px; padding: 0 6px; display: grid; place-items: center; background: rgba(0, 0, 0, .7); border: 2px solid #fff; }
+.ta-touch span { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; min-width: min(54px, 13.5cqw); height: 60px; padding: 0 min(6px, 1cqw); display: grid; place-items: center; background: rgba(0, 0, 0, .7); border: 2px solid #fff; }
 @media (pointer: coarse) {
     .ta-status:not([role]) { display: none; }
     .ta-touch { display: flex; }
@@ -132,14 +135,14 @@
 .ta-pause { position: absolute; inset: 0; font-size: var(--fs); padding: 8cqw 5.4cqw 24px max(5.4cqw, 36px); display: flex; flex-direction: column; gap: 1.8em; overflow: auto; }
 .ta-root .ta-pause .ta-item { color: #c9d2d2; }
 .ta-root .ta-pause .ta-item:focus { color: #fff; }
-.ta-pause h2 { font-size: 1.6em !important; }
+.ta-root .ta-pause h2 { font-size: 1.6em !important; }
 
 .ta-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @container (max-width: 1000px) {
     .ta-root .ta-row { grid-template-columns: minmax(0, 1fr) 1.4em 13em 1.4em; }
     .ta-split { column-gap: 2.6cqw; }
-    .ta-preview p { line-height: 1.7; }
+    .ta-root .ta-preview p { line-height: 1.7 !important; }
     .ta-preview { gap: 1em; }
 }
 @container (max-width: 780px) {
@@ -151,7 +154,7 @@
     .ta-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); padding: 8px 0 0 20px; align-items: start; gap: 24px; }
     .ta-split { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .ta-preview { grid-row: 1; gap: 12px; padding: 0; }
-    .ta-preview p { line-height: 1.7; }
+    .ta-root .ta-preview p { line-height: 1.7 !important; }
     .ta-hints { gap: 0 20px; padding-top: 8px; }
 }
 @container (max-width: 560px) {
@@ -163,6 +166,6 @@
     .ta-parent { display: none; }
     .ta-corner { right: 12px; top: 33%; }
     .ta-root .ta-row { grid-template-columns: minmax(0, 1fr) 2em 8em 2em; }
-    .ta-root .ta-title h1 { font-size: 1.9em; }
+    .ta-root .ta-title h1 { font-size: 1.9em !important; }
 }
 @media (prefers-contrast: more) { .ta-root { --dim: #dde3e3; } }

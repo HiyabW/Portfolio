@@ -210,7 +210,8 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
                             </Stack>
                         )}
                     </Stack>
-                    {data.hero.videoSrc && (
+                    {data.hero.media && <Box sx={{ mt: "3vw" }}>{data.hero.media}</Box>}
+                    {data.hero.videoSrc && !data.hero.media && (
                         <Box className="csMediaBlock" sx={{ mt: "3vw" }}>
                             <Typography className="csVideoLabel">
                                 {data.hero.videoLabel ?? "Preview"}

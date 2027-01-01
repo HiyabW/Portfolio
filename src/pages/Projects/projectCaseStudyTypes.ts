@@ -12,6 +12,8 @@ export type HeroData = {
     dates: string;
     role: string;
     videoSrc?: string;
+    /** Something to use instead of the video, such as a playable demo. */
+    media?: ReactNode;
     videoLabel?: string;
     buttons?: HeroButton[];
 };

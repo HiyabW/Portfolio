@@ -1,5 +1,6 @@
 import React from "react";
 import type { ProjectCaseStudyData } from "./projectCaseStudyTypes.ts";
+import TokyoAfterfallGame from "./TokyoAfterfallGame.tsx";
 
 const SCREENS = "/images/tokyoAfterfallHifis";
 
@@ -23,8 +24,7 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
         ),
         dates: "Nov 2025 – Dec 2025",
         role: "Product Designer: UX Research · UI Design · Prototyping",
-        videoSrc: "/images/TokyoAfterfallColorAdjustment.mp4",
-        videoLabel: "Accessibility features in play",
+        media: <TokyoAfterfallGame />,
     },
 
     sections: [
