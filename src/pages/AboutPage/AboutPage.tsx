@@ -5,10 +5,10 @@ import useTitle from "../../components/useTitle.ts";
 import "./AboutPage.css";
 
 const numbers = [
+    { value: "4+", label: "years building full-stack software" },
     { value: "~1,500", label: "engineers in the Claude Code workshops I designed and led" },
-    { value: "~40%", label: "lower query latency across hundreds of millions of rows" },
     { value: "5", label: "engineers I onboarded and mentored" },
-    { value: "4", label: "SPOT Awards, plus two more awards for leading delivery" },
+    { value: "6", label: "awards, including four SPOT Awards" },
 ];
 
 const earlier = [
