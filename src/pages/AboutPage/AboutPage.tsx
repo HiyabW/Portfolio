@@ -55,11 +55,21 @@ const skills: { group: string; wide: number; items: Skill[] }[] = [
 // They fill the columns top to bottom, in this order
 const photos = [
     { src: "/images/photo4.webp", width: 724, height: 1086, alt: "A narrow street leading up to a pagoda on a grey day" },
-    { src: "/images/photo1.webp", width: 1086, height: 724, alt: "A freeway running towards a city skyline at sunset" },
+    { src: "/images/photography/stadium.webp", width: 1500, height: 1000, alt: "A packed baseball stadium on a clear afternoon" },
     { src: "/images/photo2.webp", width: 1086, height: 724, alt: "A giant red lantern under a temple gate" },
+    { src: "/images/photography/half-dome.webp", width: 1500, height: 1000, alt: "Half Dome rising over a meadow and pine trees in Yosemite" },
+    { src: "/images/photo1.webp", width: 1086, height: 724, alt: "A freeway running towards a city skyline at sunset" },
+    { src: "/images/photography/cove.webp", width: 1500, height: 1000, alt: "Two people at a rocky cove with a sea arch" },
+    { src: "/images/photography/beach.webp", width: 1500, height: 1000, alt: "A sandy beach and turquoise water seen from a cliff" },
+    { src: "/images/photography/white-dresses.webp", width: 1000, height: 1500, alt: "Two women in white and red embroidered dresses, laughing together" },
     { src: "/images/photo3.webp", width: 1086, height: 724, alt: "Runners racing down a city street" },
-    { src: "/images/photo5.webp", width: 724, height: 1086, alt: "A spire of rock on a beach at dusk" },
+    { src: "/images/photography/meadow-walk.webp", width: 1500, height: 1000, alt: "A person walking through a sunlit meadow under tall pines" },
+    { src: "/images/photography/window-chair.webp", width: 1500, height: 1000, alt: "An armchair and side table by a wall of windows facing a garden" },
     { src: "/images/photo6.webp", width: 1086, height: 724, alt: "Sunset over a rocky shore" },
+    { src: "/images/photo5.webp", width: 724, height: 1086, alt: "A spire of rock on a beach at dusk" },
+    { src: "/images/photography/fallen-log.webp", width: 1500, height: 1000, alt: "A small figure on a huge fallen log at the edge of a forest" },
+    { src: "/images/photography/forest-grass.webp", width: 1000, height: 1500, alt: "Sunlight on tall grass in a green forest" },
+    { src: "/images/photography/lake.webp", width: 1500, height: 1000, alt: "A blue lake with docked boats, framed by flowering bushes" },
 ];
 
 function AboutPage() {
