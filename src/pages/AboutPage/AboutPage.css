@@ -33,107 +33,162 @@
     rotate: 2.5deg;
 }
 
-/* A label on the left, the rest on the right */
-.aboutRows {
-    margin: clamp(28px, 3.5vw, 44px) 0 0;
+/* ---------- Background: a short story, then numbers ---------- */
+
+.aboutBackground {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 32px clamp(32px, 6vw, 88px);
 }
 
-.aboutRows > div {
+.aboutBackground p {
+    max-width: 38em;
+    margin: 0;
+    color: var(--text);
+    text-wrap: pretty;
+}
+
+.aboutBackground .aboutStory {
+    max-width: none;
+    margin-bottom: 24px;
+    color: var(--soft);
+    font-size: clamp(22px, 2.3vw, 30px);
+    line-height: 1.36;
+    letter-spacing: -0.018em;
+}
+
+.aboutStory b {
+    color: var(--ink);
+    font-weight: inherit;
+}
+
+.aboutNumbers {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
-    gap: 8px 32px;
-    padding: 26px 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 28px;
+    margin: clamp(44px, 5vw, 64px) 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    list-style: none;
+}
+
+.aboutNumbers strong {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: clamp(44px, 4.2vw, 58px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+.aboutEarlier {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    padding-top: 28px;
     border-top: 1px solid var(--line);
 }
 
-.aboutRows dt {
-    color: var(--soft);
-    font-size: 15px;
-    line-height: 28px;
-}
-
-.aboutRows dd {
-    margin: 0;
-}
-
-.aboutRows h3 {
-    margin: 0;
-    font-size: 20px;
+.aboutEarlier h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
     font-weight: 500;
-    line-height: 28px;
+    line-height: 26px;
     letter-spacing: -0.012em;
 }
 
-.aboutRows p {
-    max-width: 38em;
-    margin: 6px 0 0;
-    color: var(--text);
+/* ---------- Tools: a shelf of app icons, like the menu ---------- */
+
+.aboutTools {
+    text-align: center;
 }
 
-.aboutSkills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 28px;
-    margin: 0;
+.aboutTools ul {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 36px 12px;
+    max-width: 960px;
+    margin: clamp(40px, 4.5vw, 60px) auto 0;
     padding: 0;
     list-style: none;
 }
 
-.aboutSkills li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    line-height: 28px;
+.aboutTools li {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 22px;
 }
 
-.aboutSkills img {
-    width: 22px;
-    height: 22px;
+.aboutTools span {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line);
+}
+
+.aboutTools img {
+    width: 34px;
+    height: 34px;
     object-fit: contain;
 }
 
 @media (prefers-color-scheme: dark) {
-    .aboutSkills img.dark {
+    .aboutTools img.dark {
         filter: invert(1) brightness(1.4);
     }
 }
 
-/* The home page's fan, with photos */
-.aboutPhotos {
-    text-align: center;
+/* ---------- Photos: a waterfall, each at its own shape ---------- */
+
+.photoWall {
+    columns: 3;
+    column-gap: 16px;
+    margin-top: clamp(28px, 3.5vw, 44px);
 }
 
-.photoFan {
-    display: flex;
-    justify-content: center;
-    padding: 56px 0 24px;
-}
-
-.photoFan button {
-    flex: 0 1 220px;
-    aspect-ratio: 4 / 5;
-    margin: 0 -9px;
-    padding: 0;
-    border: 0;
-    border-radius: 12px;
-    background: none;
-    overflow: hidden;
-    cursor: zoom-in;
-    transform: translateY(calc(var(--i) * var(--i) * 5px)) rotate(calc(var(--i) * 2.6deg));
-    transition: transform 0.5s var(--out);
-}
-
-.photoFan button:hover,
-.photoFan button:focus-visible {
-    z-index: 1;
-    transform: translateY(calc(var(--i) * var(--i) * 5px - 18px)) rotate(calc(var(--i) * 1.3deg)) scale(1.04);
-}
-
-.photoFan img {
+.photoWall button {
     display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: var(--panel);
+    overflow: hidden;
+    break-inside: avoid;
+    cursor: zoom-in;
+}
+
+.photoWall img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: scale 0.6s var(--out);
+}
+
+.photoWall button:hover img,
+.photoWall button:focus-visible img {
+    scale: 1.03;
+}
+
+@media (max-width: 920px) {
+    .aboutBackground {
+        grid-template-columns: 1fr;
+    }
+
+    .aboutNumbers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 }
 
 @media (max-width: 760px) {
@@ -147,43 +202,44 @@
         margin: 0 auto;
     }
 
-    .aboutRows > div {
+    .aboutEarlier {
         grid-template-columns: 1fr;
-        padding: 20px 0;
     }
 
-    .aboutRows dt {
-        line-height: 22px;
+    .aboutTools ul {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 26px 4px;
     }
 
-    .aboutSkills {
-        gap: 10px 22px;
+    .aboutTools li {
+        font-size: 14px;
     }
 
-    /* A strip to swipe through, from edge to edge */
-    .photoFan {
-        justify-content: flex-start;
-        gap: 12px;
-        margin: 0 calc(-1 * var(--gutter));
-        padding: 32px var(--gutter) 16px;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        scrollbar-width: none;
+    .aboutTools span {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 8px;
+        border-radius: 15px;
     }
 
-    .photoFan button,
-    .photoFan button:hover,
-    .photoFan button:focus-visible {
-        flex: none;
-        width: 62vw;
-        margin: 0;
-        transform: none;
-        scroll-snap-align: center;
+    .aboutTools img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .photoWall {
+        columns: 2;
+        column-gap: 10px;
+    }
+
+    .photoWall button {
+        margin-bottom: 10px;
+        border-radius: 12px;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .photoFan button {
+    .photoWall img {
         transition: none;
     }
 }

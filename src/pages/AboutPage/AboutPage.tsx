@@ -4,61 +4,35 @@ import ImageViewer, { Viewer } from "../../components/ImageViewer/ImageViewer.ts
 import useTitle from "../../components/useTitle.ts";
 import "./AboutPage.css";
 
-const background = [
-    {
-        when: "Now",
-        where: "The Aerospace Corporation",
-        what: "I design and build dynamic user interfaces using React, JavaScript, HTML and CSS. I also mentor junior developers, lead UI/UX and backend initiatives, and adapt to whatever role a project needs.",
-    },
-    {
-        when: "Recognition",
-        where: "Two SPOT Awards",
-        what: "For outstanding performance at The Aerospace Corporation.",
-    },
-    {
-        when: "Before",
-        where: "ThinqTv",
-        what: "Frontend developer intern at a nonprofit supporting women of color in tech through educational resources.",
-    },
-    {
-        when: "Studied",
-        where: "UC Riverside",
-        what: "B.S. in Computer Science with Business Applications.",
-    },
+const numbers = [
+    { value: "~1,500", label: "engineers in the Claude Code workshops I designed and led" },
+    { value: "~40%", label: "lower query latency across hundreds of millions of rows" },
+    { value: "5", label: "engineers I onboarded and mentored" },
+    { value: "4", label: "SPOT Awards, plus two more awards for leading delivery" },
 ];
 
-// [name, logo in public/images/skills, drawn in one dark colour]
+const earlier = [
+    { where: "ThinqTv", what: "Frontend developer intern at a nonprofit supporting women of color in tech through educational resources." },
+    { where: "UC Riverside", what: "B.S. in Computer Science with Business Applications." },
+];
+
+// [name, logo in public/images/skills, drawn in one dark colour]. Front end, back end, data, delivery, then testing and design.
 type Skill = [name: string, logo: string, dark?: boolean];
-const skills: { group: string; items: Skill[] }[] = [
-    {
-        group: "Front end",
-        items: [["React", "react"], ["Next.js", "nextjs", true], ["TypeScript", "typescript"], ["JavaScript", "javascript"], ["HTML", "html5"], ["CSS", "css3"], ["Webpack", "webpack"]],
-    },
-    {
-        group: "Back end",
-        items: [["Node", "nodejs"], ["Express", "express", true], ["Python", "python"], ["FastAPI", "fastapi"], ["Flask", "flask", true], ["REST APIs", "openapi"]],
-    },
-    {
-        group: "Data",
-        items: [["PostgreSQL", "postgresql"], ["MongoDB", "mongodb"], ["Redis", "redis"], ["Prisma", "prisma", true]],
-    },
-    {
-        group: "Delivery",
-        items: [["Docker", "docker"], ["Kubernetes", "kubernetes"], ["AWS", "aws"], ["CI/CD", "githubactions"], ["Jenkins", "jenkins"], ["Git", "git"]],
-    },
-    {
-        group: "Testing and design",
-        items: [["Cypress", "cypress"], ["Jest", "jest"], ["Developer Tools", "chrome"], ["Figma", "figma"]],
-    },
+const skills: Skill[] = [
+    ["React", "react"], ["Next.js", "nextjs", true], ["TypeScript", "typescript"], ["JavaScript", "javascript"], ["HTML", "html5"], ["CSS", "css3"], ["D3.js", "d3js"],
+    ["Node", "nodejs"], ["Express", "express", true], ["Python", "python"], ["FastAPI", "fastapi"], ["Flask", "flask", true], ["REST APIs", "openapi"], ["PostgreSQL", "postgresql"],
+    ["MongoDB", "mongodb"], ["Redis", "redis"], ["Prisma", "prisma", true], ["Docker", "docker"], ["Kubernetes", "kubernetes"], ["AWS", "aws"], ["CI/CD", "githubactions"],
+    ["Jenkins", "jenkins"], ["Git", "git"], ["Webpack", "webpack"], ["Cypress", "cypress"], ["Jest", "jest"], ["DevTools", "chrome"], ["Figma", "figma"],
 ];
 
+// They fill the columns top to bottom, in this order
 const photos = [
-    { src: "/images/photo4.webp", alt: "A narrow street leading up to a pagoda on a grey day" },
-    { src: "/images/photo1.webp", alt: "A freeway running towards a city skyline at sunset" },
-    { src: "/images/photo2.webp", alt: "A giant red lantern under a temple gate" },
-    { src: "/images/photo3.webp", alt: "Runners racing down a city street" },
-    { src: "/images/photo5.webp", alt: "A spire of rock on a beach at dusk" },
-    { src: "/images/photo6.webp", alt: "Sunset over a rocky shore" },
+    { src: "/images/photo4.webp", width: 724, height: 1086, alt: "A narrow street leading up to a pagoda on a grey day" },
+    { src: "/images/photo1.webp", width: 1086, height: 724, alt: "A freeway running towards a city skyline at sunset" },
+    { src: "/images/photo2.webp", width: 1086, height: 724, alt: "A giant red lantern under a temple gate" },
+    { src: "/images/photo3.webp", width: 1086, height: 724, alt: "Runners racing down a city street" },
+    { src: "/images/photo5.webp", width: 724, height: 1086, alt: "A spire of rock on a beach at dusk" },
+    { src: "/images/photo6.webp", width: 1086, height: 724, alt: "Sunset over a rocky shore" },
 ];
 
 function AboutPage() {
@@ -76,54 +50,54 @@ function AboutPage() {
                 <img className="arrive" src="/images/aboutMe.webp" alt="Hiyab, smiling in a tan blazer on a city street" width="1536" height="1632" />
             </header>
 
-            <section>
+            <section className="aboutBackground">
                 <h2 className="sectionTitle">Background</h2>
-                <dl className="aboutRows">
-                    {background.map((item) => (
-                        <div key={item.where}>
-                            <dt>{item.when}</dt>
-                            <dd>
-                                <h3>{item.where}</h3>
-                                <p>{item.what}</p>
-                            </dd>
-                        </div>
+                <div>
+                    <p className="aboutStory">
+                        At <b>The Aerospace Corporation</b> since 2022, I’ve taken a capability portfolio platform from MVP to production, <b>owning its full-stack architecture</b>.
+                    </p>
+                    <p>
+                        I also set up automated testing and CI/CD, build REST APIs and interfaces across projects, and have briefed executive leadership and the CEO on developing with AI.
+                    </p>
+                    <ul className="aboutNumbers">
+                        {numbers.map(({ value, label }) => (
+                            <li key={label}><strong>{value}</strong> {label}</li>
+                        ))}
+                    </ul>
+                    <div className="aboutEarlier">
+                        {earlier.map(({ where, what }) => (
+                            <div key={where}>
+                                <h3>{where}</h3>
+                                <p>{what}</p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <section className="aboutTools">
+                <h2 className="sectionTitle">What I work with</h2>
+                <ul>
+                    {skills.map(([name, logo, dark]) => (
+                        <li key={name}>
+                            <span><img className={dark ? "dark" : undefined} src={`/images/skills/${logo}.svg`} alt="" width="34" height="34" /></span>
+                            {name}
+                        </li>
                     ))}
-                </dl>
+                </ul>
             </section>
 
             <section>
-                <h2 className="sectionTitle">What I work with</h2>
-                <dl className="aboutRows">
-                    {skills.map(({ group, items }) => (
-                        <div key={group}>
-                            <dt>{group}</dt>
-                            <dd>
-                                <ul className="aboutSkills">
-                                    {items.map(([name, logo, dark]) => (
-                                        <li key={name}>
-                                            <img className={dark ? "dark" : undefined} src={`/images/skills/${logo}.svg`} alt="" width="22" height="22" />
-                                            {name}
-                                        </li>
-                                    ))}
-                                </ul>
-                            </dd>
-                        </div>
-                    ))}
-                </dl>
-            </section>
-
-            <section className="aboutPhotos">
                 <h2 className="sectionTitle">I also like photography</h2>
-                <div className="photoFan">
+                <div className="photoWall">
                     {photos.map((photo, i) => (
                         <button
                             key={photo.src}
                             type="button"
-                            style={{ "--i": i - (photos.length - 1) / 2 } as React.CSSProperties}
                             onClick={() => setViewer({ images: photos, index: i })}
                             aria-label={`View larger: ${photo.alt}`}
                         >
-                            <img src={photo.src} alt="" loading="lazy" />
+                            <img src={photo.src} alt="" width={photo.width} height={photo.height} loading="lazy" />
                         </button>
                     ))}
                 </div>
