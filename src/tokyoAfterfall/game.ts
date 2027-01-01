@@ -477,7 +477,8 @@ export class Game {
         g.imageSmoothingEnabled = false;
 
         if (this.place === "fence") {
-            if (!still && Math.floor(this.time / 0.8) % 2) g.drawImage(this.art.backdrop("signOff", look), 1171, 221, 272, 168);
+            // The two lamps of the crossing signal take turns.
+            if (!still && Math.floor(this.time / 0.8) % 2) g.drawImage(this.art.backdrop("signOff", look), 1080.8, 320, 240.2, 100);
             this.drawHole(g, p.hole as Hole, p.ground, look);
         }
         if (s.directionalAid && this.state === "free") this.drawAid(g, p.ground);
@@ -673,7 +674,7 @@ export class Game {
 
     private drawHole(g: CanvasRenderingContext2D, h: Hole, ground: number, look: BackdropLook) {
         const c = CELL;
-        const [rim, lit] = look === "normal" ? ["#35503a", "#8fae9c"] : look === "gray" ? ["#4c4c4c", "#c4c4c4"] : ["#202020", "#8a8a8a"];
+        const [rim, lit] = look === "normal" ? ["#3f4468", "#b9bccd"] : look === "gray" ? ["#4c4c4c", "#c4c4c4"] : ["#202020", "#8a8a8a"];
         const rows = [14, 6, 0, 0, 4, 12];
         const top = ground - 2 * c;
         rows.forEach((inset, i) => {
@@ -681,7 +682,7 @@ export class Game {
             const b = h.to + 14 - inset;
             g.fillStyle = i === 0 ? lit : rim;
             g.fillRect(a - c, top + i * c, b - a + 2 * c, c + 1);
-            g.fillStyle = i < 2 ? "#0b1512" : "#020403";
+            g.fillStyle = i < 2 ? "#0e101c" : "#020403";
             if (i > 0) g.fillRect(a, top + i * c, b - a, c + 1);
         });
         if (this.settings.fallPrevention || this.settings.highContrast) {
@@ -724,7 +725,7 @@ export class Game {
     }
 
     private drawRain(g: CanvasRenderingContext2D, camX: number, vw: number, gray: boolean) {
-        g.fillStyle = gray ? "rgba(255,255,255,.16)" : "rgba(178,214,190,.34)";
+        g.fillStyle = gray ? "rgba(255,255,255,.16)" : "rgba(214,220,238,.34)";
         for (let i = 0; i < 70; i++) {
             const seed = (i * 7919) % 997;
             const speed = 1100 + (seed % 5) * 160;

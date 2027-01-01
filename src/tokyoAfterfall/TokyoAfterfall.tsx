@@ -519,10 +519,11 @@ export function TokyoAfterfall({ embedded = false }: { embedded?: boolean }) {
     } else if (top.id === "extras") {
         body = (
             <Frame title="Extras" hints={hints}>
-                <div className="ta-prose" tabIndex={0} data-nav="about" role="region" aria-label="About this prototype">
+                <div className="ta-prose is-long" tabIndex={0} data-nav="about" role="region" aria-label="About this prototype">
                     <p>Tokyo Afterfall is a concept for a 2D handheld game, designed around players with low vision and color blindness.</p>
                     <p>This is a working prototype of its accessibility settings. Change one in Options, then go back to the game to see what it does.</p>
-                    <p>The characters and places come from the original design. Walking, the hole in the yard, the arrows, the sword swing, the music and the sounds were added for this version.</p>
+                    <p>The train yard, arrows, sword swing, music and sounds were made for this version.</p>
+                    <p>Art credits: the girl is The Blind Huntress by Escape. The hearts are by Snoblin.</p>
                 </div>
             </Frame>
         );
