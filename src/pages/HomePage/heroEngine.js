@@ -128,18 +128,15 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
   });
 
   // ---------- Opening ----------
-  // Name rises in the centre (0.1s), it makes room (0.6s), the icon pops (0.85s), the name glides to its
-  // place (1.45s), then the text and cards arrive (2s). Resolves when it is time for the cards.
+  // Name rises in the centre (0.1s), it makes room (0.6s), the drawing pops up with a peace sign (0.85s),
+  // the name glides to its place as she straightens up (1.9s), then the text and cards arrive (2.45s). Resolves when it is time for the cards.
   async function opening() {
     const name = $('.homeName');
     if (!root.classList.contains('opening')) return;
     await Promise.race([
       Promise.all([
         document.fonts?.load('italic 400 48px "Instrument Serif"'),
-        name
-          .querySelector('img')
-          .decode()
-          .catch(() => {}),
+        ...[...name.querySelectorAll('img')].map(i => i.decode().catch(() => {})),
       ]),
       wait(900),
     ]).catch(() => {});
@@ -151,7 +148,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
     aim();
     listen(window, 'resize', aim);
     root.classList.add('play');
-    await wait(1450);
+    await wait(1900);
     if (dead) return;
     played = true;
     name.classList.add('glide');
@@ -233,7 +230,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
     if (k <= 0.) return;
     float w = b.z / b.w;          // crop like object-fit: cover
     vec2 uv = q / (2. * b.zw) * (w > ASPECT ? vec2(1., ASPECT / w) : vec2(w / ASPECT, 1.)) + .5;
-    float lod = max(log2(float(textureSize(t, 0).x) / (2. * max(b.z, b.w * ASPECT) * uDpr)), 0.);
+    float lod = max(log2(float(textureSize(t, 0).x) / (2. * max(b.z, b.w * ASPECT) * uDpr)) - .35, 0.); // a touch under, for crisper text
     c = mix(c, mix(uBg, textureLod(t, uv, lod).rgb, r.w), k);
   }
   vec3 scene(vec2 p){
@@ -430,7 +427,8 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
 
     // ---------- Layout ----------
     const MENU = 74; // bottom edge of the glass dock
-    let quality = 2,
+    let stale = true, // the canvas needs a new size
+      quality = 2,
       GAP,
       W,
       H,
@@ -443,9 +441,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       W = stage.clientWidth;
       H = stage.clientHeight;
       D = Math.min(devicePixelRatio || 1, quality);
-      canvas.width = Math.round(W * D);
-      canvas.height = Math.round(H * D);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      stale = true;
       const phone = W < 620,
         tall = W < 860;
       const words = bar.offsetHeight,
@@ -458,9 +454,9 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       pitch = w * 1.15;
       mid = { x: W / 2, y: MENU + (H - MENU - h - GAP - words) / 2 + h / 2 }; // picture and words centred below the menu
       const span = Math.min(W - (phone ? 8 : 2 * clamp(W * 0.07, 20, 100)), 1240),
-        gap = span / N;
+        gap = span / (tall ? N : Math.max(N, 5.8)); // a few cards stay small and only peek in, so the intro keeps its space
       fan = { gap, w: gap * 1.09, h: gap * (phone ? 1.9 : 1.2) };
-      fan.top = H - fan.h * 0.84;
+      fan.top = H - (tall ? fan.h * 0.84 : Math.min(fan.h * 0.84, span * 0.142));
       stage.style.setProperty('--fan', fan.top - fan.h * 0.05 + 'px');
       track.style.height = H * (1 + MORPH + STEP * (N - 1) + 0.25) + 'px';
     }
@@ -627,6 +623,13 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       if (dead) return;
       requestAnimationFrame(frame);
       if (!visible || gl.isContextLost()) return;
+      // A new size wipes the canvas to black, so it waits until just before something is drawn
+      if (stale) {
+        stale = false;
+        canvas.width = Math.round(W * D);
+        canvas.height = Math.round(H * D);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
       const dt = Math.min((now - last) / 1000, 0.05) || 0;
       last = now;
       const s = Math.max(0, -track.getBoundingClientRect().top) / H;
@@ -721,12 +724,13 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       });
 
       // Come to rest on a project once scrolling stops, and drop resolution if the device can't keep up
+      // (under 25 frames a second: browsers saving battery hold every page to 30)
       if (morph > 0.999 && !drag && !touching && raw < N - 1 && Math.abs(raw - Math.round(raw)) > 0.01 && now - idle > 220 && !calm) {
         idle = now + 900;
         go(Math.round(raw));
       }
       slow = mix(slow, dt, 0.04);
-      if (slow > 0.03 && quality > 1 && now - born > 4000) {
+      if (slow > 0.04 && quality > 1 && now - born > 4000) {
         quality = Math.max(1, Math.min(D, quality) - 0.5);
         slow = 0;
         layout();

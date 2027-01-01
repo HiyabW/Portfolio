@@ -1,0 +1,140 @@
+/* A slim glass bar along the bottom of a project's opening video. It sits on moving
+   pictures of any colour, so it is dark glass in light and dark mode alike. */
+figure.csHeroMedia {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+figure.csHeroMedia > video,
+.videoBar {
+    grid-area: 1 / 1;
+}
+
+.videoBar {
+    align-self: end;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    height: 44px;
+    margin: clamp(8px, 1.4vw, 18px);
+    padding: 0 16px 0 4px;
+    border-radius: 22px;
+    background: #16161a8c;
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: inset 1px 1px 0 #ffffff3d, inset -1px -1px 0 #ffffff14;
+    color: #fff;
+}
+
+.videoBar button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+.videoBar svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+    transition: scale 0.3s var(--out);
+}
+.videoBar button:active svg {
+    scale: 0.82;
+}
+
+.videoBar input {
+    --thick: 4px;
+    --knob: 12px;
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: 44px; /* a tall target around a thin line */
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y; /* the page can still be scrolled from here */
+}
+.videoBar input::-webkit-slider-runnable-track {
+    height: var(--thick);
+    border-radius: 4px;
+    background: linear-gradient(90deg, #fff var(--played, 0%), #ffffff4d 0);
+}
+.videoBar input::-moz-range-track {
+    height: var(--thick);
+    border-radius: 4px;
+    background: linear-gradient(90deg, #fff var(--played, 0%), #ffffff4d 0);
+}
+.videoBar input::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: var(--knob);
+    height: var(--knob);
+    margin-top: calc((var(--thick) - var(--knob)) / 2);
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px #00000059;
+    transition: scale 0.25s var(--out);
+}
+.videoBar input::-moz-range-thumb {
+    width: var(--knob);
+    height: var(--knob);
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px #00000059;
+    transition: scale 0.25s var(--out);
+}
+.videoBar input:active::-webkit-slider-thumb {
+    scale: 1.35;
+}
+.videoBar input:active::-moz-range-thumb {
+    scale: 1.35;
+}
+@media (hover: hover) {
+    .videoBar button:hover svg {
+        scale: 1.14;
+    }
+    .videoBar input:hover::-webkit-slider-thumb {
+        scale: 1.35;
+    }
+    .videoBar input:hover::-moz-range-thumb {
+        scale: 1.35;
+    }
+}
+
+.videoBar :focus-visible {
+    outline-color: #fff;
+    outline-offset: -6px;
+    border-radius: 16px;
+}
+
+/* On the line, the ring goes around the whole bar so that it doesn't cut across the track */
+.videoBar input:focus-visible {
+    outline: none;
+}
+.videoBar:has(input:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+
+.videoTime {
+    flex: none;
+    margin-left: 10px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .videoBar * {
+        transition: none !important;
+    }
+}

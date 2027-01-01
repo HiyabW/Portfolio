@@ -64,7 +64,7 @@
   }
 }
 
-/* About: the page opens in a circle from the photo in the menu, and the photo drops out of it into the portrait */
+/* About: the page opens in a rounded rectangle from the photo in the menu, and the photo drops out of it into the portrait */
 [data-look='about']::view-transition-old(root) {
   animation: vt-recede 0.95s ease both;
 }
@@ -93,18 +93,17 @@
 }
 @keyframes vt-iris {
   from {
-    clip-path: circle(17px at var(--from-x) var(--from-y));
+    clip-path: inset(calc(var(--from-y) - 17px) calc(100% - var(--from-x) - 15px) calc(100% - var(--from-y) - 17px) calc(var(--from-x) - 15px) round 8px);
   }
   to {
-    clip-path: circle(150vmax at var(--from-x) var(--from-y));
+    clip-path: inset(-60px round 60px); /* its corners end outside the window */
   }
 }
 @keyframes vt-drop {
   from {
-    border-radius: 50%;
+    border-radius: 8px;
   }
   45% {
-    border-radius: 50%;
     transform: rotate(-7deg);
   }
 }

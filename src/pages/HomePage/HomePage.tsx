@@ -44,6 +44,14 @@ function HomePage() {
   const location = useLocation();
   const homeRef = React.useRef<HTMLDivElement>(null);
   const hero = React.useRef<any>(null);
+  const [hi, setHi] = React.useState(false); // she winks with a peace sign while pointed at
+
+  // After a tap there is no moving away, so she goes back by herself
+  React.useEffect(() => {
+    if (!hi || window.matchMedia("(hover: hover)").matches) return;
+    const back = setTimeout(() => setHi(false), 1800);
+    return () => clearTimeout(back);
+  }, [hi]);
 
   // Before the first paint, so that nothing flashes ahead of the opening
   React.useLayoutEffect(() => {
@@ -100,7 +108,20 @@ function HomePage() {
               <h1 className="homeName" aria-label="Hiyab Woldegebriel">
                 <span className="mask"><span>Hiyab</span></span>
                 <span className="mask"><span>Woldegebriel</span></span>
-                <span className="icon"><img src="/images/home/logo.png" alt="" width="558" height="480" /></span>
+                <span
+                  className={hi ? "icon hi" : "icon"}
+                  onPointerEnter={(e) => e.pointerType !== "touch" && setHi(true)}
+                  onPointerLeave={(e) => e.pointerType !== "touch" && setHi(false)}
+                  onClick={(e) => (e.nativeEvent as PointerEvent).pointerType === "touch" && setHi(!hi)}
+                >
+                  <span className="face">
+                    <span className="head">
+                      <img src="/images/home/hiyab.webp" alt="" width="560" height="479" />
+                      <img className="hello" src="/images/home/hiyab-wink.webp" alt="" width="560" height="479" />
+                    </span>
+                    <img className="hello hand" src="/images/home/hiyab-hand.webp" alt="" width="560" height="479" />
+                  </span>
+                </span>
               </h1>
               <p className="role">Full Stack Developer @&nbsp;The&nbsp;Aerospace&nbsp;Corporation</p>
               <div className="said">

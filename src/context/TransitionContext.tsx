@@ -6,7 +6,7 @@ import './transitions.css';
 
 /**
  * project  the picture that was clicked grows into the top of the project's page
- * about    the page opens out of the round photo in the menu, which becomes the portrait
+ * about    the page opens out of the photo in the menu, which becomes the portrait
  * fade     everything else
  */
 type Look = 'project' | 'about' | 'fade';
