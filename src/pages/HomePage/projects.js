@@ -6,7 +6,6 @@ export const projects = [
     name: 'PadPal',
     desc: 'A roommate and room-finding app for Los Angeles.',
     skills: ['React', 'TypeScript', 'Node', 'MongoDB'],
-    alsoUses: ['Express'], // lights up from the intro, but has no badge
     img: '/images/home/padpal.jpg',
     video: '/images/home/padpal.mp4',
     glow: '#3b82f6', // the colour around the card
@@ -17,7 +16,7 @@ export const projects = [
     name: 'Geospatial Event Mapping Platform',
     desc: 'A web platform that analyzes data from many sources and shows on a world map where events are concentrated.',
     skills: ['Next.js', 'FastAPI', 'TimescaleDB', 'Kubernetes'],
-    alsoUses: ['Python'],
+    alsoUses: ['React', 'Python', 'PostgreSQL'], // TimescaleDB is PostgreSQL with an extension
     img: '/images/home/event-map.jpg',
     video: '/images/home/event-map.mp4',
     glow: '#e08a2b',
@@ -37,7 +36,7 @@ export const projects = [
     name: 'Capability Portfolio Builder',
     desc: 'A capability portfolio management tool: drag-and-drop diagrams, built with GoJS, that show which capabilities are worth investing in.',
     skills: ['Javascript', 'Cypress', 'Flask'],
-    alsoUses: ['Python'],
+    alsoUses: ['Python'], // lights up from the intro, but has no badge
     img: '/images/home/capability.jpg',
     video: '/images/home/capability.mp4',
     glow: '#6d5cf5',
