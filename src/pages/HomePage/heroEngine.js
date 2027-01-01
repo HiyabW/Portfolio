@@ -3,6 +3,8 @@
 // carousel behind liquid glass as the page scrolls. Drawn in one WebGL2 shader.
 // React renders the words; mountHero brings them to life and returns a way to stop.
 
+import { ownScroll } from '../../components/NavBar/useAway';
+
 // ---------- Feel: the numbers worth playing with ----------
 const MORPH = 0.95; // screens of scrolling for fan -> carousel
 const STEP = 0.55; // screens of scrolling per project
@@ -484,6 +486,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
         pos += i - n;
         behavior = 'auto';
       }
+      ownScroll(behavior === 'auto' ? 120 : 900);
       window.scrollTo({ top: yOf(i), behavior });
     };
     listen($('.prev'), 'click', () => go(active - 1));
@@ -537,6 +540,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
         over = y === end ? 0 : over + e.deltaX / pitch;
         if (Math.abs(over) > 0.3) return go(over > 0 ? N : -1);
         idle = performance.now();
+        ownScroll(120);
         if (y === end) window.scrollTo({ top: end, behavior: 'auto' });
       },
       { passive: false },

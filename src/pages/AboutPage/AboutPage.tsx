@@ -13,9 +13,17 @@ const numbers = [
 ];
 
 const earlier = [
-    { where: "ThinqTv", what: "Frontend developer intern at a nonprofit supporting women of color in tech through educational resources." },
-    { where: "UC Riverside", what: "B.S. in Computer Science with Business Applications." },
+    { kind: "Previous experience", title: "Frontend Developer Intern", about: "ThinqTv, a nonprofit supporting women of color in tech through educational resources." },
+    { kind: "Education", title: "B.S. in Computer Science with Business Applications", about: "University of California, Riverside." },
 ];
+
+// What each logo does when pointed at, by its file name (the keyframes are in AboutPage.css)
+const moves: Record<string, string> = {
+    react: "spin", kubernetes: "spin", githubactions: "spin", chrome: "spin", openapi: "spin", fastapi: "zap",
+    docker: "sail", mongodb: "sway", flask: "sway", python: "sway", jenkins: "nod", postgresql: "nod",
+    claudecode: "hop", redis: "hop", jest: "hop", figma: "hop",
+    cursor: "turn", webpack: "turn", nodejs: "turn", prisma: "turn", nextjs: "turn",
+};
 
 // [name, logo in public/images/skills, drawn in one dark colour]. `wide` is how many icons sit side by side.
 type Skill = [name: string, logo: string, dark?: boolean];
@@ -102,10 +110,11 @@ function AboutPage() {
                         ))}
                     </ul>
                     <div className="aboutEarlier">
-                        {earlier.map(({ where, what }) => (
-                            <div key={where}>
-                                <h3>{where}</h3>
-                                <p>{what}</p>
+                        {earlier.map(({ kind, title, about }) => (
+                            <div key={kind}>
+                                <p className="aboutKind">{kind}</p>
+                                <h3>{title}</h3>
+                                <p>{about}</p>
                             </div>
                         ))}
                     </div>
@@ -120,7 +129,7 @@ function AboutPage() {
                             <h3>{group}</h3>
                             <ul>
                                 {items.map(([name, logo, dark]) => (
-                                    <li key={name}>
+                                    <li key={name} data-move={moves[logo] ?? "tilt"}>
                                         <span><img className={dark ? "dark" : undefined} src={`/images/skills/${logo}.svg`} alt="" width="34" height="34" /></span>
                                         {name}
                                     </li>
@@ -132,7 +141,7 @@ function AboutPage() {
             </section>
 
             <section>
-                <h2 className="sectionTitle">I also like photography</h2>
+                <h2 className="sectionTitle">I also like photography!</h2>
                 <div className="photoWall">
                     {photos.map((photo, i) => (
                         <button

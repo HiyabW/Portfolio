@@ -95,6 +95,13 @@
     border-top: 1px solid var(--line);
 }
 
+.aboutEarlier .aboutKind {
+    margin: 0 0 10px;
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 22px;
+}
+
 .aboutEarlier h3 {
     margin: 0 0 6px;
     font-size: 18px;
@@ -162,6 +169,100 @@
     width: 34px;
     height: 34px;
     object-fit: contain;
+}
+
+/* Pointing at a tool lifts its tile, and its logo makes a small move of its own */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .aboutTools span {
+        transition: translate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.3s;
+    }
+
+    .aboutTools li {
+        transition: color 0.2s;
+    }
+
+    .aboutTools li:hover {
+        color: var(--ink);
+    }
+
+    .aboutTools li:hover span {
+        translate: 0 -5px;
+        box-shadow: 0 0 0 1px var(--line), 0 14px 22px -12px #00000047;
+    }
+
+    .aboutTools li:hover img {
+        animation: tool-tilt 0.6s ease-in-out;
+    }
+
+    .aboutTools [data-move="spin"]:hover img {
+        animation: tool-spin 0.9s cubic-bezier(0.5, 0, 0.15, 1);
+    }
+
+    .aboutTools [data-move="turn"]:hover img {
+        animation: tool-turn 0.9s cubic-bezier(0.4, 0, 0.15, 1);
+    }
+
+    .aboutTools [data-move="hop"]:hover img {
+        animation: tool-hop 0.65s ease-out;
+    }
+
+    .aboutTools [data-move="nod"]:hover img {
+        animation: tool-nod 0.7s ease-in-out;
+    }
+
+    .aboutTools [data-move="zap"]:hover img {
+        animation: tool-zap 0.5s ease-out;
+    }
+
+    .aboutTools [data-move="sail"]:hover img {
+        animation: tool-sail 1.8s ease-in-out infinite;
+    }
+
+    .aboutTools [data-move="sway"]:hover img {
+        transform-origin: 50% 100%;
+        animation: tool-sway 0.9s ease-in-out;
+    }
+}
+
+@keyframes tool-tilt {
+    30% { transform: rotate(-11deg) scale(1.1); }
+    65% { transform: rotate(7deg) scale(1.06); }
+}
+
+@keyframes tool-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes tool-turn {
+    from { transform: perspective(220px) rotateY(0); }
+    to { transform: perspective(220px) rotateY(360deg); }
+}
+
+@keyframes tool-hop {
+    15% { transform: scale(1.14, 0.84); }
+    45% { transform: translateY(-9px) scale(0.95, 1.07); }
+    72% { transform: scale(1.08, 0.92); }
+}
+
+@keyframes tool-nod {
+    25%, 75% { transform: translateY(3px) rotate(5deg); }
+    50% { transform: translateY(-2px) rotate(-3deg); }
+}
+
+@keyframes tool-zap {
+    20% { transform: scale(0.82); }
+    50% { transform: scale(1.2) rotate(-6deg); }
+}
+
+@keyframes tool-sail {
+    25% { transform: translate(-3px, -2px) rotate(-5deg); }
+    75% { transform: translate(3px, 1px) rotate(5deg); }
+}
+
+@keyframes tool-sway {
+    25% { transform: rotate(-12deg); }
+    60% { transform: rotate(9deg); }
+    82% { transform: rotate(-4deg); }
 }
 
 @media (prefers-color-scheme: dark) {
