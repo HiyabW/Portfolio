@@ -1,3 +1,4 @@
+import React from "react";
 import type { ProjectCaseStudyData } from "./projectCaseStudyTypes.ts";
 
 const capabilityPortfolioData: ProjectCaseStudyData = {
@@ -147,6 +148,16 @@ const capabilityPortfolioData: ProjectCaseStudyData = {
                             desc: "I help with the REST APIs, the parsing between GoJS and Python, and how components and metrics are represented in the database.",
                         },
                     ],
+                },
+                {
+                    type: "text",
+                    text: (
+                        <>
+                            More recently, I built an{" "}
+                            <a href="/projects/capabilityChatbot">AI chatbot for the tool</a> that answers questions
+                            from documents and works with the app's live data.
+                        </>
+                    ),
                 },
             ],
         },
