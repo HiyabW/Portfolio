@@ -48,7 +48,7 @@ const documentExplorerData: ProjectCaseStudyData = {
                         { label: "Time and team", value: "About 2.5 years, on a small team" },
                         { label: "My role", value: "Mainly front end, in charge of the taxonomy tree and the document comparison page" },
                         { label: "Front end", value: "React, GoJS, custom CSS" },
-                        { label: "Storage and deployment", value: "MinIO, Docker, Kubernetes" },
+                        { label: "Storage and deployment", value: "MinIO, Docker" },
                         { label: "Confidentiality", value: "Under NDA, so this page stays high level, with no official name, customer information or real screens" },
                     ],
                 },
