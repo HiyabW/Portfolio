@@ -1,0 +1,451 @@
+.home {
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  position: relative;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    400 16px/1.5 "Libre Franklin",
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+.home *,
+.home *::before {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.home a,
+.home a:visited {
+  color: inherit;
+  text-decoration: none;
+}
+html.home-locked {
+  overflow: hidden;
+}
+.home :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.home .homeStage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.home .homeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  transition: filter 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.home .homeCanvas.dragging {
+  cursor: grabbing;
+}
+.home.loading .homeCanvas {
+  filter: blur(18px);
+}
+.home .homeIntro {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  top: 74px;
+  height: calc(var(--fan, 76svh) - 74px); /* between the menu and the cards */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  font-size: clamp(21px, 2.1vw, 30px);
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+}
+.home .homeIntro p {
+  margin: 1.1em 0 0;
+  max-width: 36em;
+  color: var(--soft);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.home .homeIntro p.role {
+  margin-top: 0.7em;
+  color: var(--ink);
+  font-size: clamp(18px, 14px + 0.8vw, 26px);
+  line-height: 1.36;
+  letter-spacing: -0.012em;
+}
+
+/* Experience and tech stack. Pointing at a name lights up the projects that use it. */
+.home .said {
+  max-width: 35em;
+  margin-top: 1em;
+  color: var(--soft);
+  font-size: clamp(16px, 1.25vw, 18px);
+  line-height: 1.6;
+  letter-spacing: 0;
+  text-wrap: balance;
+  transition: color 0.3s;
+}
+.home .said span {
+  white-space: nowrap;
+}
+.home .said button {
+  all: unset;
+  pointer-events: auto;
+  cursor: pointer;
+  color: var(--ink);
+  background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.45s var(--out),
+    color 0.3s;
+}
+.home .said b {
+  font-weight: inherit;
+  color: var(--ink);
+}
+.home .said button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.home .said button.on {
+  background-size: 100% 1px;
+}
+.home .said.picking {
+  color: color-mix(in srgb, var(--soft) 55%, var(--bg)) !important;
+}
+.home .said.picking b,
+.home .said.picking button:not(.on) {
+  color: var(--soft);
+}
+
+/* The name, with the icon after it */
+.home .homeName {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0;
+  font-size: clamp(27px, min(8.2vw, 24px + 3.4vw), 84px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.home .mask {
+  overflow: hidden;
+  padding: 0.1em 0.06em 0.24em 0.02em;
+  margin: -0.1em -0.06em -0.24em -0.02em;
+}
+.home .mask span {
+  display: block;
+}
+.home .mask + .mask {
+  margin-left: 0.22em;
+}
+.home .icon {
+  position: relative;
+  flex: none;
+  width: 1.74em;
+  height: 1em;
+}
+.home .icon img {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 1.56em;
+  height: auto;
+  aspect-ratio: 558 / 480;
+  margin-top: -0.76em;
+}
+
+/* Opening: name rises, makes room, icon pops, name glides to its place, then the rest arrives */
+.home .homeName.glide {
+  transition: transform 0.8s var(--in-out);
+}
+.home.opening .homeName {
+  transform: translateY(var(--y, 0px));
+}
+.home.opening .mask span {
+  transform: translateY(135%);
+}
+.home.opening .icon {
+  width: 0;
+}
+.home.opening .icon img {
+  transform: scale(0);
+}
+.home.play .mask span {
+  animation: home-rise 0.7s 0.1s var(--out) both;
+}
+.home.play .mask + .mask span {
+  animation-delay: 0.17s;
+}
+.home.play .icon {
+  animation: home-gap 0.55s 0.6s var(--in-out) both;
+}
+.home.play .icon img {
+  animation: home-pop 0.6s 0.85s var(--out) both;
+}
+@keyframes home-rise {
+  from {
+    transform: translateY(135%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes home-gap {
+  from {
+    width: 0;
+  }
+  to {
+    width: 1.74em;
+  }
+}
+@keyframes home-pop {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.home.hushed .dock,
+.home.hushed .homeIntro p,
+.home.hushed .said {
+  opacity: 0;
+}
+.home .line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+.home .line span {
+  display: block;
+  animation: home-line 0.9s calc(var(--i) * 70ms) var(--out) both;
+}
+@keyframes home-line {
+  from {
+    transform: translateY(125%);
+  }
+}
+.home.arrive .said {
+  animation: home-lift 0.9s 0.15s var(--out) both;
+}
+@keyframes home-lift {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+.home.arrive .dock {
+  animation: home-arrive 0.9s 0.2s var(--out) both;
+}
+@keyframes home-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* Words under the settled card. Every project shares one grid cell, so the tallest sets the height. */
+.home .homeBar {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(100% - 24px, 720px);
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
+  visibility: hidden;
+}
+.home .homeInfo {
+  display: grid;
+}
+.home .homeInfo article {
+  grid-area: 1 / 1;
+  text-align: center;
+}
+.home article h2 {
+  margin: 0;
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 500;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.home article h2 a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.home article p {
+  margin: clamp(12px, 2.3svh, 20px) auto 0;
+  max-width: 30em;
+  color: var(--text);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.home article .featured {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto clamp(8px, 1.6svh, 14px);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 20px;
+}
+.home article .featured::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2f7bff;
+}
+.home article .note {
+  margin-top: 8px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.home .tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: clamp(4px, 1.3svh, 12px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.home .tags li {
+  padding: 5px 12px;
+  border-radius: 30px;
+  background: var(--badge);
+  color: var(--badge-ink);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0.02em;
+}
+.home .homeBar button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.home .homeBar button:hover {
+  background: var(--hover);
+}
+.home .homeBar svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.home footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px 40px;
+  padding: 136px var(--gutter) 88px;
+}
+.home footer p {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 34px);
+  letter-spacing: -0.012em;
+}
+.home footer nav {
+  display: flex;
+  gap: 28px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.home footer a {
+  padding: 12px 0;
+}
+.home footer a:hover {
+  color: var(--ink);
+}
+
+/* Plain scroller, used only if WebGL is missing */
+.home .homeList {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home.flat .homeTrack {
+  height: auto !important;
+}
+.home.flat .homeStage {
+  position: static;
+  height: auto;
+  padding-bottom: 40px;
+}
+.home.flat .homeCanvas,
+.home.flat .homeBar {
+  display: none;
+}
+.home.flat .homeIntro {
+  position: static;
+  height: auto;
+  padding: 22svh var(--gutter) 64px;
+}
+.home.flat .homeList {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0 var(--gutter);
+}
+.home.flat .homeList > li {
+  text-align: center;
+  flex: 0 0 min(70vw, 560px);
+  scroll-snap-align: center;
+}
+.home.flat .homeList img {
+  width: 100%;
+  border-radius: 20px;
+  display: block;
+  margin-bottom: 12px;
+}
+@media (max-width: 600px) {
+  .home article p {
+    font-size: 15px;
+  }
+  .home article h2 {
+    line-height: 1.15;
+    padding: 9px 0;
+  }
+  .home .said {
+    font-size: min(15.5px, 4.5vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home * {
+    transition: none !important;
+  }
+}
