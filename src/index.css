@@ -153,7 +153,7 @@ a:visited {
   color: var(--soft);
   font-size: clamp(15px, 1.2vw, 17px);
 }
-.arrive {
+.page .arrive {
   animation: page-arrive 0.9s var(--d, 0.15s) var(--out) both;
 }
 @keyframes title-rise {
@@ -173,7 +173,7 @@ a:visited {
     scroll-behavior: auto;
   }
   .pageTitle > span,
-  .arrive {
+  .page .arrive {
     animation: none;
   }
 }
