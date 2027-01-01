@@ -2,6 +2,7 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 
+import { useAway } from "./useAway";
 import "./Navbar.css";
 
 const RESUME = "https://drive.google.com/file/d/1FfE7ADeQH9Zn20GMBc1hPOQTqTLzfaE8/view?usp=sharing";
@@ -16,18 +17,20 @@ interface NavbarProps {
 function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
     const { pathname } = useLocation();
     const { transitionTo } = usePageTransition();
+    const away = useAway(pathname);
 
-    const to = (path: string, here?: () => void) => (e: React.MouseEvent) => {
+    const to = (path: string, here?: () => void) => (e: React.MouseEvent<HTMLElement>) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab or window, as usual
         e.preventDefault();
         if (here) return here();
         if (path === pathname) return window.scrollTo(0, 0);
         onLeave?.();
-        transitionTo(path);
+        if (path === "/about") transitionTo(path, "about", e.currentTarget.querySelector<HTMLElement>(".me"));
+        else transitionTo(path);
     };
 
     return (
-        <header className="dock">
+        <header className={away ? "dock away" : "dock"}>
             <a className="logo" href="/" aria-label="Hiyab Woldegebriel, home" onClick={to("/", onLogo)}>
                 <img className="on-light" src="/images/home/logo-nav-black.png" alt="" width="206" height="176" />
                 <img className="on-dark" src="/images/home/logo-nav-white.png" alt="" width="206" height="176" />

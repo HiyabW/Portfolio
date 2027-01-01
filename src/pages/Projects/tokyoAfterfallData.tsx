@@ -1,5 +1,6 @@
 import React from "react";
 import type { ProjectCaseStudyData } from "./projectCaseStudyTypes.ts";
+import TokyoAfterfallGame from "./TokyoAfterfallGame.tsx";
 
 const SCREENS = "/images/tokyoAfterfallHifis";
 
@@ -23,8 +24,7 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
         ),
         dates: "Nov 2025 – Dec 2025",
         role: "Product Designer: UX Research · UI Design · Prototyping",
-        videoSrc: "/images/TokyoAfterfallColorAdjustment.mp4",
-        videoLabel: "Accessibility features in play",
+        media: <TokyoAfterfallGame />,
     },
 
     sections: [
@@ -70,25 +70,8 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
             navLabel: "Research",
             blocks: [
                 {
-                    type: "cards",
-                    items: [
-                        {
-                            title: "Player interviews",
-                            desc: "Informal interviews with four visually impaired players about what gets in their way.",
-                        },
-                        {
-                            title: "Secondary research",
-                            desc: "Videos and articles by visually impaired gamers, including Seren Jaye and James Rath.",
-                        },
-                        {
-                            title: "Competitor analysis",
-                            desc: "A review of the Nintendo Switch itself and the accessibility options in its top-selling games.",
-                        },
-                    ],
-                },
-                {
                     type: "text",
-                    text: "Three problems kept coming up, and each one led to a feature.",
+                    text: "I interviewed four visually impaired players, studied what visually impaired gamers share online, and reviewed the Switch and its top-selling games. Three problems kept coming up, and each one led to a feature.",
                 },
                 {
                     type: "breakdown",
@@ -135,7 +118,6 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
                     painPoints: [
                         "Overwhelmed by the amount of visual information during active gameplay.",
                         "Cannot process visual feedback quickly enough in time-sensitive moments.",
-                        "Switch system accessibility settings do not carry over into individual games.",
                     ],
                 },
             ],
@@ -204,25 +186,7 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
             blocks: [
                 {
                     type: "text",
-                    text: "Accessibility settings only help if people can find them. I gave them their own place in Options and grouped them by what the player is trying to do, then built the screens and prototype on that structure.",
-                },
-                {
-                    type: "rows",
-                    items: [
-                        { title: "Visual Assists", desc: "HUD color, HUD scale, color-blind mode and high-contrast display." },
-                        { title: "Navigational Assists", desc: "Directional aid, fall prevention and assistive zoom." },
-                        { title: "Combat Accessibility", desc: "Audio cues, health buffs and stamina buffs." },
-                    ],
-                },
-                {
-                    type: "images",
-                    label: "More high-fidelity screens",
-                    layout: "mosaic",
-                    images: [
-                        { src: `${SCREENS}/Menu.png`, alt: "Main menu with Story, New Game, Load Game, Options and Extras" },
-                        { src: `${SCREENS}/Menu-2.png`, alt: "Options menu open on Accessibility" },
-                        { src: `${SCREENS}/Menu-3.png`, alt: "Navigational Assists settings" },
-                    ],
+                    text: "Accessibility settings only help if people can find them. I gave them their own place in Options, in three groups based on what the player is trying to do: see, get around or fight. The screens and prototype follow that structure.",
                 },
                 {
                     type: "embed",
@@ -235,7 +199,8 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
         },
         {
             id: "learnings",
-            title: "What I learned",
+            title: "Trade-offs and what I learned",
+            navLabel: "What I learned",
             blocks: [
                 {
                     type: "cards",
@@ -249,28 +214,9 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
                             desc: "High contrast alters the whole look of the game. Making it a setting keeps the atmosphere for some players and legibility for others.",
                         },
                         {
-                            title: "The platform will not do it for you",
-                            desc: "System settings stop at the edge of each game, so accessibility has to be designed into the product itself.",
+                            title: "Next: talk to more players",
+                            desc: "Four interviews cannot cover the whole spectrum. I would speak to more people, then add text-to-speech for menus and in-game text.",
                         },
-                    ],
-                },
-                {
-                    type: "quote",
-                    label: "Where this shows up in my code",
-                    text: "In PadPal, the app I design and build, tap targets are at least 44px, swipes also work with buttons and a keyboard, and animations respect reduced-motion settings.",
-                },
-            ],
-        },
-        {
-            id: "next-steps",
-            title: "What I'd do next",
-            blocks: [
-                {
-                    type: "rows",
-                    items: [
-                        { title: "Talk to more players", desc: "Interview people with a wider range of visual impairments, since four interviews cannot cover the whole spectrum." },
-                        { title: "Add text-to-speech", desc: "Read menus and in-game text aloud, so help does not stop when combat does." },
-                        { title: "Go beyond vision", desc: "Add assistive features for players who are deaf or hard of hearing." },
                     ],
                 },
             ],

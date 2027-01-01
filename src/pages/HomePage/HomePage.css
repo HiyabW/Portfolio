@@ -1,5 +1,4 @@
 .home {
-  --out: cubic-bezier(0.16, 1, 0.3, 1);
   --in-out: cubic-bezier(0.76, 0, 0.24, 1);
   position: relative;
   background: var(--bg);
@@ -107,7 +106,10 @@ html.home-locked {
   pointer-events: auto;
   cursor: pointer;
   color: var(--ink);
-  background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat;
+  /* dotted at rest, to say that it does something; a solid line runs over it when pointed at */
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1.5px no-repeat,
+    radial-gradient(circle, var(--soft) 0.8px, transparent 1.1px) 0 100% / 5px 2px repeat-x;
   transition:
     background-size 0.45s var(--out),
     color 0.3s;
@@ -122,7 +124,9 @@ html.home-locked {
   border-radius: 3px;
 }
 .home .said button.on {
-  background-size: 100% 1px;
+  background-size:
+    100% 1.5px,
+    5px 2px;
 }
 .home .said.picking {
   color: color-mix(in srgb, var(--soft) 55%, var(--bg)) !important;
@@ -366,32 +370,6 @@ html.home-locked {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.home footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px 40px;
-  padding: 136px var(--gutter) 88px;
-}
-.home footer p {
-  margin: 0;
-  font-size: clamp(22px, 2.4vw, 34px);
-  letter-spacing: -0.012em;
-}
-.home footer nav {
-  display: flex;
-  gap: 28px;
-  color: var(--soft);
-  font-size: 15px;
-}
-.home footer a {
-  padding: 12px 0;
-}
-.home footer a:hover {
-  color: var(--ink);
-}
-
 /* Plain scroller, used only if WebGL is missing */
 .home .homeList {
   display: none;

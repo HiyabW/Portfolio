@@ -1,0 +1,84 @@
+.viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    place-items: center;
+    padding: 76px 20px;
+    box-sizing: border-box;
+    background: #0e0e10e6;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f3f3f5;
+    cursor: zoom-out;
+    animation: viewer-in 0.25s ease;
+}
+
+@keyframes viewer-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.viewer img {
+    max-width: min(100%, 1400px);
+    max-height: 100%;
+    border-radius: var(--radius-small);
+    background: #fff;
+    cursor: default;
+}
+
+.viewer button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff1f;
+    color: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.viewer button:hover {
+    background: #ffffff38;
+}
+
+.viewer button:focus-visible {
+    outline-color: #fff;
+}
+
+.viewer button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.viewer svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.viewerClose {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+
+.viewerBar {
+    position: absolute;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+}

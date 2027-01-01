@@ -36,6 +36,7 @@
   left: 50%;
   z-index: 5;
   translate: -50%;
+  transition: translate 0.5s var(--out);
   display: flex;
   align-items: center;
   box-sizing: border-box;
@@ -55,6 +56,11 @@
     inset -1px -1px 0 var(--rim-low),
     0 0 0 0.5px var(--hover),
     0 12px 28px -10px #0000003d;
+}
+/* Out of the way on the way down a page. Tabbing to a link brings it back. */
+.dock.away:not(:has(:focus-visible)) {
+  translate: -50% calc(-100% - 48px);
+  transition: translate 0.35s cubic-bezier(0.5, 0, 0.75, 0);
 }
 .dock .logo {
   padding: 0 11px 0 6px;
@@ -141,6 +147,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dock,
   .dock * {
     transition: none !important;
   }

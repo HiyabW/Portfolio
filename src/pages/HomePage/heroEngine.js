@@ -3,6 +3,8 @@
 // carousel behind liquid glass as the page scrolls. Drawn in one WebGL2 shader.
 // React renders the words; mountHero brings them to life and returns a way to stop.
 
+import { ownScroll } from '../../components/NavBar/useAway';
+
 // ---------- Feel: the numbers worth playing with ----------
 const MORPH = 0.95; // screens of scrolling for fan -> carousel
 const STEP = 0.55; // screens of scrolling per project
@@ -55,6 +57,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
   const api = {
     toProjects: () => $('.homeList').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }),
     toTop: () => window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }),
+    copyCard: () => null,
     stop() {
       dead = true;
       gone.abort();
@@ -483,30 +486,62 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
         pos += i - n;
         behavior = 'auto';
       }
+      ownScroll(behavior === 'auto' ? 120 : 900);
       window.scrollTo({ top: yOf(i), behavior });
     };
     listen($('.prev'), 'click', () => go(active - 1));
     listen($('.next'), 'click', () => go(active + 1));
     api.toProjects = () => go(0);
+    // The card in front, as a plain element in the same place
+    api.copyCard = () => {
+      const p = projects[active],
+        from = p?.el?.readyState > 1 ? p.el : p?.still;
+      if (morph < 0.9 || !from) return null;
+      const c = make('canvas'),
+        g = c.getContext('2d'),
+        w = half.x * 2,
+        h = half.y * 2,
+        fw = from.videoWidth || from.naturalWidth,
+        fh = from.videoHeight || from.naturalHeight,
+        k = Math.max(w / fw, h / fh);
+      c.dataset.copy = 'card';
+      c.width = w * D;
+      c.height = h * D;
+      g.scale(D, D);
+      g.drawImage(from, (w - fw * k) / 2, (h - fh * k) / 2, fw * k, fh * k);
+      c.style.cssText = `position:fixed;left:${mid.x - half.x}px;top:${mid.y - half.y + stage.getBoundingClientRect().top}px;width:${w}px;height:${h}px;border-radius:${clamp(half.x * 0.075, 14, 30)}px;pointer-events:none`;
+      return c;
+    };
     listen(window, 'keydown', e => {
       if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.metaKey || e.altKey || e.ctrlKey) return;
       e.preventDefault();
       const s = e.key === 'ArrowRight' ? 1 : -1;
       go(morph < 0.9 ? 0 : active + s);
     });
+    // Sideways trackpad swipes move the strip too. No swipe is perfectly straight, so the way it sets off
+    // holds until it has died down: a swipe to the footer must not turn into a step along the strip.
+    let swipe = { x: 0, y: 0, at: -1e9, sideways: false };
     listen(
       stage,
       'wheel',
       e => {
-        // sideways trackpad swipes move the strip too
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || morph < 0.9) return;
+        if (e.timeStamp - swipe.at > 160) swipe = { x: 0, y: 0, at: 0, sideways: false };
+        if (swipe.x + swipe.y < 12) {
+          swipe.x += Math.abs(e.deltaX);
+          swipe.y += Math.abs(e.deltaY);
+          swipe.sideways = swipe.x > swipe.y;
+        }
+        swipe.at = e.timeStamp;
+        const leaving = stage.getBoundingClientRect().top < -1; // on the way to the footer
+        if (!swipe.sideways || morph < 0.9 || leaving) return;
         e.preventDefault();
-        const y = window.scrollY + (e.deltaX * H * STEP) / pitch;
+        const y = clamp(window.scrollY, yOf(0), yOf(N - 1)) + (e.deltaX * H * STEP) / pitch;
         const end = clamp(y, yOf(0), yOf(N - 1));
         over = y === end ? 0 : over + e.deltaX / pitch;
         if (Math.abs(over) > 0.3) return go(over > 0 ? N : -1);
         idle = performance.now();
-        window.scrollTo({ top: end, behavior: 'auto' });
+        ownScroll(120);
+        if (y === end) window.scrollTo({ top: end, behavior: 'auto' });
       },
       { passive: false },
     );
@@ -556,6 +591,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       const d = drag;
       drag = null;
       canvas.classList.remove('dragging');
+      if (e.type === 'pointercancel') return; // the finger is scrolling the page instead
       if (d.moved > 5) {
         const n = Math.abs(d.off) > 0.12 ? d.from + Math.sign(d.off) * Math.max(1, Math.round(Math.abs(d.off))) : d.from;
         go(n, 'auto');

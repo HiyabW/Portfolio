@@ -1,105 +1,429 @@
-.aboutPage {
-    width: 100%;
-    padding-top: 2.5vw;
-    padding-bottom: 2.5vw;
-    display: block;
-    justify-content: center;
+.aboutPage > :not(.scrollFrost) {
+    max-width: 1240px;
+    margin-inline: auto;
+}
+
+.aboutPage section {
+    margin-top: clamp(96px, 11vw, 160px);
+}
+
+/* The home page opens with a name in the middle. This one opens with the person: portrait first, then a thought. */
+.aboutIntro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
     align-items: center;
-    text-align: left;
-    gap: 9.375vw;
+    gap: clamp(36px, 7vw, 104px);
+}
 
+.aboutIntro .pageTitle {
+    font-size: clamp(38px, 4.9vw, 70px);
+    line-height: 1.02;
+}
+
+.aboutIntro p {
+    max-width: 24em;
+    margin: clamp(18px, 2vw, 28px) 0 0;
+    color: var(--text);
+    font-size: clamp(18px, 15px + 0.6vw, 23px);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+}
+
+.aboutIntro a {
+    color: var(--ink);
+    text-decoration: underline dotted 1.5px;
+    text-underline-offset: 6px;
+}
+
+.aboutIntro a:hover {
+    text-decoration-style: solid;
+}
+
+/* Tilted like the cards on the home page */
+.aboutIntro img {
+    display: block;
+    order: -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 4.6;
+    object-fit: cover;
+    border-radius: var(--radius);
+    rotate: -2.5deg;
+}
+
+/* ---------- Background: a short story, then numbers ---------- */
+
+.aboutBackground {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 32px clamp(32px, 6vw, 88px);
+}
+
+.aboutBackground p {
+    max-width: 38em;
+    margin: 0;
+    color: var(--text);
+    text-wrap: pretty;
+}
+
+.aboutBackground .aboutStory {
+    max-width: none;
+    margin-bottom: 24px;
+    color: var(--soft);
+    font-size: clamp(22px, 2.3vw, 30px);
+    line-height: 1.36;
+    letter-spacing: -0.018em;
+}
+
+.aboutStory b {
+    color: var(--ink);
+    font-weight: inherit;
+}
+
+.aboutNumbers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 28px;
+    margin: clamp(44px, 5vw, 64px) 0;
+    padding: 0;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    list-style: none;
+}
+
+.aboutNumbers strong {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: clamp(44px, 4.2vw, 58px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+
+.aboutEarlier {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+}
+
+.aboutEarlier .aboutKind {
+    margin: 0 0 10px;
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.aboutEarlier h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 26px;
+    letter-spacing: -0.012em;
+}
+
+/* ---------- Tools: app icons in trays, one per kind, like folders on a phone ---------- */
+
+.aboutTools {
+    --tray: #1414160d;
+    text-align: center;
+}
+
+.aboutTrays {
+    display: flex;
+    flex-wrap: wrap; /* eight icons across, then seven */
+    gap: 16px;
+    margin-top: clamp(40px, 4.5vw, 60px);
+}
+
+.aboutTrays > div {
+    flex: var(--wide) 1 calc(var(--wide) * 11%);
+    padding: 24px 12px 30px;
+    border-radius: 32px;
+    background: var(--tray);
+}
+
+.aboutTrays h3 {
+    margin: 0 0 24px;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 24px;
+    letter-spacing: -0.012em;
+}
+
+.aboutTools ul {
+    display: grid;
+    grid-template-columns: repeat(var(--wide), minmax(0, 1fr));
+    gap: 28px 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aboutTools li {
+    color: var(--text);
+    font-size: 15px;
+    line-height: 22px;
+}
+
+.aboutTools span {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line);
+}
+
+.aboutTools img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+/* Pointing at a tool lifts its tile, and its logo makes a small move of its own */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .aboutTools span {
+        transition: translate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.3s;
+    }
+
+    .aboutTools li {
+        transition: color 0.2s;
+    }
+
+    .aboutTools li:hover {
+        color: var(--ink);
+    }
+
+    .aboutTools li:hover span {
+        translate: 0 -5px;
+        box-shadow: 0 0 0 1px var(--line), 0 14px 22px -12px #00000047;
+    }
+
+    .aboutTools li:hover img {
+        animation: tool-tilt 0.6s ease-in-out;
+    }
+
+    .aboutTools [data-move="spin"]:hover img {
+        animation: tool-spin 0.9s cubic-bezier(0.5, 0, 0.15, 1);
+    }
+
+    .aboutTools [data-move="turn"]:hover img {
+        animation: tool-turn 0.9s cubic-bezier(0.4, 0, 0.15, 1);
+    }
+
+    .aboutTools [data-move="hop"]:hover img {
+        animation: tool-hop 0.65s ease-out;
+    }
+
+    .aboutTools [data-move="nod"]:hover img {
+        animation: tool-nod 0.7s ease-in-out;
+    }
+
+    .aboutTools [data-move="zap"]:hover img {
+        animation: tool-zap 0.5s ease-out;
+    }
+
+    .aboutTools [data-move="sail"]:hover img {
+        animation: tool-sail 1.8s ease-in-out infinite;
+    }
+
+    .aboutTools [data-move="sway"]:hover img {
+        transform-origin: 50% 100%;
+        animation: tool-sway 0.9s ease-in-out;
+    }
+}
+
+@keyframes tool-tilt {
+    30% { transform: rotate(-11deg) scale(1.1); }
+    65% { transform: rotate(7deg) scale(1.06); }
+}
+
+@keyframes tool-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes tool-turn {
+    from { transform: perspective(220px) rotateY(0); }
+    to { transform: perspective(220px) rotateY(360deg); }
+}
+
+@keyframes tool-hop {
+    15% { transform: scale(1.14, 0.84); }
+    45% { transform: translateY(-9px) scale(0.95, 1.07); }
+    72% { transform: scale(1.08, 0.92); }
+}
+
+@keyframes tool-nod {
+    25%, 75% { transform: translateY(3px) rotate(5deg); }
+    50% { transform: translateY(-2px) rotate(-3deg); }
+}
+
+@keyframes tool-zap {
+    20% { transform: scale(0.82); }
+    50% { transform: scale(1.2) rotate(-6deg); }
+}
+
+@keyframes tool-sail {
+    25% { transform: translate(-3px, -2px) rotate(-5deg); }
+    75% { transform: translate(3px, 1px) rotate(5deg); }
+}
+
+@keyframes tool-sway {
+    25% { transform: rotate(-12deg); }
+    60% { transform: rotate(9deg); }
+    82% { transform: rotate(-4deg); }
+}
+
+@media (prefers-color-scheme: dark) {
+    .aboutTools {
+        --tray: #ffffff0d;
+    }
+
+    .aboutTools img.dark {
+        filter: invert(1) brightness(1.4);
+    }
+}
+
+/* ---------- Photos: a waterfall, each at its own shape ---------- */
+
+#photography {
+    scroll-margin-top: 48px;
+}
+
+.photoWall {
+    columns: 3;
+    column-gap: 16px;
+    margin-top: clamp(28px, 3.5vw, 44px);
+}
+
+.photoWall button {
+    display: block;
+    width: 100%;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: var(--panel);
+    overflow: hidden;
+    break-inside: avoid;
+    cursor: zoom-in;
+}
+
+.photoWall img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: scale 0.6s var(--out);
+}
+
+.photoWall button:hover img,
+.photoWall button:focus-visible img {
+    scale: 1.03;
+}
+
+@media (max-width: 920px) {
+    .aboutBackground {
+        grid-template-columns: 1fr;
+    }
+
+    .aboutNumbers {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1060px) {
+    .aboutTrays > div {
+        padding-inline: 6px;
+    }
+
+    .aboutTools span {
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
+    }
+
+    .aboutTools img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .aboutTools li {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 760px) {
     .aboutIntro {
-        display: flex;
-        padding: 0em 12.5vw;
-        justify-content: center;
-        align-items: center;
-        gap: 10vw;
-        flex-direction: row; 
-        img {
-            display: flex;
-            height: 419px;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.625vw;
-            border-radius: 30px;
-            flex: 1 0 0;
-        }
-      
-        @media (max-width: 920px) {
-          flex-direction: column; 
-          text-align: center;
-      
-          .aboutBlurb {
-            align-items: center; 
-          }
-      
-          img {
-            width: 100%;
-            height: auto;
-          }
-        }
-      }
-      
-
-    .aboutDesc {
-        display: flex;
-        padding: 0em 18.75vw;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 5vw;
-        align-self: stretch;
+        grid-template-columns: 1fr;
+        gap: 32px;
     }
 
-    #skillsAndExpertise {
-        display: flex;
-        padding: 0em 12.5vw;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 5vw;
-        align-self: stretch;
-        text-align: left;
-
-        .skillsBlurb {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            align-self: stretch;
-        }
-
-        .skills {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: stretch;
-            gap: 3.75vw;
-
-            @media (max-width: 900px) {
-                flex-direction: column;
-            }
-        }
+    .aboutIntro img {
+        width: min(72%, 320px);
     }
 
-    .photographySection {
-        text-align: center;
+    .aboutEarlier {
+        grid-template-columns: 1fr;
+    }
 
-        .photographyBlurb {
-            margin-bottom: 20px;
-        }
+    .aboutTrays {
+        gap: 12px;
+    }
 
-        .photos {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            /* keeps them in a row */
-            gap: 10px;
-            overflow-x: auto;
+    .aboutTrays > div {
+        flex: 1 0 100%;
+        padding: 20px 8px 24px;
+        border-radius: 26px;
+    }
 
-            /* enables horizontal scrolling if they overflow */
-            img {
-                max-height: 300px;
-                /* or max-height if you want more flexibility */
-                object-fit: cover;
-            }
-        }
+    .aboutTrays h3 {
+        margin-bottom: 18px;
+    }
+
+    .aboutTools ul {
+        grid-template-columns: repeat(var(--phone), minmax(0, 1fr));
+        gap: 22px 2px;
+    }
+
+    .aboutTools li {
+        font-size: min(13.5px, 3.5vw);
+    }
+
+    .aboutTools span {
+        width: 60px;
+        height: 60px;
+        margin-bottom: 8px;
+        border-radius: 15px;
+    }
+
+    .aboutTools img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .photoWall {
+        columns: 2;
+        column-gap: 10px;
+    }
+
+    .photoWall button {
+        margin-bottom: 10px;
+        border-radius: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .photoWall img {
+        transition: none;
     }
 }
