@@ -36,7 +36,7 @@ export const projects = [
     name: 'Geospatial Event Mapping Platform',
     desc: 'A web platform that analyzes data from many sources and shows on a world map where events are concentrated.',
     skills: ['Next.js', 'FastAPI', 'TimescaleDB'],
-    alsoUses: ['React', 'Python', 'PostgreSQL'], // TimescaleDB is PostgreSQL with an extension
+    alsoUses: ['React', 'Python', 'PostgreSQL', 'Kubernetes'], // TimescaleDB is PostgreSQL with an extension
     img: '/images/home/event-map.jpg',
     video: '/images/home/event-map.mp4',
     glow: '#e08a2b',
