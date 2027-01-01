@@ -48,7 +48,7 @@ const capabilityPortfolioData: ProjectCaseStudyData = {
                         { label: "My role", value: "One of the first engineers, now a lead engineer and owner of the GoJS diagram front end" },
                         { label: "Also worked on", value: "REST APIs, diagram data parsing and database schemas" },
                         { label: "Front end", value: "JavaScript, GoJS" },
-                        { label: "Back end", value: "Python, Flask, relational database" },
+                        { label: "Back end", value: "Python, Flask, PostgreSQL" },
                         { label: "Testing", value: "Cypress" },
                         { label: "Confidentiality", value: "Under NDA, so this page stays high level, with no customer information or real screens" },
                     ],
@@ -180,7 +180,7 @@ const capabilityPortfolioData: ProjectCaseStudyData = {
                         {
                             title: "Store components as models",
                             desc: "Capabilities, plans and other components each have a place in the database schema, with metrics such as cost and schedule tied to them.",
-                            outputs: ["Schema design", "Relational database"],
+                            outputs: ["Schema design", "PostgreSQL"],
                         },
                     ],
                 },
