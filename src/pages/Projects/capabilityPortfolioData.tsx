@@ -56,6 +56,39 @@ const capabilityPortfolioData: ProjectCaseStudyData = {
             ],
         },
         {
+            id: "what-i-did",
+            title: "What I did",
+            blocks: [
+                {
+                    type: "cards",
+                    items: [
+                        {
+                            title: "Helped start it, now help lead it",
+                            desc: "I was one of the first engineers. As the project grew into a large team, I became one of its lead engineers.",
+                        },
+                        {
+                            title: "Own the front end",
+                            desc: "I take full ownership of the GoJS diagram work, which is the core of the product.",
+                        },
+                        {
+                            title: "Work across the stack",
+                            desc: "I help with the REST APIs, the parsing between GoJS and Python, and how components and metrics are represented in the database.",
+                        },
+                    ],
+                },
+                {
+                    type: "text",
+                    text: (
+                        <>
+                            More recently, I built an{" "}
+                            <a href="/projects/capabilityChatbot">AI chatbot for the tool</a> that answers questions
+                            from documents and works with the app's live data.
+                        </>
+                    ),
+                },
+            ],
+        },
+        {
             id: "problem",
             title: "The problem",
             blocks: [
@@ -74,22 +107,51 @@ const capabilityPortfolioData: ProjectCaseStudyData = {
                     text: "People drag and drop components, such as capabilities and plans, onto a canvas and connect them. The same component can be used again in other diagrams and plans, and its metrics stay attached to it.",
                 },
                 {
-                    type: "images",
-                    label: "Illustrative example, not a real screen",
-                    layout: "diagram",
-                    images: [
-                        {
-                            src: "/images/capability-diagram.svg",
-                            alt: "Example diagram. A capability in the center is tied to two resources and two future plans. Every component carries cost and schedule.",
-                            caption: "Each box is a reusable component with its own metrics.",
-                        },
-                    ],
-                },
-                {
                     type: "video",
                     label: "Mock-up: one component shared by two diagrams",
                     src: "/images/work/builder-update.mp4",
                     alt: "Mock-up video. The cost of a component is changed in one diagram, and the second diagram that uses it updates too.",
+                },
+            ],
+        },
+        {
+            id: "permissions",
+            title: "The hardest problem: who can see what",
+            navLabel: "Hardest problem",
+            blocks: [
+                {
+                    type: "text",
+                    text: "Not everyone who opens a diagram is allowed to see everything in it. That depends on the group they are in and the permissions on their account. The hard part was saving one diagram, then making sure each person sees only what they are authorized to see.",
+                },
+                {
+                    type: "images",
+                    label: "One diagram, two accounts, simplified",
+                    layout: "diagram",
+                    images: [
+                        {
+                            src: "/images/diagram-permissions.svg",
+                            alt: "The same diagram for two accounts. The first account sees all five nodes. The second has fewer permissions, so two of the nodes are grayed out with a message to request access.",
+                        },
+                    ],
+                },
+                {
+                    type: "breakdown",
+                    items: [
+                        {
+                            title: "My decision: gray it out, don't hide it",
+                            parts: [
+                                { label: "What people see", text: "A node they can't open is grayed out, with a message to request access. They know something is there, but see nothing inside it." },
+                                { label: "Why it works", text: "The diagram keeps its real shape, and people know there is more to ask for." },
+                            ],
+                        },
+                        {
+                            title: "Making it work, and proving it",
+                            parts: [
+                                { label: "Saving permissions", text: "Each account is tied to a permission level, and the database stores the permissions for the data in a diagram." },
+                                { label: "Testing", text: "This took a lot of testing, much of it in Cypress, to make sure authorization always works in production." },
+                            ],
+                        },
+                    ],
                 },
             ],
         },
@@ -120,44 +182,7 @@ const capabilityPortfolioData: ProjectCaseStudyData = {
                             desc: "Capabilities, plans and other components each have a place in the database schema, with metrics such as cost and schedule tied to them.",
                             outputs: ["Schema design", "Relational database"],
                         },
-                        {
-                            title: "Reuse them anywhere",
-                            desc: "Because a component is stored on its own and not only as part of a drawing, it can appear in other diagrams and plans on the platform.",
-                        },
                     ],
-                },
-            ],
-        },
-        {
-            id: "what-i-did",
-            title: "What I did",
-            blocks: [
-                {
-                    type: "cards",
-                    items: [
-                        {
-                            title: "Helped start it, now help lead it",
-                            desc: "I was one of the first engineers. As the project grew into a large team, I became one of its lead engineers.",
-                        },
-                        {
-                            title: "Own the front end",
-                            desc: "I take full ownership of the GoJS diagram work, which is the core of the product.",
-                        },
-                        {
-                            title: "Work across the stack",
-                            desc: "I help with the REST APIs, the parsing between GoJS and Python, and how components and metrics are represented in the database.",
-                        },
-                    ],
-                },
-                {
-                    type: "text",
-                    text: (
-                        <>
-                            More recently, I built an{" "}
-                            <a href="/projects/capabilityChatbot">AI chatbot for the tool</a> that answers questions
-                            from documents and works with the app's live data.
-                        </>
-                    ),
                 },
             ],
         },
