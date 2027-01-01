@@ -454,9 +454,9 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       pitch = w * 1.15;
       mid = { x: W / 2, y: MENU + (H - MENU - h - GAP - words) / 2 + h / 2 }; // picture and words centred below the menu
       const span = Math.min(W - (phone ? 8 : 2 * clamp(W * 0.07, 20, 100)), 1240),
-        gap = span / N;
+        gap = span / (tall ? N : Math.max(N, 5.8)); // a few cards stay small and only peek in, so the intro keeps its space
       fan = { gap, w: gap * 1.09, h: gap * (phone ? 1.9 : 1.2) };
-      fan.top = H - fan.h * 0.84;
+      fan.top = H - (tall ? fan.h * 0.84 : Math.min(fan.h * 0.84, span * 0.142));
       stage.style.setProperty('--fan', fan.top - fan.h * 0.05 + 'px');
       track.style.height = H * (1 + MORPH + STEP * (N - 1) + 0.25) + 'px';
     }
