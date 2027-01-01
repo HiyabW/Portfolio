@@ -1,6 +1,8 @@
 import React from "react";
 import type { ProjectCaseStudyData } from "./projectCaseStudyTypes.ts";
 
+const SCREENS = "/images/tokyoAfterfallHifis";
+
 const tokyoAfterfallData: ProjectCaseStudyData = {
     accentColor: {
         primary: "#B83A42",
@@ -11,112 +13,267 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
         title: "Tokyo Afterfall",
         tagline: (
             <>
-                🎮 A{" "}
+                A{" "}
                 <span className="csHighlight">
-                    UI/UX case study designing accessibility features for visually impaired handheld game
-                    players
-                </span>{" "}
-                — high-contrast mode, scalable HUD, and audio cues built into a Nintendo Switch game
-                concept.
+                    UI/UX case study on making a handheld game playable for people with low vision and
+                    color blindness
+                </span>
+                , from research to an interactive prototype.
             </>
         ),
         dates: "Nov 2025 – Dec 2025",
-        role: "Product Designer — UI Design · UX Research · Prototyping",
+        role: "Product Designer: UX Research · UI Design · Prototyping",
         videoSrc: "/images/TokyoAfterfallColorAdjustment.mp4",
-        videoLabel: "Game preview",
+        videoLabel: "Accessibility features in play",
     },
 
-    overview: {
-        text: "Tokyo Afterfall is a handheld video game concept that incorporates a high-contrast mode, heads-up display enlargement, and audio cues to assist visually impaired players through an interactive menu system. The project presents a narrative centered on a young girl exploring the abandoned city and temples of Tokyo in an immersive 2D style. Despite the popularity of the Nintendo Switch, many of its top-selling games offer limited accessibility features — leaving visually impaired players without the audible and visual feedback they need to enjoy the experience.",
-        embedUrl: "https://www.youtube.com/embed/KDChzTR9Hcc?autoplay=1&mute=1&loop=1&playlist=KDChzTR9Hcc",
-        embedLabel: "Partial design walkthrough",
-    },
-
-    userPersona: {
-        intro:
-            "Through a combination of secondary research, user interviews, and competitor analysis, I created a user persona reflecting the common needs and pain points of visually impaired Nintendo Switch players.",
-        name: "Malcolm Thompson",
-        imageSrc: "/images/tokyoAfterfallPersona.webp",
-        synopsis: [
-            { icon: "📍", text: "Seattle, WA · University of Washington student" },
-            {
-                icon: "🎮",
-                text: "Active gamer with strong astigmatism and protanopia (a form of colorblindness)",
-            },
-        ],
-        goals: [
-            "Experience a Nintendo Switch game with built-in accessibility features that accommodate his visual needs.",
-        ],
-        painPoints: [
-            "Overwhelmed by the amount of onscreen visual information during active gameplay.",
-            "Frustrated by the difficulty of not being able to quickly process visual feedback in time-sensitive moments.",
-            "Nintendo Switch system accessibility settings don't carry over into individual game titles.",
-        ],
-    },
-
-    productDecisions: {
-        sectionLabel: "Accessibility Features",
-        intro: "Each design decision directly addresses a core pain point discovered through research:",
-        items: [
-            {
-                title: "High Contrast Mode",
-                desc: "Players can enable a high-contrast mode to reduce visual noise and cognitive overload. The mode uses grayscale to mute complex environments and applies bright primary colors (red, blue, green, yellow) to identify the player and enemies — assisting users with protanopia, deuteranopia, tritanopia, and astigmatism.",
-            },
-            {
-                title: "Scalable UI (HUD Enlargement)",
-                desc: "Players can enlarge the heads-up display to keep critical gameplay information — currently equipped weapon, health, and total collected currency — consistently visible. This supports players with presbyopia, myopia, hyperopia, and astigmatism by reducing visual strain at handheld screen sizes.",
-            },
-            {
-                title: "Audio Cues",
-                desc: "Audio cues are integrated into combat to provide anticipatory feedback before an enemy attack. Paired with a high-visibility visual indicator, the sound alert reinforces time-sensitive moments so players can react quickly without relying solely on visual processing.",
-            },
-        ],
-    },
-
-    designProcess: {
-        sectionLabel: "Design Process",
-        text: "The process began with a three-pronged research phase: secondary research reviewing videos and articles from visually impaired gamers (including Seren Jaye and James Rath), informal user interviews with four visually impaired players, and a competitor analysis across the Nintendo Switch and its top-selling titles. Findings revealed three core pain points — cognitive overload, non-scalable UI, and a lack of audio feedback — which led to a redefined design challenge: how might we design a handheld game that reduces cognitive overload, includes scalable UI, and uses audio feedback that improves the experience for low-vision and color-blind players? From there, I developed an information architecture to define the interactive menu structure, then produced high-fidelity designs and an interactive prototype incorporating the three accessibility pillars.",
-        hifiGallery: [
-            "/images/tokyoAfterfallHifis/Menu.png",
-            "/images/tokyoAfterfallHifis/Menu-2.png",
-            "/images/tokyoAfterfallHifis/Menu-3.png",
-            "/images/tokyoAfterfallHifis/Menu-4.png",
-            "/images/tokyoAfterfallHifis/Menu-5.png",
-            "/images/tokyoAfterfallHifis/Menu-6.png",
-            "/images/tokyoAfterfallHifis/Menu-7.png",
-            "/images/tokyoAfterfallHifis/Menu-8.png",
-            "/images/tokyoAfterfallHifis/Menu-9.png",
-        ],
-        hifiGalleryLabel: "High fidelity screens",
-    },
-
-    challenges: [
+    sections: [
         {
-            label: "Visual impairment is a spectrum",
-            desc: "Initial research treated visual impairment as a single condition. A deeper dive revealed it spans color blindness, low vision, and light sensitivity — which required designing solutions broad enough to serve multiple conditions simultaneously.",
+            id: "overview",
+            title: "At a glance",
+            blocks: [
+                {
+                    type: "text",
+                    text: "Tokyo Afterfall is a concept for a 2D Nintendo Switch game about a young girl exploring an abandoned Tokyo. I designed its accessibility settings: a high-contrast mode, a larger heads-up display (HUD) and audio cues in combat.",
+                },
+                {
+                    type: "facts",
+                    items: [
+                        { label: "My role", value: "Research, information architecture, UI and prototype" },
+                        { label: "Type", value: "Concept and case study, not a released game" },
+                        { label: "Timeline", value: "2 months" },
+                        { label: "Research", value: "4 player interviews, secondary research, competitor analysis" },
+                        { label: "Tools", value: "Figma" },
+                        { label: "Delivered", value: "Menu architecture, high-fidelity screens, interactive prototype" },
+                    ],
+                },
+            ],
         },
         {
-            label: "Balancing immersion with accessibility",
-            desc: "High-contrast mode fundamentally changes the game's visual aesthetic. The challenge was preserving the atmospheric Tokyo setting while making the environment legible for visually impaired players.",
+            id: "challenge",
+            title: "The challenge",
+            blocks: [
+                {
+                    type: "text",
+                    text: "Many of the Switch's top-selling games offer few accessibility options, and the console's own accessibility settings do not carry over into individual games. Players with low vision or color blindness are left without the visual and audio feedback they need.",
+                },
+                {
+                    type: "quote",
+                    label: "How might we",
+                    text: "Design a handheld game that reduces cognitive overload, has a scalable UI, and uses audio feedback to improve play for people with low vision and color blindness?",
+                },
+            ],
         },
         {
-            label: "Platform-level limitations",
-            desc: "The Nintendo Switch's built-in accessibility settings don't carry into individual game titles, meaning each game must implement its own solutions — a gap this project directly addresses by designing accessibility into the game itself.",
+            id: "research",
+            title: "Research and insights",
+            navLabel: "Research",
+            blocks: [
+                {
+                    type: "cards",
+                    items: [
+                        {
+                            title: "Player interviews",
+                            desc: "Informal interviews with four visually impaired players about what gets in their way.",
+                        },
+                        {
+                            title: "Secondary research",
+                            desc: "Videos and articles by visually impaired gamers, including Seren Jaye and James Rath.",
+                        },
+                        {
+                            title: "Competitor analysis",
+                            desc: "A review of the Nintendo Switch itself and the accessibility options in its top-selling games.",
+                        },
+                    ],
+                },
+                {
+                    type: "text",
+                    text: "Three problems kept coming up, and each one led to a feature.",
+                },
+                {
+                    type: "breakdown",
+                    items: [
+                        {
+                            title: "Cognitive overload",
+                            parts: [
+                                { label: "What I found", text: "Players were overwhelmed by how much is on screen during active play." },
+                                { label: "What I designed", text: "A high-contrast mode that mutes the scene and highlights only characters." },
+                            ],
+                        },
+                        {
+                            title: "UI that does not scale",
+                            parts: [
+                                { label: "What I found", text: "Health, weapon and currency are hard to read at handheld size." },
+                                { label: "What I designed", text: "A HUD that players can enlarge from the menu." },
+                            ],
+                        },
+                        {
+                            title: "No audio feedback",
+                            parts: [
+                                { label: "What I found", text: "Visual warnings are hard to process in time-sensitive moments." },
+                                { label: "What I designed", text: "A sound and a large on-screen alert before an enemy attacks." },
+                            ],
+                        },
+                    ],
+                },
+            ],
         },
-    ],
-
-    futureImprovements: [
         {
-            label: "01",
-            desc: "Integrate text-to-speech functionality to assist visually impaired players in navigating menus and reading in-game text outside of active gameplay.",
+            id: "persona",
+            title: "Who I designed for",
+            navLabel: "Persona",
+            blocks: [
+                {
+                    type: "persona",
+                    name: "Malcolm Thompson",
+                    imageSrc: "/images/tokyoAfterfallPersona.webp",
+                    synopsis: [
+                        { icon: "📍", text: "Seattle, WA · University of Washington student" },
+                        { icon: "🎮", text: "Active gamer with strong astigmatism and protanopia (a form of color blindness)" },
+                    ],
+                    goals: ["Play a Switch game with built-in accessibility features that fit his vision."],
+                    painPoints: [
+                        "Overwhelmed by the amount of visual information during active gameplay.",
+                        "Cannot process visual feedback quickly enough in time-sensitive moments.",
+                        "Switch system accessibility settings do not carry over into individual games.",
+                    ],
+                },
+            ],
         },
         {
-            label: "02",
-            desc: "Interview a broader range of visually impaired users to better understand the diverse assistive features this community needs across different types of visual impairment.",
+            id: "solution",
+            title: "The solution",
+            blocks: [
+                {
+                    type: "text",
+                    text: (
+                        <>
+                            <b>High-contrast mode.</b> The world turns grayscale while the player and enemies
+                            take bright primary colors. Two color pairs, red and blue or green and yellow, let
+                            players with different types of color blindness pick what they can tell apart.
+                        </>
+                    ),
+                },
+                {
+                    type: "images",
+                    layout: "mosaic",
+                    images: [
+                        { src: `${SCREENS}/Menu-9.png`, alt: "Visual Assists menu with HUD Color off and a full-color preview", caption: "Off: characters blend into the scene" },
+                        { src: `${SCREENS}/Menu-6.png`, alt: "Visual Assists menu with HUD Color on setting 1 and a grayscale preview with red and blue characters", caption: "Setting 1: red and blue" },
+                        { src: `${SCREENS}/Menu-7.png`, alt: "Visual Assists menu with HUD Color on setting 2 and a grayscale preview with green and yellow characters", caption: "Setting 2: green and yellow" },
+                    ],
+                },
+                {
+                    type: "text",
+                    text: (
+                        <>
+                            <b>Scalable HUD.</b> Players can enlarge their weapon, health and currency so the
+                            essentials stay readable on a small screen.
+                        </>
+                    ),
+                },
+                {
+                    type: "images",
+                    layout: "pair",
+                    images: [
+                        { src: `${SCREENS}/Menu-8.png`, alt: "Visual Assists menu with HUD Scale off and a small heads-up display in the preview", caption: "Off: standard HUD" },
+                        { src: `${SCREENS}/Menu-4.png`, alt: "Visual Assists menu with HUD Scale on and an enlarged heads-up display in the preview", caption: "On: enlarged HUD" },
+                    ],
+                },
+                {
+                    type: "text",
+                    text: (
+                        <>
+                            <b>Audio cues.</b> A sound plays before an enemy attacks, paired with a large visual
+                            alert, so players can react without relying on sight alone.
+                        </>
+                    ),
+                },
+                {
+                    type: "images",
+                    layout: "single",
+                    images: [
+                        { src: `${SCREENS}/Menu-5.png`, alt: "Combat Accessibility menu with Audio Cues on and a combat preview", caption: "A preview beside the setting shows what it does before the player uses it" },
+                    ],
+                },
+            ],
         },
         {
-            label: "03",
-            desc: "Include assistive features for the hard-of-hearing community to push the awareness for accessibility in video games beyond vision impairment.",
+            id: "design-process",
+            title: "Structure and prototype",
+            blocks: [
+                {
+                    type: "text",
+                    text: "Accessibility settings only help if people can find them. I gave them their own place in Options and grouped them by what the player is trying to do, then built the screens and prototype on that structure.",
+                },
+                {
+                    type: "rows",
+                    items: [
+                        { title: "Visual Assists", desc: "HUD color, HUD scale, color-blind mode and high-contrast display." },
+                        { title: "Navigational Assists", desc: "Directional aid, fall prevention and assistive zoom." },
+                        { title: "Combat Accessibility", desc: "Audio cues, health buffs and stamina buffs." },
+                    ],
+                },
+                {
+                    type: "images",
+                    label: "More high-fidelity screens",
+                    layout: "mosaic",
+                    images: [
+                        { src: `${SCREENS}/Menu.png`, alt: "Main menu with Story, New Game, Load Game, Options and Extras" },
+                        { src: `${SCREENS}/Menu-2.png`, alt: "Options menu open on Accessibility" },
+                        { src: `${SCREENS}/Menu-3.png`, alt: "Navigational Assists settings" },
+                    ],
+                },
+                {
+                    type: "embed",
+                    label: "Partial design walkthrough",
+                    title: "Tokyo Afterfall design walkthrough",
+                    shape: "video",
+                    url: "https://www.youtube.com/embed/KDChzTR9Hcc?autoplay=1&mute=1&loop=1&playlist=KDChzTR9Hcc",
+                },
+            ],
+        },
+        {
+            id: "learnings",
+            title: "What I learned",
+            blocks: [
+                {
+                    type: "cards",
+                    items: [
+                        {
+                            title: "Visual impairment is a spectrum",
+                            desc: "I started out treating it as one condition. Research showed it spans color blindness, low vision and light sensitivity, so I designed options rather than one fixed mode.",
+                        },
+                        {
+                            title: "Access can change the art",
+                            desc: "High contrast alters the whole look of the game. Making it a setting keeps the atmosphere for some players and legibility for others.",
+                        },
+                        {
+                            title: "The platform will not do it for you",
+                            desc: "System settings stop at the edge of each game, so accessibility has to be designed into the product itself.",
+                        },
+                    ],
+                },
+                {
+                    type: "quote",
+                    label: "Where this shows up in my code",
+                    text: "In PadPal, the app I design and build, tap targets are at least 44px, swipes also work with buttons and a keyboard, and animations respect reduced-motion settings.",
+                },
+            ],
+        },
+        {
+            id: "next-steps",
+            title: "What I'd do next",
+            blocks: [
+                {
+                    type: "rows",
+                    items: [
+                        { title: "Talk to more players", desc: "Interview people with a wider range of visual impairments, since four interviews cannot cover the whole spectrum." },
+                        { title: "Add text-to-speech", desc: "Read menus and in-game text aloud, so help does not stop when combat does." },
+                        { title: "Go beyond vision", desc: "Add assistive features for players who are deaf or hard of hearing." },
+                    ],
+                },
+            ],
         },
     ],
 };
