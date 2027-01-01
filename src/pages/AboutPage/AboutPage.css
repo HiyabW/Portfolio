@@ -1,4 +1,4 @@
-.aboutPage > * {
+.aboutPage > :not(.scrollFrost) {
     max-width: 1240px;
     margin-inline: auto;
 }

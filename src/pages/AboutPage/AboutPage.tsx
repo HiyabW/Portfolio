@@ -1,6 +1,7 @@
 import React from "react";
 
 import ImageViewer, { Viewer } from "../../components/ImageViewer/ImageViewer.tsx";
+import ScrollFrost from "../../components/ScrollFrost.tsx";
 import useTitle from "../../components/useTitle.ts";
 import "./AboutPage.css";
 
@@ -135,6 +136,8 @@ function AboutPage() {
                     ))}
                 </div>
             </section>
+
+            <ScrollFrost until="footer" />
 
             {viewer && <ImageViewer viewer={viewer} onChange={setViewer} />}
         </main>
