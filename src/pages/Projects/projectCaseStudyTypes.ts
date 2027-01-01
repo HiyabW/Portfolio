@@ -16,72 +16,110 @@ export type HeroData = {
     buttons?: HeroButton[];
 };
 
-export type OverviewData = {
-    text: ReactNode;
-    embedUrl?: string;
-    embedLabel?: string;
+export type ImageItem = {
+    src: string;
+    alt: string;
+    caption?: string;
 };
 
-export type PersonaSynopsisItem = {
-    icon: string;
-    text: string;
+/** Plain paragraphs. */
+export type TextBlock = { type: "text"; text: ReactNode };
+
+/** Label and value pairs a recruiter can scan in a few seconds. */
+export type FactsBlock = { type: "facts"; items: Array<{ label: string; value: string }> };
+
+/** Large figures with a short explanation under each. */
+export type StatsBlock = { type: "stats"; items: Array<{ value: string; label: string }> };
+
+/** Numbered phases of work, each with what came out of it. */
+export type StepsBlock = {
+    type: "steps";
+    items: Array<{ title: string; desc: string; outputs?: string[] }>;
 };
 
-export type PersonaData = {
-    intro?: string;
-    imageSrc?: string;
+/** Title on the left, description on the right. */
+export type RowsBlock = { type: "rows"; items: Array<{ title: string; desc: string }> };
+
+/** Stacked cards with a title and a paragraph. */
+export type CardsBlock = { type: "cards"; items: Array<{ title: string; desc: string }> };
+
+/** One sentence set apart from the text around it. */
+export type QuoteBlock = { type: "quote"; label: string; text: string };
+
+/** Cards made of the same labelled parts, such as Choice / Why / Trade-off. */
+export type BreakdownBlock = {
+    type: "breakdown";
+    items: Array<{ title: string; parts: Array<{ label: string; text: string }> }>;
+};
+
+/** A diagram drawn as labelled layers, top to bottom. */
+export type LayersBlock = {
+    type: "layers";
+    label: string;
+    layers: Array<{
+        title: string;
+        nodes: Array<{ name: string; desc: string }>;
+        /** What passes from this layer to the next one. */
+        link?: string;
+    }>;
+};
+
+/** Images in a grid. Each opens in a full-screen viewer. */
+export type ImagesBlock = {
+    type: "images";
+    label?: string;
+    layout: "phones" | "pair" | "mosaic" | "single";
+    images: ImageItem[];
+};
+
+export type VideoBlock = { type: "video"; label: string; src: string };
+
+export type EmbedBlock = {
+    type: "embed";
+    label: string;
+    title: string;
+    url: string;
+    shape: "video" | "prototype";
+};
+
+export type PersonaBlock = {
+    type: "persona";
+    imageSrc: string;
     name: string;
-    synopsis: PersonaSynopsisItem[];
+    synopsis: Array<{ icon: string; text: string }>;
     goals: string[];
     painPoints: string[];
 };
 
-export type ProductDecisionItem = {
+export type CaseStudyBlock =
+    | TextBlock
+    | FactsBlock
+    | StatsBlock
+    | StepsBlock
+    | RowsBlock
+    | CardsBlock
+    | QuoteBlock
+    | BreakdownBlock
+    | LayersBlock
+    | ImagesBlock
+    | VideoBlock
+    | EmbedBlock
+    | PersonaBlock;
+
+export type CaseStudySection = {
+    /** Used as the anchor, so it has to be unique on the page. */
+    id: string;
+    /** Heading on the page. */
     title: string;
-    desc: string;
-};
-
-export type ProductDecisionsData = {
-    sectionLabel?: string;
-    intro?: string;
-    items: ProductDecisionItem[];
-};
-
-export type DesignProcessData = {
-    sectionLabel?: string;
-    text?: ReactNode;
-    figmaEmbedUrl?: string;
-    figmaEmbedLabel?: string;
-    hifiGallery?: string[];
-    hifiGalleryLabel?: string;
-};
-
-export type DiagramLegendItem = {
-    color: string;
-    label: ReactNode;
-};
-
-export type TechnicalImplementationData = {
-    text: ReactNode;
-    diagramSrc: string;
-    diagramAlt?: string;
-    diagramLegend?: DiagramLegendItem[];
-};
-
-export type ChallengeItem = {
-    label: string;
-    desc: string;
-};
-
-export type FutureItem = {
-    label: string;
-    desc: string;
+    /** Shorter name for the side navigation. Defaults to `title`. */
+    navLabel?: string;
+    blocks: CaseStudyBlock[];
 };
 
 export type AccentColor = {
-    /** Primary accent — used for TOC links, highlight text, and diagram outlines */
+    /** Primary accent, used for navigation links, highlight text and outlines */
     primary: string;
-    /** Subtle tint — used for card and list-item backgrounds */
+    /** Subtle tint, used for card and list-item backgrounds */
     background: string;
 };
 
@@ -92,11 +130,6 @@ export type ProjectCaseStudyData = {
      */
     accentColor?: AccentColor;
     hero: HeroData;
-    overview?: OverviewData;
-    userPersona?: PersonaData;
-    productDecisions?: ProductDecisionsData;
-    designProcess?: DesignProcessData;
-    technicalImplementation?: TechnicalImplementationData;
-    challenges?: ChallengeItem[];
-    futureImprovements?: FutureItem[];
+    /** Shown in this order. Each project picks its own sections. */
+    sections: CaseStudySection[];
 };
