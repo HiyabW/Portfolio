@@ -156,10 +156,11 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
                 },
                 {
                     type: "images",
-                    layout: "pair",
+                    layout: "mosaic",
                     images: [
                         { src: `${SCREENS}/Menu-9.png`, alt: "Visual Assists menu with HUD Color off and a full-color preview", caption: "Off: characters blend into the scene" },
-                        { src: `${SCREENS}/Menu-6.png`, alt: "Visual Assists menu with HUD Color on setting 1 and a grayscale preview with red and blue characters", caption: "On: characters stand out from a gray scene" },
+                        { src: `${SCREENS}/Menu-6.png`, alt: "Visual Assists menu with HUD Color on setting 1 and a grayscale preview with red and blue characters", caption: "Setting 1: red and blue" },
+                        { src: `${SCREENS}/Menu-7.png`, alt: "Visual Assists menu with HUD Color on setting 2 and a grayscale preview with green and yellow characters", caption: "Setting 2: green and yellow" },
                     ],
                 },
                 {

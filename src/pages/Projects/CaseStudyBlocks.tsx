@@ -8,7 +8,6 @@ import type {
     CaseStudyBlock,
     ImageItem,
     ImagesBlock,
-    LayersBlock,
     PersonaBlock,
 } from "./projectCaseStudyTypes.ts";
 
@@ -40,6 +39,14 @@ const listMotion = {
 
 type OpenImage = (images: ImageItem[], index: number) => void;
 
+function Chips({ items }: { items: string[] }) {
+    return (
+        <ul className="csChips">
+            {items.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+    );
+}
+
 function Images({ block, onOpen }: { block: ImagesBlock; onOpen: OpenImage }) {
     return (
         <Box className="csMediaBlock">
@@ -57,36 +64,6 @@ function Images({ block, onOpen }: { block: ImagesBlock; onOpen: OpenImage }) {
                         </button>
                         {image.caption && <figcaption className="csCaption">{image.caption}</figcaption>}
                     </figure>
-                ))}
-            </Box>
-        </Box>
-    );
-}
-
-function Layers({ block }: { block: LayersBlock }) {
-    return (
-        <Box className="csMediaBlock">
-            <Typography className="csVideoLabel">{block.label}</Typography>
-            <Box className="csLayers">
-                {block.layers.map((layer) => (
-                    <React.Fragment key={layer.title}>
-                        <Box className="csLayer">
-                            <Typography className="csLayerTitle">{layer.title}</Typography>
-                            <Box className="csLayerNodes">
-                                {layer.nodes.map((node) => (
-                                    <Box key={node.name} className="csLayerNode">
-                                        <Typography className="csLayerNodeName">{node.name}</Typography>
-                                        <Typography className="csLayerNodeDesc">{node.desc}</Typography>
-                                    </Box>
-                                ))}
-                            </Box>
-                        </Box>
-                        {layer.link && (
-                            <Typography className="csLayerLink">
-                                <span aria-hidden="true">↓</span> {layer.link}
-                            </Typography>
-                        )}
-                    </React.Fragment>
                 ))}
             </Box>
         </Box>
@@ -176,11 +153,7 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
                             <Box>
                                 <Typography component="h3" className="csCardTitle">{item.title}</Typography>
                                 <Typography className="csCardText">{item.desc}</Typography>
-                                {item.outputs && (
-                                    <ul className="csChips">
-                                        {item.outputs.map((output) => <li key={output}>{output}</li>)}
-                                    </ul>
-                                )}
+                                {item.outputs && <Chips items={item.outputs} />}
                             </Box>
                         </MotionBox>
                     ))}
@@ -193,7 +166,10 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
                     {block.items.map((item) => (
                         <MotionBox key={item.title} className="csHelpsItem" variants={listItemVariants}>
                             <Typography component="h3" className="csHelpsTitle">{item.title}</Typography>
-                            <Typography className="csHelpsDesc">{item.desc}</Typography>
+                            <Box className="csHelpsBody">
+                                <Typography className="csHelpsDesc">{item.desc}</Typography>
+                                {item.tags && <Chips items={item.tags} />}
+                            </Box>
                         </MotionBox>
                     ))}
                 </MotionStack>
@@ -238,8 +214,16 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
                 </MotionStack>
             );
 
-        case "layers":
-            return <Layers block={block} />;
+        case "heading":
+            return <Typography component="h3" className="csSubheading">{block.text}</Typography>;
+
+        case "code":
+            return (
+                <Box className="csMediaBlock">
+                    <Typography className="csVideoLabel">{block.label}</Typography>
+                    <pre className="csCode" tabIndex={0}><code>{block.code}</code></pre>
+                </Box>
+            );
 
         case "images":
             return <Images block={block} onOpen={onOpenImage} />;

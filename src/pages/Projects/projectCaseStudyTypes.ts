@@ -37,8 +37,8 @@ export type StepsBlock = {
     items: Array<{ title: string; desc: string; outputs?: string[] }>;
 };
 
-/** Title on the left, description on the right. */
-export type RowsBlock = { type: "rows"; items: Array<{ title: string; desc: string }> };
+/** Title on the left, description and optional tags on the right. */
+export type RowsBlock = { type: "rows"; items: Array<{ title: string; desc: string; tags?: string[] }> };
 
 /** Stacked cards with a title and a paragraph. */
 export type CardsBlock = { type: "cards"; items: Array<{ title: string; desc: string }> };
@@ -52,23 +52,17 @@ export type BreakdownBlock = {
     items: Array<{ title: string; parts: Array<{ label: string; text: string }> }>;
 };
 
-/** A diagram drawn as labelled layers, top to bottom. */
-export type LayersBlock = {
-    type: "layers";
-    label: string;
-    layers: Array<{
-        title: string;
-        nodes: Array<{ name: string; desc: string }>;
-        /** What passes from this layer to the next one. */
-        link?: string;
-    }>;
-};
+/** A smaller heading that splits a long section into parts. */
+export type HeadingBlock = { type: "heading"; text: string };
 
-/** Images in a grid. Each opens in a full-screen viewer. */
+/** A short code sample. */
+export type CodeBlock = { type: "code"; label: string; code: string };
+
+/** Images in a grid. Each opens in a full-screen viewer. Diagrams scroll sideways on phones. */
 export type ImagesBlock = {
     type: "images";
     label?: string;
-    layout: "phones" | "pair" | "mosaic" | "single";
+    layout: "phones" | "pair" | "mosaic" | "single" | "diagram";
     images: ImageItem[];
 };
 
@@ -98,7 +92,8 @@ export type CaseStudyBlock =
     | CardsBlock
     | QuoteBlock
     | BreakdownBlock
-    | LayersBlock
+    | HeadingBlock
+    | CodeBlock
     | ImagesBlock
     | EmbedBlock
     | PersonaBlock;

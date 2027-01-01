@@ -275,8 +275,11 @@
         line-height: 1.4;
     }
 
-    .csHelpsDesc {
+    .csHelpsBody {
         flex: 1;
+    }
+
+    .csHelpsDesc {
         font-size: 0.9rem;
         line-height: 1.65;
         opacity: 0.8;
@@ -574,63 +577,30 @@
         letter-spacing: 0;
     }
 
-    /* ── Architecture layers ── */
+    /* ── Subheadings and code ── */
 
-    .csLayers {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-    }
-
-    .csLayer {
-        display: grid;
-        grid-template-columns: 6rem minmax(0, 1fr);
-        align-items: center;
-        gap: 1rem;
-        padding: 1rem;
-        border: 1px solid rgba(33, 33, 33, 0.16);
-        border-radius: 18px;
-    }
-
-    .csLayerTitle {
-        font-size: 0.95rem;
+    .csSubheading {
+        font-family: var(--secondary-font);
+        font-size: 1.3rem;
         font-weight: 700;
         line-height: 1.4;
-        letter-spacing: 0.3px;
     }
 
-    .csLayerNodes {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-        gap: 0.75rem;
+    .csSection * + .csSubheading {
+        margin-top: 1.75rem;
     }
 
-    .csLayerNode {
-        padding: 0.85rem 1rem;
-        border-radius: 12px;
-        background: var(--cs-accent-bg);
-    }
-
-    .csLayerNodeName {
-        font-size: 0.9rem;
-        font-weight: 600;
-        line-height: 1.4;
-        letter-spacing: 0;
-    }
-
-    .csLayerNodeDesc {
-        margin-top: 0.2rem;
-        font-size: 0.8rem;
-        line-height: 1.5;
-        letter-spacing: 0.2px;
-    }
-
-    .csLayerLink {
+    .csCode {
+        margin: 0;
+        padding: 1.5rem;
+        border-radius: 18px;
+        background: #16202c;
+        color: #e6edf5;
+        overflow-x: auto;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         font-size: 0.85rem;
-        line-height: 1.5;
-        letter-spacing: 0.2px;
-        text-align: center;
-        opacity: 0.75;
+        line-height: 1.7;
+        tab-size: 2;
     }
 
     /* ── Images ── */
@@ -655,6 +625,7 @@
     }
 
     .csFigure {
+        min-width: 0;
         margin: 0;
     }
 
@@ -775,9 +746,7 @@
             line-height: 25px !important;
         }
 
-        .csStatLabel,
-        .csLayerNodeDesc,
-        .csLayerLink {
+        .csStatLabel {
             font-size: 13px !important;
             line-height: 20px !important;
         }
@@ -788,7 +757,6 @@
 
         .csFacts,
         .csBreakdown,
-        .csLayer,
         .csImages-pair,
         .csImages-mosaic {
             grid-template-columns: 1fr;
@@ -800,6 +768,20 @@
 
         .csImages-mosaic .csFigure:nth-child(3n+1) {
             grid-column: auto;
+        }
+
+        /* Keeps the labels in a diagram readable: it scrolls sideways instead of shrinking. */
+        .csImages-diagram .csFigure {
+            overflow-x: auto;
+        }
+
+        .csImages-diagram .csFigureButton {
+            width: 900px;
+        }
+
+        .csImages-diagram .csCaption {
+            position: sticky;
+            left: 0;
         }
 
         .csBreakdown {
