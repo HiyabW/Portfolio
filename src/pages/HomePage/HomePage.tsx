@@ -126,10 +126,10 @@ function HomePage() {
               <p className="role">Full Stack Developer @&nbsp;The&nbsp;Aerospace&nbsp;Corporation</p>
               <div className="said">
                 4+ years building web apps with{" "}
-                {["React", "Next.js", "TypeScript", "Node", "Express", "Python"].map((t) => (
+                {["React", "Next.js", "TypeScript", "Node", "Python", "FastAPI", "PostgreSQL"].map((t) => (
                   <React.Fragment key={t}><span><Tech>{t}</Tech>,</span>{" "}</React.Fragment>
                 ))}
-                <Tech>FastAPI</Tech> and some <span><Tech>Kubernetes</Tech>.</span>
+                <Tech>Docker</Tech> and <span><Tech>Kubernetes</Tech>.</span>
               </div>
             </div>
 
