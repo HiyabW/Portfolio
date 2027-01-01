@@ -48,6 +48,7 @@
     height: auto;
     aspect-ratio: 4 / 4.6;
     object-fit: cover;
+    background: var(--panel) center / cover; /* a blurred copy, until the photo is in */
     border-radius: var(--radius);
     rotate: -2.5deg;
 }

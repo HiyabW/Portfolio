@@ -2,6 +2,7 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 
+import { loadPortrait } from "../../pages/AboutPage/portrait.ts";
 import { useAway } from "./useAway";
 import "./Navbar.css";
 
@@ -18,6 +19,13 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
     const { pathname } = useLocation();
     const { transitionTo } = usePageTransition();
     const away = useAway(pathname);
+
+    // Once this page has what it needs, get the About photo ready
+    React.useEffect(() => {
+        if (document.readyState === "complete") return loadPortrait();
+        window.addEventListener("load", loadPortrait);
+        return () => window.removeEventListener("load", loadPortrait);
+    }, []);
 
     const to = (path: string, here?: () => void) => (e: React.MouseEvent<HTMLElement>) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab or window, as usual
@@ -61,7 +69,14 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
                     </i>
                     <span>Projects</span>
                 </a>
-                <a href="/about" aria-current={pathname === "/about" ? "page" : undefined} onClick={to("/about")}>
+                <a
+                    href="/about"
+                    aria-current={pathname === "/about" ? "page" : undefined}
+                    onClick={to("/about")}
+                    onPointerEnter={loadPortrait}
+                    onPointerDown={loadPortrait}
+                    onFocus={loadPortrait}
+                >
                     <i className="art" aria-hidden="true">
                         <img className="me" src="/images/home/me.jpg" alt="" width="168" height="168" />
                     </i>
