@@ -138,37 +138,39 @@ html.home-locked {
   align-items: center;
   width: max-content;
   margin: 0;
-  font-size: clamp(27px, min(8.2vw, 24px + 3.4vw), 84px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  font:
+    italic 400 clamp(33px, min(10vw, 29px + 4.15vw), 102px) / 1 "Instrument Serif",
+    "Iowan Old Style",
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .home .mask {
   overflow: hidden;
-  padding: 0.1em 0.06em 0.24em 0.02em;
-  margin: -0.1em -0.06em -0.24em -0.02em;
+  padding: 0.1em 0.12em 0.26em 0.08em;
+  margin: -0.1em -0.12em -0.26em -0.08em;
 }
 .home .mask span {
   display: block;
 }
 .home .mask + .mask {
-  margin-left: 0.22em;
+  margin-left: 0.1em;
 }
 .home .icon {
   position: relative;
   flex: none;
-  width: 1.74em;
+  width: 1.46em;
   height: 1em;
 }
 .home .icon img {
   position: absolute;
   right: 0;
   top: 50%;
-  width: 1.56em;
+  width: 1.28em;
   height: auto;
   aspect-ratio: 558 / 480;
-  margin-top: -0.76em;
+  margin-top: -0.64em;
 }
 
 /* Opening: name rises, makes room, icon pops, name glides to its place, then the rest arrives */
@@ -212,7 +214,7 @@ html.home-locked {
     width: 0;
   }
   to {
-    width: 1.74em;
+    width: 1.46em;
   }
 }
 @keyframes home-pop {

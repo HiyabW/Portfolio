@@ -132,7 +132,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
     if (!root.classList.contains('opening')) return;
     await Promise.race([
       Promise.all([
-        document.fonts?.load('500 48px "Libre Franklin"'),
+        document.fonts?.load('italic 400 48px "Instrument Serif"'),
         name
           .querySelector('img')
           .decode()
