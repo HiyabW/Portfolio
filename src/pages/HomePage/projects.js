@@ -13,6 +13,17 @@ export const projects = [
     link: '/projects/padpal',
   },
   {
+    name: 'Geospatial Event Mapping Platform',
+    desc: 'A web platform that analyzes data from many sources and shows on a world map where events are concentrated.',
+    skills: ['Next.js', 'FastAPI', 'TimescaleDB', 'Kubernetes'],
+    alsoUses: ['React', 'Python', 'PostgreSQL'], // TimescaleDB is PostgreSQL with an extension
+    img: '/images/home/event-map.jpg',
+    video: '/images/home/event-map.mp4',
+    glow: '#e08a2b',
+    note: SAMPLE,
+    link: '/projects/eventMap',
+  },
+  {
     name: 'Tokyo Afterfall',
     desc: 'A UI/UX case study designing accessibility features for visually impaired Nintendo Switch players.',
     skills: ['Figma', 'UX Research', 'UI Design', 'Prototyping'],
@@ -31,17 +42,6 @@ export const projects = [
     glow: '#6d5cf5',
     note: SAMPLE,
     link: '/projects/capabilityPortfolio',
-  },
-  {
-    name: 'Geospatial Event Mapping Platform',
-    desc: 'A web platform that analyzes data from many sources and shows on a world map where events are concentrated.',
-    skills: ['Next.js', 'FastAPI', 'TimescaleDB'],
-    alsoUses: ['React', 'Python', 'PostgreSQL', 'Kubernetes'], // TimescaleDB is PostgreSQL with an extension
-    img: '/images/home/event-map.jpg',
-    video: '/images/home/event-map.mp4',
-    glow: '#e08a2b',
-    note: SAMPLE,
-    link: '/projects/eventMap',
   },
   {
     name: 'AI Chatbot',
@@ -66,7 +66,7 @@ export const projects = [
   {
     name: 'Document Relationship Explorer',
     desc: 'An interactive GoJS tree of how policies and requirements relate, with document comparison, analytics and one place for the latest version.',
-    skills: ['React', 'Docker', 'Kubernetes'],
+    skills: ['React', 'Docker'],
     alsoUses: ['Python'],
     img: '/images/home/documents.jpg',
     video: '/images/home/documents.mp4',

@@ -17,7 +17,7 @@ const eventMapData: ProjectCaseStudyData = {
             blocks: [
                 {
                     type: "text",
-                    text: "The platform gathers time series data from several providers, runs algorithms on it, and shows the results on a world map. I benchmarked databases for it, redesigned the schema, and built many of the APIs behind the map and charts. Queries now run about 30% faster.",
+                    text: "The platform gathers time series data from several providers, runs algorithms on it, and shows the results on a world map. I benchmarked databases for it on Kubernetes, redesigned the schema, and built many of the APIs behind the map and charts. Queries now run about 30% faster.",
                 },
                 {
                     type: "images",
@@ -48,6 +48,7 @@ const eventMapData: ProjectCaseStudyData = {
                         { label: "Also worked on", value: "Parts of the front end" },
                         { label: "Front end", value: "Next.js, React, H3" },
                         { label: "Back end", value: "Python, FastAPI, TimescaleDB" },
+                        { label: "Load testing", value: "Locust, Kubernetes, AWS" },
                         { label: "Worked with", value: "Scientists who helped design the algorithms" },
                         { label: "Confidentiality", value: "High level only, with no data sources, customer information or real screens" },
                     ],
@@ -79,7 +80,7 @@ const eventMapData: ProjectCaseStudyData = {
                     items: [
                         {
                             title: "Test the options under load",
-                            desc: "I wrote load tests in Locust and used them on plain PostgreSQL, TimescaleDB and InfluxDB 1.",
+                            desc: "I wrote load tests in Locust and ran them against plain PostgreSQL, TimescaleDB and InfluxDB 1, first locally and then on Kubernetes.",
                             outputs: ["Locust", "PostgreSQL", "TimescaleDB", "InfluxDB 1"],
                         },
                         {
@@ -113,9 +114,47 @@ const eventMapData: ProjectCaseStudyData = {
                         },
                     ],
                 },
+            ],
+        },
+        {
+            id: "kubernetes",
+            title: "Load testing on Kubernetes",
+            blocks: [
                 {
                     type: "text",
-                    text: "Together, the new schema and the move to TimescaleDB made queries about 30% faster.",
+                    text: "I started with each database hosted on my own machine, then did most of the testing on deployed versions. I set up a private Kubernetes namespace in my company's AWS environment and ran the load tests there.",
+                },
+                {
+                    type: "images",
+                    label: "How a deployed test ran, simplified",
+                    layout: "diagram",
+                    images: [
+                        {
+                            src: "/images/event-map-benchmark.svg",
+                            alt: "Diagram of a private Kubernetes namespace on AWS. A Locust job sends queries to a pod running the database being tested, and the pod keeps its data on a persistent volume claim.",
+                        },
+                    ],
+                },
+                {
+                    type: "cards",
+                    items: [
+                        {
+                            title: "Databases as pods",
+                            desc: "I deployed the databases from their images, and each test ran against the live pod.",
+                        },
+                        {
+                            title: "Data on a PVC",
+                            desc: "A persistent volume claim held the test data, separate from the pod itself.",
+                        },
+                        {
+                            title: "Locust as a job",
+                            desc: "The load test ran as a Kubernetes job inside the same namespace.",
+                        },
+                    ],
+                },
+                {
+                    type: "text",
+                    text: "My final numbers came mainly from these deployed runs, not from my own machine.",
                 },
             ],
         },
@@ -138,10 +177,6 @@ const eventMapData: ProjectCaseStudyData = {
                         {
                             title: "Scatter plots",
                             desc: "Some algorithms are easier to read as points on a chart, so the API supplies data in that form too.",
-                        },
-                        {
-                            title: "Filter by algorithm",
-                            desc: "People can switch between algorithms to see the same world in different ways.",
                         },
                     ],
                 },
