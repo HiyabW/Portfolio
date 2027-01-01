@@ -80,18 +80,18 @@
 }
 
 @media (max-width: 920px) {
-  h1 {
+  :where(.App) h1 {
     font-size: 60px!important;
   }
-  .subheader {
+  :where(.App) .subheader {
     font-size: 30px!important;
     line-height: normal!important;
   }
-  p {
+  :where(.App) p {
     font-size: 15px!important;
     line-height: 25px!important;
   }
-  .skillsBadges {
+  :where(.App) .skillsBadges {
     font-size: 11px!important;
     font-style: normal!important;
   }
@@ -102,14 +102,14 @@
 }
 
 @media (max-width: 400px) {
-  h1 {
+  :where(.App) h1 {
     font-size: 50px!important;
   }
-  .subheader {
+  :where(.App) .subheader {
     font-size: 20px!important;
     line-height: normal!important;
   }
-  p {
+  :where(.App) p {
     font-size: 12px!important;
     line-height: 20px!important;
   }

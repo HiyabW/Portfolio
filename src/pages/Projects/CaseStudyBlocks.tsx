@@ -228,6 +228,23 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
         case "images":
             return <Images block={block} onOpen={onOpenImage} />;
 
+        case "video":
+            return (
+                <Box className="csMediaBlock">
+                    <Typography className="csVideoLabel">{block.label}</Typography>
+                    <video
+                        src={block.src}
+                        aria-label={block.alt}
+                        className="csVideoBlock"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                    />
+                </Box>
+            );
+
         case "embed":
             return (
                 <Box className="csMediaBlock">
