@@ -7,30 +7,49 @@
     margin-top: clamp(96px, 11vw, 160px);
 }
 
+/* The home page opens with a name in the middle. This one opens with the person: portrait first, then a thought. */
 .aboutIntro {
     display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
     align-items: center;
-    gap: clamp(32px, 6vw, 88px);
+    gap: clamp(36px, 7vw, 104px);
 }
 
-.aboutIntro .pageLead {
-    margin-top: 20px;
+.aboutIntro .pageTitle {
+    font-size: clamp(44px, 5.9vw, 84px);
+    line-height: 1.02;
 }
 
-.aboutIntro .pageMeta {
-    margin-top: 12px;
+.aboutIntro p {
+    max-width: 24em;
+    margin: clamp(18px, 2vw, 28px) 0 0;
+    color: var(--text);
+    font-size: clamp(18px, 15px + 0.6vw, 23px);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-wrap: pretty;
+}
+
+.aboutIntro a {
+    color: var(--ink);
+    text-decoration: underline dotted 1.5px;
+    text-underline-offset: 6px;
+}
+
+.aboutIntro a:hover {
+    text-decoration-style: solid;
 }
 
 /* Tilted like the cards on the home page */
 .aboutIntro img {
     display: block;
+    order: -1;
     width: 100%;
     height: auto;
     aspect-ratio: 4 / 4.6;
     object-fit: cover;
     border-radius: var(--radius);
-    rotate: 2.5deg;
+    rotate: -2.5deg;
 }
 
 /* ---------- Background: a short story, then numbers ---------- */
@@ -277,6 +296,10 @@
 
 /* ---------- Photos: a waterfall, each at its own shape ---------- */
 
+#photography {
+    scroll-margin-top: 48px;
+}
+
 .photoWall {
     columns: 3;
     column-gap: 16px;
@@ -342,12 +365,11 @@
 @media (max-width: 760px) {
     .aboutIntro {
         grid-template-columns: 1fr;
-        text-align: center;
+        gap: 32px;
     }
 
     .aboutIntro img {
-        width: min(100%, 320px);
-        margin: 0 auto;
+        width: min(72%, 320px);
     }
 
     .aboutEarlier {
