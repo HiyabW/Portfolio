@@ -45,11 +45,7 @@ html.home-locked {
   width: 100%;
   height: 100%;
   display: block;
-  cursor: grab;
   transition: filter 1s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.home .homeCanvas.dragging {
-  cursor: grabbing;
 }
 .home.loading .homeCanvas {
   filter: blur(18px);

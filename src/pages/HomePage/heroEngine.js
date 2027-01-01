@@ -564,9 +564,23 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
         },
         { passive: true },
       );
-    let drag = null;
+    let drag = null,
+      mouse = null;
+    // What the mouse can do where it is: open a card of the fan, or grab the strip. Nothing anywhere else.
+    const cursorAt = (x, clientY) => {
+      const y = clientY - stage.getBoundingClientRect().top;
+      if (morph >= 0.9) return Math.abs(y - mid.y) < half.y ? 'grab' : '';
+      for (let i = 0; i < N; i++) {
+        const [cx, cy, w, h] = box.subarray(i * 4, i * 4 + 4);
+        if (Math.abs(x - cx) < w && Math.abs(y - cy) < h) return 'pointer';
+      }
+      return '';
+    };
+    listen(window, 'pointermove', e => {
+      mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
+    });
     listen(canvas, 'pointerdown', e => {
-      if (e.button === 0) {
+      if (e.button === 0 && (e.pointerType !== 'mouse' || cursorAt(e.clientX, e.clientY))) {
         drag = { x: e.clientX, y: e.clientY, from: Math.round(pos), moved: 0, off: 0 };
         try {
           canvas.setPointerCapture(e.pointerId);
@@ -578,7 +592,6 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       const dx = e.clientX - drag.x;
       drag.moved = Math.max(drag.moved, Math.abs(dx));
       if (drag.moved > 5) {
-        canvas.classList.add('dragging');
         drag.off = -dx / pitch;
       }
     });
@@ -586,7 +599,6 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       if (!drag) return;
       const d = drag;
       drag = null;
-      canvas.classList.remove('dragging');
       if (e.type === 'pointercancel') return; // the finger is scrolling the page instead
       if (d.moved > 5) {
         const n = Math.abs(d.off) > 0.12 ? d.from + Math.sign(d.off) * Math.max(1, Math.round(Math.abs(d.off))) : d.from;
@@ -690,6 +702,9 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
           if (sent === 3) turn = i + 1;
         }
       }
+      // Every frame, because the page also scrolls under a mouse that stays still
+      const cursor = drag?.moved > 5 ? 'grabbing' : mouse ? cursorAt(mouse.x, mouse.y) : '';
+      if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
       const settled = smooth(0.86, 1, morph);
       gl.uniform3fv(u.uBg, paint.bg);
       gl.uniform3fv(u.uHair, paint.hair);
