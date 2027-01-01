@@ -3,6 +3,7 @@ import React from "react";
 import ImageViewer, { Viewer } from "../../components/ImageViewer/ImageViewer.tsx";
 import ScrollFrost from "../../components/ScrollFrost.tsx";
 import useTitle from "../../components/useTitle.ts";
+import { PORTRAIT, PORTRAIT_BLUR } from "./portrait.ts";
 import "./AboutPage.css";
 
 const numbers = [
@@ -93,7 +94,15 @@ function AboutPage() {
                         I’m Hiyab, based in Los Angeles{"\u00a0"}☀️ with a soft spot for UI/UX. I also <a href="#photography">take photos</a>.
                     </p>
                 </div>
-                <img className="arrive" src="/images/aboutMe.webp" alt="Hiyab, smiling in a tan blazer on a city street" width="1536" height="1632" />
+                <img
+                    className="arrive"
+                    src={PORTRAIT}
+                    style={{ backgroundImage: `url(${PORTRAIT_BLUR})` }}
+                    alt="Hiyab, smiling in a tan blazer on a city street"
+                    width="1000"
+                    height="1063"
+                    fetchPriority="high"
+                />
             </header>
 
             <section className="aboutBackground">
