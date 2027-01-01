@@ -15,6 +15,7 @@ const padpalData: ProjectCaseStudyData = {
         dates: "Nov 2024 – Present",
         role: "Full-Stack Developer · Product Designer",
         videoSrc: "/images/1.mp4",
+        videoRatio: "1804 / 1080",
         videoLabel: "App preview",
         buttons: [{ label: "Open PadPal", url: "https://padpal.app", primary: true }],
     },

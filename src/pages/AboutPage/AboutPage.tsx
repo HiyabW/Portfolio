@@ -30,6 +30,11 @@ const skills: { group: string; wide: number; items: Skill[] }[] = [
         items: [["Node", "nodejs"], ["Express", "express", true], ["Python", "python"], ["FastAPI", "fastapi"], ["Flask", "flask", true], ["REST APIs", "openapi"]],
     },
     {
+        group: "AI",
+        wide: 1,
+        items: [["Claude Code", "claudecode"], ["Cursor", "cursor", true]],
+    },
+    {
         group: "Database",
         wide: 2,
         items: [["PostgreSQL", "postgresql"], ["MongoDB", "mongodb"], ["Redis", "redis"], ["Prisma", "prisma", true]],
@@ -100,7 +105,7 @@ function AboutPage() {
                 <h2 className="sectionTitle">What I work with</h2>
                 <div className="aboutTrays">
                     {skills.map(({ group, wide, items }) => (
-                        <div key={group} style={{ "--wide": wide, "--phone": wide === 3 ? 3 : 4 } as React.CSSProperties}>
+                        <div key={group} style={{ "--wide": wide, "--phone": wide === 3 ? 3 : wide === 1 ? 2 : 4 } as React.CSSProperties}>
                             <h3>{group}</h3>
                             <ul>
                                 {items.map(([name, logo, dark]) => (

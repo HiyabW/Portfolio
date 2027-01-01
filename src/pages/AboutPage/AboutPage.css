@@ -111,14 +111,14 @@
 }
 
 .aboutTrays {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr)); /* seven icons across, in two rows of trays */
+    display: flex;
+    flex-wrap: wrap; /* eight icons across, then seven */
     gap: 16px;
     margin-top: clamp(40px, 4.5vw, 60px);
 }
 
 .aboutTrays > div {
-    grid-column: span var(--wide);
+    flex: var(--wide) 1 calc(var(--wide) * 11%);
     padding: 24px 12px 30px;
     border-radius: 32px;
     background: var(--tray);
@@ -217,6 +217,27 @@
     }
 }
 
+@media (min-width: 761px) and (max-width: 1060px) {
+    .aboutTrays > div {
+        padding-inline: 6px;
+    }
+
+    .aboutTools span {
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
+    }
+
+    .aboutTools img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .aboutTools li {
+        font-size: 13px;
+    }
+}
+
 @media (max-width: 760px) {
     .aboutIntro {
         grid-template-columns: 1fr;
@@ -233,12 +254,11 @@
     }
 
     .aboutTrays {
-        grid-template-columns: 1fr;
         gap: 12px;
     }
 
     .aboutTrays > div {
-        grid-column: auto;
+        flex: 1 0 100%;
         padding: 20px 8px 24px;
         border-radius: 26px;
     }

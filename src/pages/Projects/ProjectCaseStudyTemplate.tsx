@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 
 import ImageViewer, { Viewer } from "../../components/ImageViewer/ImageViewer.tsx";
+import ScrollFrost from "../../components/ScrollFrost.tsx";
 import useTitle from "../../components/useTitle.ts";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 import { projects } from "../HomePage/projects.js";
@@ -111,7 +112,7 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
             {hero.media && <div className="csHeroMedia arrive">{hero.media}</div>}
             {hero.videoSrc && !hero.media && (
                 <figure className="csHeroMedia arrive">
-                    <video src={hero.videoSrc} poster={posterOf(hero.videoSrc)} autoPlay loop muted playsInline />
+                    <video style={{ aspectRatio: hero.videoRatio ?? "16 / 9" }} src={hero.videoSrc} poster={posterOf(hero.videoSrc)} autoPlay loop muted playsInline />
                     <figcaption className="csLabel">{hero.videoLabel ?? "Preview"}</figcaption>
                 </figure>
             )}
@@ -142,6 +143,7 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
             </div>
 
             <NextProject path={pathname} />
+            <ScrollFrost until=".csNext" />
 
             {viewer && <ImageViewer viewer={viewer} onChange={setViewer} />}
         </main>

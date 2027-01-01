@@ -515,19 +515,29 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       const s = e.key === 'ArrowRight' ? 1 : -1;
       go(morph < 0.9 ? 0 : active + s);
     });
+    // Sideways trackpad swipes move the strip too. No swipe is perfectly straight, so the way it sets off
+    // holds until it has died down: a swipe to the footer must not turn into a step along the strip.
+    let swipe = { x: 0, y: 0, at: -1e9, sideways: false };
     listen(
       stage,
       'wheel',
       e => {
-        // sideways trackpad swipes move the strip too
-        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || morph < 0.9) return;
+        if (e.timeStamp - swipe.at > 160) swipe = { x: 0, y: 0, at: 0, sideways: false };
+        if (swipe.x + swipe.y < 12) {
+          swipe.x += Math.abs(e.deltaX);
+          swipe.y += Math.abs(e.deltaY);
+          swipe.sideways = swipe.x > swipe.y;
+        }
+        swipe.at = e.timeStamp;
+        const leaving = stage.getBoundingClientRect().top < -1; // on the way to the footer
+        if (!swipe.sideways || morph < 0.9 || leaving) return;
         e.preventDefault();
-        const y = window.scrollY + (e.deltaX * H * STEP) / pitch;
+        const y = clamp(window.scrollY, yOf(0), yOf(N - 1)) + (e.deltaX * H * STEP) / pitch;
         const end = clamp(y, yOf(0), yOf(N - 1));
         over = y === end ? 0 : over + e.deltaX / pitch;
         if (Math.abs(over) > 0.3) return go(over > 0 ? N : -1);
         idle = performance.now();
-        window.scrollTo({ top: end, behavior: 'auto' });
+        if (y === end) window.scrollTo({ top: end, behavior: 'auto' });
       },
       { passive: false },
     );
@@ -577,6 +587,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       const d = drag;
       drag = null;
       canvas.classList.remove('dragging');
+      if (e.type === 'pointercancel') return; // the finger is scrolling the page instead
       if (d.moved > 5) {
         const n = Math.abs(d.off) > 0.12 ? d.from + Math.sign(d.off) * Math.max(1, Math.round(Math.abs(d.off))) : d.from;
         go(n, 'auto');
