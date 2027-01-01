@@ -100,7 +100,13 @@ function HomePage() {
               <h1 className="homeName" aria-label="Hiyab Woldegebriel">
                 <span className="mask"><span>Hiyab</span></span>
                 <span className="mask"><span>Woldegebriel</span></span>
-                <span className="icon"><img src="/images/home/logo.png" alt="" width="558" height="480" /></span>
+                <span className="icon">
+                  <span className="face">
+                    <img src="/images/home/hiyab.webp" alt="" width="560" height="479" />
+                    {/* Waves hello in the opening, then turns into the one above. Both are drawn on the same lines. */}
+                    <img className="peace" src="/images/home/hiyab-peace.webp" alt="" width="560" height="479" />
+                  </span>
+                </span>
               </h1>
               <p className="role">Full Stack Developer @&nbsp;The&nbsp;Aerospace&nbsp;Corporation</p>
               <div className="said">

@@ -128,18 +128,15 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
   });
 
   // ---------- Opening ----------
-  // Name rises in the centre (0.1s), it makes room (0.6s), the icon pops (0.85s), the name glides to its
-  // place (1.45s), then the text and cards arrive (2s). Resolves when it is time for the cards.
+  // Name rises in the centre (0.1s), it makes room (0.6s), the drawing pops up with a peace sign (0.85s),
+  // the name glides to its place as she straightens up (1.9s), then the text and cards arrive (2.45s). Resolves when it is time for the cards.
   async function opening() {
     const name = $('.homeName');
     if (!root.classList.contains('opening')) return;
     await Promise.race([
       Promise.all([
         document.fonts?.load('italic 400 48px "Instrument Serif"'),
-        name
-          .querySelector('img')
-          .decode()
-          .catch(() => {}),
+        ...[...name.querySelectorAll('img')].map(i => i.decode().catch(() => {})),
       ]),
       wait(900),
     ]).catch(() => {});
@@ -151,7 +148,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
     aim();
     listen(window, 'resize', aim);
     root.classList.add('play');
-    await wait(1450);
+    await wait(1900);
     if (dead) return;
     played = true;
     name.classList.add('glide');
