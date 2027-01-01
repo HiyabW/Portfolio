@@ -100,10 +100,11 @@
 }
 .dock .me {
   display: block;
-  width: 34px;
+  width: 30px; /* the About portrait's shape, which it grows into */
   height: 34px;
   margin: 0 auto;
-  border-radius: 50%;
+  object-fit: cover;
+  border-radius: 8px;
   box-shadow:
     0 0 0 1px var(--rim),
     0 1px 3px #0003;

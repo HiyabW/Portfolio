@@ -188,7 +188,10 @@ html.home-locked {
 }
 /* The opening's wink and peace sign, drawn on the same lines as the drawing that stays */
 .home .face .hello {
-  visibility: hidden;
+  opacity: 0;
+}
+.home .hand {
+  transform-origin: 16% 100%; /* the wrist */
 }
 
 /* Opening: name rises, makes room, she pops up with her head tilted and a peace sign, then the name
@@ -209,16 +212,19 @@ html.home-locked {
   transform: scale(0);
 }
 .home.opening .head {
-  rotate: -18deg;
+  rotate: -14deg;
+}
+.home.opening .hand {
+  rotate: -5deg;
 }
 .home.opening .face img {
   opacity: 0;
 }
 .home.opening .face .hello {
-  visibility: visible;
   opacity: 1;
 }
-.home .glide .head {
+.home .glide .head,
+.home .glide .hand {
   transition: rotate 0.8s cubic-bezier(0.5, 0, 0.2, 1.25);
 }
 /* The swap comes as the head turns fastest. The new drawing is all there before the old one fades, so nothing blinks. */
@@ -226,8 +232,42 @@ html.home-locked {
   animation: home-turn 1ms 0.26s both;
 }
 .home .glide .face .hello {
-  visibility: visible;
   animation: home-turned 0.16s 0.26s linear both;
+}
+/* Pointing at her, or a tap, brings the wink and the peace sign back. These are transitions, so leaving
+   halfway turns back from where she is. The drawing underneath goes only once the wink covers it. */
+.home .icon {
+  pointer-events: auto;
+}
+.home .face {
+  pointer-events: none; /* the still box around her is what counts, not the tilting drawing */
+}
+.home:not(.opening) .homeName:not(.glide) :is(.head, .hand) {
+  transition: rotate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.home:not(.opening) .homeName:not(.glide) .face img {
+  transition:
+    opacity 1ms 0.06s,
+    rotate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.home:not(.opening) .homeName:not(.glide) .face .hello {
+  transition:
+    opacity 0.14s 0.07s linear,
+    rotate 0.5s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.home:not(.opening) .homeName:not(.glide) .icon.hi .face img {
+  opacity: 0;
+  transition-delay: 0.21s, 0s;
+}
+.home:not(.opening) .homeName:not(.glide) .icon.hi .face .hello {
+  opacity: 1;
+  transition-delay: 0.07s, 0s;
+}
+.home:not(.opening) .homeName:not(.glide) .icon.hi .head {
+  rotate: -14deg;
+}
+.home:not(.opening) .homeName:not(.glide) .icon.hi .hand {
+  rotate: -5deg;
 }
 @keyframes home-turn {
   from {
@@ -235,6 +275,9 @@ html.home-locked {
   }
 }
 @keyframes home-turned {
+  from {
+    opacity: 1;
+  }
   to {
     opacity: 0;
   }
