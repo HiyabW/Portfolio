@@ -107,9 +107,42 @@ const padpalData: ProjectCaseStudyData = {
             ],
         },
         {
+            id: "roadblocks",
+            title: "Roadblocks and how I got past them",
+            navLabel: "Roadblocks",
+            blocks: [
+                {
+                    type: "breakdown",
+                    items: [
+                        {
+                            title: "The feed slowed down with every new user",
+                            parts: [
+                                { label: "What went wrong", text: "My first version ran two more database queries for every person it considered, and photos were stored as text inside the database." },
+                                { label: "How I fixed it", text: "I rewrote the feed as one indexed query and moved photos to file storage. A script compared the old and new scores to check that they matched." },
+                            ],
+                        },
+                        {
+                            title: "The match screen froze on iPhone",
+                            parts: [
+                                { label: "What went wrong", text: "The screen stayed black for two seconds. Safari's engine was drawing a circle that grows to 30 times its size at the largest size first, about 7,600 pixels wide." },
+                                { label: "How I fixed it", text: "The circle is now drawn at its final size and only scales up to it, and a plain blue layer fades in to cover the rest. That removed the freeze." },
+                            ],
+                        },
+                        {
+                            title: "Live chat failed without telling me",
+                            parts: [
+                                { label: "What went wrong", text: "Messages were saved but only showed up after a refresh. My Ably plan did not work with the package I was using, and the errors only reached the logs." },
+                                { label: "How I fixed it", text: "I moved to the packages that support the plan and sent failures to error tracking. I also fixed replies getting lost if they arrived while the chat list was loading." },
+                            ],
+                        },
+                    ],
+                },
+            ],
+        },
+        {
             id: "engineering-decisions",
-            title: "Key engineering decisions",
-            navLabel: "Key decisions",
+            title: "Trade-offs I had to weigh",
+            navLabel: "Trade-offs",
             blocks: [
                 {
                     type: "breakdown",
@@ -133,6 +166,13 @@ const padpalData: ProjectCaseStudyData = {
                             parts: [
                                 { label: "Why", text: "As one person, I can build and test each screen once." },
                                 { label: "Trade-off", text: "iPhone users need a new build to see a change, and native features need small Swift bridges that I write." },
+                            ],
+                        },
+                        {
+                            title: "ID checks on a server, not on the phone",
+                            parts: [
+                                { label: "Why", text: "The first version compared faces in the browser, which meant a 15 MB download at sign-up. Stripe Identity and AWS Rekognition now do it." },
+                                { label: "Trade-off", text: "Each check can cost money, so the API enforces a monthly budget." },
                             ],
                         },
                     ],
