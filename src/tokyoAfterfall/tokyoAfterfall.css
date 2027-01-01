@@ -26,8 +26,11 @@
 .ta-root :focus { outline: none; }
 .ta-root :focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 
-.ta-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 100%; image-rendering: pixelated; filter: brightness(.66); }
-.ta-root[data-screen="title"] .ta-backdrop { filter: brightness(1.7); }
+.ta-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 93%; image-rendering: pixelated; filter: brightness(.24); pointer-events: none; }
+.ta-root[data-screen="title"] .ta-backdrop { filter: brightness(.86); }
+.ta-root[data-screen="pause"] .ta-backdrop { filter: brightness(.5); }
+.ta-title::before, .ta-pause::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 14, 22, .86), rgba(0, 14, 22, .55) 32%, rgba(0, 14, 22, 0) 62%); }
+.ta-title > *, .ta-pause > * { position: relative; }
 
 /* Title */
 .ta-title { position: relative; font-size: var(--fs); padding: 8cqw 5.4cqw 24px; height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 3.2em; }
@@ -66,6 +69,10 @@
 .ta-preview { display: grid; gap: 1.4em; align-content: start; padding-top: .7em; }
 .ta-screen { aspect-ratio: 575 / 252; width: 100%; background: #000; position: relative; }
 .ta-preview p { line-height: 2; color: #dfe5e5; }
+.ta-shot { width: 100%; aspect-ratio: 575 / 252; object-fit: cover; display: block; }
+.ta-play { animation: ta-in .6s ease-out; }
+.ta-root.is-still .ta-play { animation: none; }
+@keyframes ta-in { from { opacity: 0; } }
 .ta-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 .ta-prose { max-width: 46em; line-height: 2.1; display: grid; gap: 1.6em; }
@@ -79,9 +86,12 @@
 .ta-play { position: absolute; inset: 0; display: flex; flex-direction: column; font-size: var(--fs); }
 .ta-root .ta-play:focus-visible { outline: none; }
 .ta-view { position: relative; flex: 1; min-height: 0; }
-.ta-root .ta-note { position: absolute; right: 16px; top: 37%; max-width: 55%; width: max-content; background: #000; padding: .9em 1.2em; text-align: center; }
-.ta-root .ta-pausebtn { position: absolute; right: 16px; top: 16px; background: #000; min-height: 44px; padding: 0 1em; }
-.ta-quick { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: #33403f; border-top: 1px solid #33403f; }
+.ta-root .ta-note { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); max-width: calc(100% - 20px); width: max-content; background: #000;  padding: .6em 1em; text-align: center; }
+.ta-teach kbd { display: inline-block; margin-left: .5em; }
+.ta-corner { position: absolute; right: 24px; top: 20px; display: grid; gap: 8px; justify-items: end; }
+.ta-root .ta-corner button { background: rgba(0, 0, 0, .78); min-height: 44px; padding: 0 1em; align-items: center; gap: .7em; }
+.ta-corner button { display: inline-flex; }
+.ta-quick { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, .55fr); gap: 1px; background: #33403f; border-top: 1px solid #33403f; }
 .ta-root .ta-quick button { background: #030b0e; padding: 12px 14px; min-height: 64px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .8em; align-items: center; font-size: max(13px, .72em); line-height: 1.5; color: #c9d2d2; }
 .ta-quick kbd { grid-row: span 2; }
 .ta-quick b { font-weight: 400; grid-column: 2; }
@@ -92,18 +102,26 @@
 .ta-root .ta-quick .is-on:focus-visible { outline-color: #000; }
 
 .ta-touch { display: none; position: absolute; inset: auto 12px 12px; justify-content: space-between; pointer-events: none; }
+.ta-root .ta-touch button { display: none; pointer-events: auto; width: 48px; height: 60px; text-align: center; }
 .ta-touch div { display: flex; gap: 10px; }
 .ta-touch span { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; min-width: 60px; height: 60px; padding: 0 10px; display: grid; place-items: center; background: rgba(0, 0, 0, .7); border: 2px solid #fff; }
 @media (pointer: coarse) {
+    .ta-status:not([role]) { display: none; }
     .ta-touch { display: flex; }
-    .ta-root .ta-hint kbd, .ta-root span.ta-hint, .ta-root .ta-quick kbd { display: none; }
+    .ta-root .ta-hint kbd, .ta-root span.ta-hint, .ta-root .ta-quick kbd, .ta-root .ta-corner kbd, .ta-root .ta-teach { display: none; }
     .ta-root .ta-quick button { grid-template-columns: minmax(0, 1fr); }
     .ta-root .ta-quick button b { grid-column: 1; }
 }
-@media (pointer: coarse) and (orientation: portrait) { .ta-touch { position: static; padding: 12px; } }
+@media (pointer: coarse) and (orientation: portrait) { .ta-touch { position: static; padding: 12px; }
+    .ta-root .ta-touch button { display: block; }
+    .ta-root .ta-pausebtn { display: none; }
+    .ta-corner { right: 12px; top: 33%; }
+    .ta-root .ta-note { bottom: 2px; } }
 @media (pointer: coarse) and (orientation: landscape) { .ta-touch { bottom: 76px; } }
 
-.ta-pause { position: absolute; inset: 0; background: rgba(0, 6, 10, .82); font-size: var(--fs); display: grid; align-content: center; justify-items: center; gap: 2em; }
+.ta-pause { position: absolute; inset: 0; font-size: var(--fs); padding: 8cqw 5.4cqw 24px max(5.4cqw, 36px); display: flex; flex-direction: column; gap: 1.8em; overflow: auto; }
+.ta-root .ta-pause .ta-item { color: #c9d2d2; }
+.ta-root .ta-pause .ta-item:focus { color: #fff; }
 .ta-pause h2 { font-size: 1.6em !important; }
 
 .ta-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -129,8 +147,7 @@
     .ta-root .ta-quick button { min-height: 52px; padding: 8px 10px; column-gap: 8px; }
     .ta-root .ta-quick kbd { display: none; }
     .ta-root .ta-quick button span, .ta-root .ta-quick button b { grid-column: 1 / -1; }
-    .ta-root .ta-quick button:last-child { grid-column: 1 / -1; }
-    .ta-root h1 { font-size: 1.9em; }
+    .ta-root .ta-title h1 { font-size: 1.9em; }
 }
 @media (prefers-contrast: more) { .ta-root { --dim: #dde3e3; } }
 @media (forced-colors: active) { .ta-root .ta-quick .is-on { border: 3px solid Highlight; } }

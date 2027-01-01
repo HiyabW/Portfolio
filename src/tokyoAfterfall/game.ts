@@ -10,16 +10,18 @@ const BIG_CELL = 13.69; // one pixel of the spider
 
 type RGB = [number, number, number];
 type Hole = { from: number; to: number };
-type Place = { name: string; ground: number; left?: PlaceId; right?: PlaceId; min: number; max: number; coins: number[]; hole?: Hole };
+type Place = { name: string; about: string; ground: number; left?: PlaceId; right?: PlaceId; min: number; max: number; coins: number[]; hole?: Hole };
 
 export const PLACES: Record<PlaceId, Place> = {
-    forest: { name: "The overgrown ruins", ground: 957, right: "street", min: 1290, max: WORLD_W, coins: [2120, 1500] },
-    street: { name: "The seaside shops", ground: 984, left: "forest", right: "fence", min: 0, max: WORLD_W, coins: [330, 2250] },
-    fence: { name: "The fenced yard", ground: 968, left: "street", min: 0, max: 2420, coins: [820, 2200], hole: { from: 1640, to: 1820 } },
+    forest: { name: "The overgrown ruins", about: "A spider guards the path. Its tongue reaches a long way", ground: 957, right: "street", min: 1290, max: WORLD_W, coins: [2120, 1500] },
+    street: { name: "The seaside shops", about: "Something is waiting by the shutters", ground: 984, left: "forest", right: "fence", min: 0, max: WORLD_W, coins: [330, 2250] },
+    fence: { name: "The fenced yard", about: "Rain, and a hole in the ground", ground: 968, left: "street", min: 0, max: 2420, coins: [820, 2200], hole: { from: 1640, to: 1820 } },
 };
 
 const SPIDER = { x: 748, w: 32 * BIG_CELL, y: 672 };
-const FIGURE_X = 1410;
+// The stranger by the shops: where it waits, how close it lets her come,
+// and how far it can leap.
+const LURK = { home: 1527, notice: 430, leap: 470, speed: 1350 };
 const REACH = 1985; // the tongue never goes further than this
 const COLORS: { player: RGB; enemy: RGB }[] = [
     { player: [255, 0, 0], enemy: [24, 44, 255] },
@@ -41,10 +43,11 @@ const HIT_TOTAL = HIT.reduce((a, f) => a + f.t, 0);
 export type Input = { left: boolean; right: boolean; run: boolean };
 export type GameEvent =
     | { type: "enter"; place: PlaceId }
-    | { type: "warn" | "ping"; pan: number }
+    | { type: "ping"; pan: number }
+    | { type: "warn"; pan: number; who: "spider" | "stranger" }
     | { type: "coin"; count: number; left: number }
     | { type: "hurt" | "fell"; health: number }
-    | { type: "strike" | "jump" | "faint" | "all-coins" | "edge" };
+    | { type: "strike" | "swipe" | "step" | "jump" | "faint" | "all-coins" | "edge" };
 
 type GirlState = "free" | "hit" | "fall" | "faint";
 
@@ -69,6 +72,10 @@ export class Game {
     private spider: "idle" | "warn" | "hit" = "idle";
     private sp = 0;
     private landed = false;
+    private lurk: "wait" | "warn" | "leap" | "rest" | "back" = "wait";
+    private lt = 0;
+    private lx = LURK.home;
+    private lface: 1 | -1 = 1;
     private tongueTo = REACH;
     private time = 0;
     private walkT = 0;
@@ -98,6 +105,10 @@ export class Game {
         this.state = "free";
         this.spider = "idle";
         this.sp = 0;
+        this.lurk = "wait";
+        this.lt = 0;
+        this.lx = LURK.home;
+        this.lface = 1;
         this.camX = null;
         this.emit({ type: "enter", place });
     }
@@ -136,6 +147,7 @@ export class Game {
             this.safe = 1.4;
         }
         if (this.place === "forest") this.stepSpider(dt);
+        if (this.place === "street" && !this.demo) this.stepStranger(dt);
         if (!this.demo && this.settings.directionalAid === 2 && this.state === "free") {
             this.pingT += dt;
             if (this.pingT > 2.6) {
@@ -171,7 +183,11 @@ export class Game {
                 } else this.edgeSaid = false;
             }
             this.x = nx;
-            if (this.moving) this.walkT += dt * (this.running ? 1.7 : 1);
+            if (this.moving) {
+                const was = Math.floor(this.walkT * 4);
+                this.walkT += dt * (this.running ? 1.7 : 1);
+                if (this.air === 0 && Math.floor(this.walkT * 4) !== was && !this.demo) this.emit({ type: "step" });
+            }
         } else this.walkT = 0;
         if (this.air > 0 || this.vy > 0) {
             this.vy -= 4200 * dt;
@@ -224,13 +240,13 @@ export class Game {
 
     private stepSpider(dt: number) {
         this.sp += dt;
-        const warn = this.settings.warningTime ? 1.9 : 1.05;
+        const warn = this.warnTime;
         if (this.spider === "idle") {
             const near = this.x < REACH - 15 && (this.state === "free" || !!this.demo);
             if (this.sp > 1.7 && near && this.safe === 0) {
                 this.spider = "warn";
                 this.sp = 0;
-                if (this.settings.audioCues) this.emit({ type: "warn", pan: (SPIDER.x + SPIDER.w / 2 - this.x) / 900 });
+                if (this.settings.audioCues) this.emit({ type: "warn", who: "spider", pan: (SPIDER.x + SPIDER.w / 2 - this.x) / 900 });
             }
         } else if (this.spider === "warn") {
             if (this.sp >= warn) {
@@ -244,20 +260,68 @@ export class Game {
             // Only the first moment of the attack can hit, so a jump is enough.
             if (!this.landed && this.sp < 0.14 && this.state === "free" && this.x < REACH && this.air < 190) {
                 this.landed = true;
-                this.face = -1;
-                this.air = this.vy = 0;
                 this.tongueTo = Math.min(REACH, this.x + 40);
-                this.state = "hit";
-                this.st = 0;
-                const health = this.takeDamage();
-                this.emit({ type: "hurt", health });
-                if (health === 0) this.faint();
+                this.getHit(-1);
             }
             if (this.sp >= HIT_TOTAL) {
                 this.spider = "idle";
                 this.sp = 0;
             }
         }
+    }
+
+    private get warnTime() {
+        return this.settings.warningTime ? 1.9 : 1.05;
+    }
+
+    private getHit(face: 1 | -1) {
+        this.face = face;
+        this.air = this.vy = 0;
+        this.state = "hit";
+        this.st = 0;
+        const health = this.takeDamage();
+        this.emit({ type: "hurt", health });
+        if (health === 0) this.faint();
+    }
+
+    /** It waits, turns to her, crouches, leaps, then walks home. Jumping or keeping away both work. */
+    private stepStranger(dt: number) {
+        this.lt += dt;
+        const gap = this.x - this.lx;
+        const go = (s: Game["lurk"]) => {
+            this.lurk = s;
+            this.lt = 0;
+        };
+        if (this.lurk === "wait" || this.lurk === "back") {
+            if (this.lurk === "back") {
+                const d = LURK.home - this.lx;
+                this.lface = d > 0 ? 1 : -1;
+                this.lx += Math.sign(d) * Math.min(Math.abs(d), 190 * dt);
+                if (Math.abs(d) < 2) {
+                    this.lface = 1;
+                    go("wait");
+                }
+            }
+            if (this.lt > 1.1 && Math.abs(gap) < LURK.notice && this.state === "free" && this.safe === 0) {
+                this.lface = gap < 0 ? -1 : 1;
+                go("warn");
+                if (this.settings.audioCues) this.emit({ type: "warn", who: "stranger", pan: -gap / 700 });
+            }
+        } else if (this.lurk === "warn") {
+            if (this.lt < this.warnTime * 0.7) this.lface = gap < 0 ? -1 : 1;
+            if (this.lt >= this.warnTime) {
+                this.landed = false;
+                go("leap");
+                this.emit({ type: "swipe" });
+            }
+        } else if (this.lurk === "leap") {
+            this.lx += this.lface * LURK.speed * dt;
+            if (!this.landed && this.state === "free" && this.safe === 0 && Math.abs(this.x - this.lx) < 90 && this.air < 130) {
+                this.landed = true;
+                this.getHit(this.lface === 1 ? -1 : 1);
+            }
+            if (this.lt > LURK.leap / LURK.speed || this.landed) go("rest");
+        } else if (this.lt > 0.9) go("back");
     }
 
     private target(): number | null {
@@ -355,7 +419,7 @@ export class Game {
         }
         if (s.directionalAid && this.state === "free") this.drawAid(g, p.ground);
 
-        if (this.place === "street") this.put(g, "figure", FIGURE_X, 984 - 49 * CELL + (still ? 0 : Math.floor(this.time / 0.6) % 2) * 2, CELL, 1, pair && pair.enemy, edge);
+        if (this.place === "street") this.drawStranger(g, pair && pair.enemy, edge);
         if (this.place === "forest") this.drawSpider(g, pair && pair.enemy, edge);
 
         p.coins.forEach((cx, i) => {
@@ -368,6 +432,9 @@ export class Game {
         if (this.place === "forest" && this.spider === "warn" && s.audioCues) {
             // The mark stays on screen even when the spider is not.
             this.put(g, "bang", Math.max(SPIDER.x + 160, camX + 30), 640 - 29 * 10, 10, 1, null, WHITE);
+        }
+        if (this.place === "street" && this.lurk === "warn" && s.audioCues) {
+            this.put(g, "bang", Math.max(camX + 30, Math.min(camX + vw - 100, this.lx - 32)), 620 - 29 * 9, 9, 1, null, WHITE);
         }
         if (this.place === "fence" && !still) this.drawRain(g, camX, vw, look !== "normal");
         this.drawHud(g, w, h);
@@ -414,10 +481,30 @@ export class Game {
         g.globalAlpha = 1;
     }
 
+    private drawStranger(g: CanvasRenderingContext2D, tint: RGB | null, edge: RGB | null) {
+        const top = 984 - 49 * CELL;
+        if (this.lurk === "wait") {
+            const sway = this.reduced ? 0 : (Math.floor(this.time / 0.6) % 2) * 2;
+            this.put(g, "figure", this.lx - 16 * CELL, top + sway, CELL, this.lface, tint, edge);
+            return;
+        }
+        const step = Math.floor(this.lt * 5) % 2;
+        const name = this.lurk === "warn" ? "figure_crouch" : this.lurk === "leap" ? "figure_lunge" : this.lurk === "rest" ? "figure_crouch" : `figure_walk${step}`;
+        const shake = this.lurk === "warn" && !this.reduced ? (Math.floor(this.lt * 24) % 2) * 5 : 0;
+        const hop = this.lurk === "leap" ? Math.sin(Math.min(1, this.lt / (LURK.leap / LURK.speed)) * Math.PI) * 60 : 0;
+        this.put(g, name, this.lx - (this.lface === 1 ? 20 : 24) * CELL + shake, top - hop, CELL, this.lface, tint, edge);
+        if (this.lurk === "rest" && this.landed && this.lt < 0.16) {
+            // Three claw marks where it connects
+            for (let c = 0; c < 3; c++) for (let i = 0; i < 12; i++) {
+                g.fillStyle = tint ? "#fff" : "#ffd9c7";
+                g.fillRect(this.x - 60 + c * 34 + i * 5, 720 + i * 13, 9, 14);
+            }
+        }
+    }
+
     private spiderFrame(): string {
         if (this.spider === "warn") {
-            const len = this.settings.warningTime ? 1.9 : 1.05;
-            return `spider_warn${Math.min(3, Math.floor((this.sp / len) * 4))}`;
+            return `spider_warn${Math.min(3, Math.floor((this.sp / this.warnTime) * 4))}`;
         }
         if (this.spider === "hit") return `spider_hit${this.hitFrame()}`;
         return this.reduced ? "spider_idle0" : `spider_idle${Math.floor(this.time / 0.22) % 4}`;
@@ -524,13 +611,22 @@ export class Game {
     private drawHud(g: CanvasRenderingContext2D, w: number, h: number) {
         const s = this.settings;
         const wanted = (s.hudScale ? 12.9 : 7.26) * (h / WORLD_H);
-        const u = Math.min(wanted, (w * 0.94) / (s.hudColorblind ? 112 : 84));
-        g.setTransform(u, 0, 0, u, 0, 0);
+        const wide = s.hudColorblind ? 112 : 84;
+        const u = Math.min(wanted, (w * 0.94) / (wide + 3));
+        // Clear of the screen edge, as on a TV or a handheld with rounded corners.
+        g.setTransform(u, 0, 0, u, u * 3, u * 2.5);
         const run = this.stamina < 1 || this.running;
         if (s.highContrast) {
             g.fillStyle = "#000";
-            g.fillRect(0, 0, s.hudColorblind ? 112 : 84, run ? 33 : 28);
+            g.fillRect(-3, -2.5, wide + 4, run ? 36 : 31);
         } else {
+            // A soft shade keeps the hearts readable over bright signs and sky.
+            const shade = g.createRadialGradient(14, 2, 4, 14, 2, 95);
+            shade.addColorStop(0, "rgba(0,0,0,.6)");
+            shade.addColorStop(0.55, "rgba(0,0,0,.34)");
+            shade.addColorStop(1, "rgba(0,0,0,0)");
+            g.fillStyle = shade;
+            g.fillRect(-3, -2.5, 115, 102);
             g.fillStyle = "rgba(0,0,0,.55)";
             g.beginPath();
             g.arc(12.7, 13.3, 11.4, 0, 7);

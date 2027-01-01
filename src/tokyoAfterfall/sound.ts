@@ -1,7 +1,11 @@
 // All sound is made in the browser, so there are no audio files to load.
 import type { Settings } from "./settings.ts";
+import { Music, Track } from "./music.ts";
 
-const LEVEL = [0, 0.25, 0.55, 1];
+const LEVEL = [0, 0.3, 0.65, 1];
+const MUSIC = [0, 0.5, 1, 1.5];
+
+const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 export class Sound {
     private ctx: AudioContext | null = null;
@@ -9,6 +13,8 @@ export class Sound {
     private amb: GainNode | null = null;
     private filter: BiquadFilterNode | null = null;
     private place: string | null = null;
+    private music: Music | null = null;
+    private track: Track | null = null;
     private settings: Settings | null = null;
 
     /** Browsers only allow sound after a key press or click. */
@@ -19,7 +25,10 @@ export class Sound {
             const ctx = new Ctor();
             this.ctx = ctx;
             this.out = ctx.createGain();
-            this.out.connect(ctx.destination);
+            // Keeps loud moments from crackling when several sounds overlap.
+            const limit = ctx.createDynamicsCompressor();
+            this.out.connect(limit).connect(ctx.destination);
+            this.music = new Music(ctx, this.out);
             const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
             const d = noise.getChannelData(0);
             for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -48,6 +57,12 @@ export class Sound {
         this.refresh();
     }
 
+    /** One tune for the menus, and one for each place. */
+    song(track: Track | null) {
+        this.track = track;
+        this.refresh();
+    }
+
     private refresh() {
         if (!this.ctx || !this.out || !this.amb || !this.filter || !this.settings) return;
         const t = this.ctx.currentTime;
@@ -55,6 +70,8 @@ export class Sound {
         this.filter.frequency.setTargetAtTime(this.place === "fence" ? 2600 : 380, t, 0.2);
         const level = this.place && this.settings.ambience ? (this.place === "fence" ? 0.05 : 0.07) : 0;
         this.amb.gain.setTargetAtTime(level, t, 0.3);
+        this.music?.setLevel(MUSIC[this.settings.music]);
+        this.music?.play(this.settings.music && this.settings.volume ? this.track : null);
     }
 
     private tone(type: OscillatorType, from: number, to: number, at: number, len: number, vol: number, pan = 0) {
@@ -82,10 +99,28 @@ export class Sound {
 
     /** The attack warning: two rising notes, panned to the side the enemy is on. */
     cue(pan = 0) {
+        this.music?.duck(MUSIC[this.settings?.music ?? 0]);
         this.tone("square", 587, 587, 0, 0.13, 0.22, pan);
         this.tone("square", 880, 880, 0.15, 0.13, 0.22, pan);
         this.tone("square", 1175, 1175, 0.3, 0.22, 0.24, pan);
     }
+    /** A rising run and a held chord, when a new game starts. */
+    begin() {
+        [57, 64, 69, 72, 76, 81].forEach((n, i) => this.tone("square", hz(n), hz(n), i * 0.085, 0.3, 0.07));
+        [57, 64, 72, 76].forEach((n) => this.tone("triangle", hz(n), hz(n), 0.55, 1.5, 0.09));
+        this.tone("sine", 110, 40, 0.55, 0.7, 0.25);
+    }
+    /** Two soft notes, when a place is loaded. */
+    loaded() {
+        [[64, 0], [71, 0.13], [76, 0.26]].forEach(([n, t]) => this.tone("triangle", hz(n), hz(n), t, 0.5, 0.16));
+    }
+    swipe() {
+        this.tone("sawtooth", 760, 120, 0, 0.16, 0.14);
+        this.tone("square", 90, 50, 0.02, 0.2, 0.14);
+    }
+    faint() { [69, 65, 62, 57].forEach((n, i) => this.tone("square", hz(n), hz(n) * 0.98, i * 0.2, 0.35, 0.08)); }
+    done() { [72, 76, 79, 84, 88].forEach((n, i) => this.tone("square", hz(n), hz(n), i * 0.11, 0.35, 0.08)); }
+    step() { this.tone("triangle", 120, 70, 0, 0.05, 0.09); }
     strike() { this.tone("sawtooth", 420, 70, 0, 0.28, 0.2); }
     hurt() { this.tone("square", 220, 80, 0, 0.3, 0.16); }
     fall() { this.tone("triangle", 600, 90, 0, 0.55, 0.3); }

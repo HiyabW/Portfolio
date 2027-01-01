@@ -16,6 +16,7 @@ export type Settings = {
     motion: 0 | 1 | 2;
     volume: 0 | 1 | 2 | 3;
     ambience: 0 | 1;
+    music: 0 | 1 | 2 | 3;
 };
 
 export type SettingKey = keyof Settings;
@@ -35,6 +36,7 @@ export const DEFAULTS: Settings = {
     motion: 0,
     volume: 2,
     ambience: 1,
+    music: 2,
 };
 
 const ON_OFF = ["Off", "On"];
@@ -112,6 +114,7 @@ export const CATEGORIES: Category[] = [
             title: "Sound",
             options: [
                 { key: "volume", label: "Volume", values: ["Mute", "Low", "Medium", "High"], help: "Sets the volume of every sound" },
+                { key: "music", label: "Music", values: ["Off", "Low", "Medium", "High"], help: "Sets the music on its own. It always drops when a warning sounds" },
                 { key: "ambience", label: "Rain and Wind", values: ON_OFF, help: "Turns background sound off so the cues stand out" },
             ],
         }],
@@ -126,14 +129,14 @@ export const CATEGORIES: Category[] = [
 export const PRESETS: { id: string; title: string; help: string; demo: DemoId; values: Partial<Settings> }[] = [
     { id: "low-vision", title: "Low Vision", demo: "street", help: "Gray world, bright characters, outlines, larger HUD, closer camera and audio cues", values: { hudColor: 1, hudScale: 1, highContrast: 1, assistiveZoom: 1, audioCues: 1 } },
     { id: "color-blindness", title: "Color Blindness", demo: "street", help: "Red and blue characters on a gray world, and health shown by shape and number", values: { hudColor: 1, hudColorblind: 1, audioCues: 1 } },
-    { id: "less-at-once", title: "Less at Once", demo: "attack", help: "A quieter scene, a clear next step, and longer warnings before attacks", values: { hudColor: 1, directionalAid: 1, fallPrevention: 1, audioCues: 1, warningTime: 1, ambience: 0 } },
+    { id: "less-at-once", title: "Less at Once", demo: "attack", help: "A quieter scene, a clear next step, and longer warnings before attacks", values: { hudColor: 1, directionalAid: 1, fallPrevention: 1, audioCues: 1, warningTime: 1, ambience: 0, music: 1 } },
 ];
 
 const ACCESS_KEYS = [...VISUAL.options, ...NAVIGATION.options, ...COMBAT.options].map((o) => o.key);
 
 /** A preset starts from the defaults, but leaves volume and motion alone. */
 export function applyPreset(current: Settings, values: Partial<Settings>): Settings {
-    const next = { ...current, warningTime: DEFAULTS.warningTime, ambience: DEFAULTS.ambience };
+    const next = { ...current, warningTime: DEFAULTS.warningTime, ambience: DEFAULTS.ambience, music: DEFAULTS.music };
     for (const k of ACCESS_KEYS) (next as Record<SettingKey, number>)[k] = DEFAULTS[k];
     return { ...next, ...values };
 }

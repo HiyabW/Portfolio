@@ -8,6 +8,10 @@ import {
     applyPreset, CATEGORIES, COMBAT, DEFAULTS, DemoId, loadSettings, Option, Page, PRESETS, presetIsOn, saveSettings, SettingKey, Settings, VISUAL,
 } from "./settings.ts";
 import titleSrc from "./art/title.webp";
+import titleVideo from "./art/title.mp4";
+import streetSrc from "./art/street.webp";
+import fenceSrc from "./art/fence.webp";
+import forestSrc from "./art/forest.webp";
 import "./tokyoAfterfall.css";
 
 type Screen =
@@ -19,17 +23,21 @@ const PAGES: Page[] = CATEGORIES.flatMap((c) => c.pages);
 const QUICK: Option[] = [VISUAL.options[0], VISUAL.options[1], VISUAL.options[2], VISUAL.options[3], COMBAT.options[0]];
 
 const STARTS: { place: PlaceId; x: number; face: 1 | -1 }[] = [
-    { place: "street", x: 1000, face: 1 },
+    { place: "street", x: 760, face: 1 },
     { place: "fence", x: 200, face: 1 },
     { place: "forest", x: 2560, face: -1 },
 ];
+
+const PICTURES: Record<PlaceId, string> = { street: streetSrc, fence: fenceSrc, forest: forestSrc };
 
 const CONTROLS = [
     ["Move", "Left and right arrows, or A and D", "Left stick or D-pad"],
     ["Jump", "Space, up arrow or W", "A"],
     ["Run", "Hold Shift", "Hold X"],
     ["Pause", "Escape or P", "Start"],
-    ["Change an assist while playing", "1 to 5", "Pause, then Options"],
+    ["Change a setting while playing", "1 to 5", "Pause, then Options"],
+    ["Hide the settings bar", "H", ""],
+    ["Sound on or off", "M", ""],
     ["Menus: move", "Arrow keys or Tab", "Left stick or D-pad"],
     ["Menus: select, reset, back", "Enter, R, Escape", "A, Y, B"],
 ];
@@ -56,6 +64,8 @@ export function TokyoAfterfall() {
     const [pad, setPad] = useState(false);
     const [said, setSaid] = useState("");
     const [note, setNote] = useState("");
+    const [bar, setBar] = useState(true);
+    const [teach, setTeach] = useState(false);
     const reduced = useReducedMotion(settings.motion);
 
     const root = useRef<HTMLDivElement>(null);
@@ -66,6 +76,8 @@ export function TokyoAfterfall() {
     const padKeys = useRef({ left: false, right: false, run: false });
     const touch = useRef({ left: false, right: false, run: false });
     const noteTimer = useRef(0);
+    const teachTimer = useRef(0);
+    const loud = useRef<Settings["volume"]>(2);
     const focusMemory = useRef<Record<number, string>>({});
 
     const top = stack[stack.length - 1];
@@ -118,29 +130,43 @@ export function TokyoAfterfall() {
         const hearts = (n: number) => `${n / 2} ${n === 2 ? "heart" : "hearts"} left`;
         if (e.type === "enter") {
             a.ambience(e.place);
+            a.song(e.place);
             say(PLACES[e.place].name, true);
         } else if (e.type === "warn") {
             a.cue(e.pan);
-            say("Warning. The spider is about to attack.");
+            say(`Warning. The ${e.who} is about to attack.`);
         } else if (e.type === "ping") a.ping(e.pan);
         else if (e.type === "strike") a.strike();
+        else if (e.type === "swipe") a.swipe();
+        else if (e.type === "step") a.step();
         else if (e.type === "jump") a.jump();
         else if (e.type === "coin") {
             a.coin();
             if (e.left) say(`${e.left} ${e.left === 1 ? "coin" : "coins"} to go`, true);
-        } else if (e.type === "all-coins") say("You found every coin. Keep walking, or try another setting", true);
+        } else if (e.type === "all-coins") {
+            a.done();
+            say("You found every coin. Keep walking, or try another setting", true);
+        }
         else if (e.type === "hurt") {
             a.hurt();
             say(`Hit. ${hearts(e.health)}`, true);
         } else if (e.type === "fell") {
             a.fall();
             say(`You fell. ${hearts(e.health)}`, true);
-        } else if (e.type === "faint") say("Out of hearts. Starting this place again", true);
+        } else if (e.type === "faint") {
+            a.faint();
+            say("Out of hearts. Starting this place again", true);
+        }
         else if (e.type === "edge") say("Stopped at the edge. Jump to cross", true);
     }, [say]);
 
-    const startGame = useCallback((from: (typeof STARTS)[number]) => {
+    const startGame = useCallback((from: (typeof STARTS)[number], how: "new" | "load") => {
         if (!art) return;
+        if (how === "new") sound.current.begin();
+        else sound.current.loaded();
+        setTeach(true);
+        window.clearTimeout(teachTimer.current);
+        teachTimer.current = window.setTimeout(() => setTeach(false), 14000);
         const g = new Game(art, settings, reduced, onEvent);
         game.current = g;
         setStack([{ id: "title" }, { id: "play" }]);
@@ -158,9 +184,13 @@ export function TokyoAfterfall() {
     useEffect(() => {
         if (!playing) {
             sound.current.ambience(null);
+            sound.current.song("title");
             keys.current = { left: false, right: false, run: false };
             touch.current = { left: false, right: false, run: false };
-        } else if (game.current) sound.current.ambience(game.current.place);
+        } else if (game.current) {
+            sound.current.ambience(game.current.place);
+            sound.current.song(game.current.place);
+        }
     }, [playing]);
 
     // Pause when the window loses attention.
@@ -267,9 +297,18 @@ export function TokyoAfterfall() {
         if (pad) setPad(false);
         const k = e.key;
         const low = k.toLowerCase();
+        if (low === "m") {
+            setSettings((old) => {
+                if (old.volume) loud.current = old.volume;
+                return { ...old, volume: old.volume ? 0 : loud.current };
+            });
+            e.preventDefault();
+            return;
+        }
         if (playing) {
             const num = Number(k);
             if (k === "Escape" || low === "p") pause();
+            else if (low === "h") setBar((b) => !b);
             else if (k === "ArrowLeft" || low === "a") keys.current.left = true;
             else if (k === "ArrowRight" || low === "d") keys.current.right = true;
             else if (k === "Shift") keys.current.run = true;
@@ -351,7 +390,7 @@ export function TokyoAfterfall() {
                 <h1>Tokyo Afterfall</h1>
                 <nav data-group aria-label="Main menu" className="ta-list">
                     <MenuItem nav="story" onClick={() => open({ id: "story" })}>Story</MenuItem>
-                    <MenuItem nav="new" first disabled={!art} onClick={() => startGame(STARTS[0])}>New Game</MenuItem>
+                    <MenuItem nav="new" first disabled={!art} onClick={() => startGame(STARTS[0], "new")}>New Game</MenuItem>
                     <MenuItem nav="load" disabled={!art} onClick={() => open({ id: "load" })}>Load Game</MenuItem>
                     <MenuItem nav="options" onClick={() => open({ id: "options", category: "accessibility" })}>Options</MenuItem>
                     <MenuItem nav="extras" onClick={() => open({ id: "extras" })}>Extras</MenuItem>
@@ -382,9 +421,7 @@ export function TokyoAfterfall() {
     } else if (top.id === "load") {
         body = (
             <Frame title="Load Game" hints={hints}>
-                <nav data-group aria-label="Places" className="ta-list">
-                    {STARTS.map((s) => <MenuItem key={s.place} nav={s.place} onClick={() => startGame(s)}>{PLACES[s.place].name}</MenuItem>)}
-                </nav>
+                <LoadPage onPick={(s) => startGame(s, "load")} />
             </Frame>
         );
     } else if (top.id === "story") {
@@ -392,8 +429,8 @@ export function TokyoAfterfall() {
             <Frame title="Story" hints={hints}>
                 <div className="ta-prose">
                     <p>Tokyo is empty. The shops are shut, the rain keeps falling, and the forest has started to take the city back.</p>
-                    <p>A young girl walks through what is left. Six coins are scattered along her way, and something in the ruins has noticed her.</p>
-                    <nav data-group aria-label="Story"><MenuItem nav="begin" disabled={!art} onClick={() => startGame(STARTS[0])}>Begin</MenuItem></nav>
+                    <p>A young girl walks through what is left. Six coins are scattered along her way, and she is not alone out here.</p>
+                    <nav data-group aria-label="Story"><MenuItem nav="begin" disabled={!art} onClick={() => startGame(STARTS[0], "new")}>Begin</MenuItem></nav>
                 </div>
             </Frame>
         );
@@ -403,7 +440,7 @@ export function TokyoAfterfall() {
                 <div className="ta-prose" tabIndex={0} data-nav="about" role="region" aria-label="About this prototype">
                     <p>Tokyo Afterfall is a concept for a 2D handheld game, designed around players with low vision and color blindness.</p>
                     <p>This is a working prototype of its accessibility settings. Change one in Options, or press 1 to 5 while you walk, and the scene changes as you play.</p>
-                    <p>The characters and places come from the original design. Walking, the hole in the yard and the arrows were added for this version.</p>
+                    <p>The characters and places come from the original design. Walking, the hole in the yard, the arrows, the music and the sounds were added for this version.</p>
                 </div>
             </Frame>
         );
@@ -411,6 +448,7 @@ export function TokyoAfterfall() {
         body = (
             <div className="ta-pause" role="dialog" aria-modal="true" aria-label="Paused">
                 <h2>Paused</h2>
+                {game.current && <p>{game.current.coinsLeft ? `Find the coins: ${6 - game.current.coinsLeft} of 6` : "You found all 6 coins"}</p>}
                 <nav data-group aria-label="Pause menu" className="ta-list">
                     <MenuItem nav="resume" onClick={back}>Resume</MenuItem>
                     <MenuItem nav="options" onClick={() => open({ id: "options", category: "accessibility" })}>Options</MenuItem>
@@ -420,24 +458,33 @@ export function TokyoAfterfall() {
         );
     }
 
-    const showScene = inGame && (playing || top.id === "pause");
+    const showScene = inGame && playing;
     return (
         // The handlers sit here so that keys only work while the prototype has focus.
         <div ref={root} className={`ta-root${reduced ? " is-still" : ""}`} data-screen={top.id} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onPointerDown={() => { sound.current.wake(); if (pad) setPad(false); }}>
-            {!showScene && <img className="ta-backdrop" src={titleSrc} alt="" />}
+            {!showScene && (reduced
+                ? <img className="ta-backdrop" src={titleSrc} alt="" />
+                : <video className="ta-backdrop" src={titleVideo} poster={titleSrc} autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />)}
             {showScene && game.current && (
-                <main className="ta-play" ref={view} tabIndex={-1} aria-hidden={!playing}>
+                <main className="ta-play" ref={view} tabIndex={-1}>
                     <div className="ta-view">
-                        <SceneCanvas game={game.current} running={playing} label="Side view of the girl walking. Arrow keys move, Space jumps, Escape pauses." />
+                        <SceneCanvas game={game.current} running label="Side view of the girl walking. Arrow keys move, Space jumps, Escape pauses." />
                         {note && <p className="ta-note" aria-hidden="true">{note}</p>}
-                        {playing && <button className="ta-pausebtn" onClick={pause}>Pause</button>}
+                        {!note && teach && (
+                            <p className="ta-note ta-teach">
+                                {pad ? <><kbd>A</kbd> Jump <kbd>X</kbd> Run</> : <><kbd>&lt;</kbd><kbd>&gt;</kbd> Move <kbd>Space</kbd> Jump <kbd>Shift</kbd> Run</>}
+                            </p>
+                        )}
+                        <div className="ta-corner">
+                            <button className="ta-pausebtn" onClick={pause}><kbd aria-hidden="true">{pad ? "+" : "Esc"}</kbd><span>Pause</span></button>
+                            {!bar && <button onClick={() => setBar(true)}><kbd aria-hidden="true">H</kbd><span>Settings</span></button>}
+                        </div>
                     </div>
-                    {playing && <TouchPad touch={touch} onJump={() => game.current?.jump()} />}
-                    <div className="ta-quick" role="toolbar" aria-label="Assists you can change while playing">
+                    <TouchPad touch={touch} onJump={() => game.current?.jump()} onPause={pause} />
+                    {bar && <div className="ta-quick" role="toolbar" aria-label="Settings you can change while playing">
                         {QUICK.map((o, i) => (
                             <button
                                 key={o.key}
-                                tabIndex={playing ? 0 : -1}
                                 className={settings[o.key] ? "is-on" : ""}
                                 onClick={(e) => {
                                     change(o, 1, true);
@@ -450,7 +497,8 @@ export function TokyoAfterfall() {
                                 <b>{o.values[settings[o.key]]}</b>
                             </button>
                         ))}
-                    </div>
+                        <button className="ta-hide" onClick={() => { setBar(false); view.current?.focus({ preventScroll: true }); }}><kbd aria-hidden="true">H</kbd><span>Hide</span></button>
+                    </div>}
                 </main>
             )}
             {body}
@@ -496,7 +544,7 @@ function Frame({ parent, title, hints, children }: { parent?: string; title: str
         <div className="ta-frame">
             <header>
                 {parent && <span className="ta-parent">{parent}</span>}
-                <h2>{title}</h2>
+                <h1>{title}</h1>
             </header>
             <main>{children}</main>
             {hints}
@@ -528,6 +576,22 @@ function OptionsScreen({ start, onOpen, hints }: { start: string; onOpen: (categ
     );
 }
 
+function LoadPage({ onPick }: { onPick: (s: (typeof STARTS)[number]) => void }) {
+    const [place, setPlace] = useState<PlaceId>(STARTS[0].place);
+    return (
+        <div className="ta-split">
+            <nav data-group aria-label="Places" className="ta-list">
+                {STARTS.map((s) => <MenuItem key={s.place} nav={s.place} onFocus={() => setPlace(s.place)} onClick={() => onPick(s)}>{PLACES[s.place].name}</MenuItem>)}
+            </nav>
+            <section className="ta-preview" aria-label="Chosen place">
+                <h2>{PLACES[place].name}</h2>
+                <img className="ta-shot" src={PICTURES[place]} alt="" />
+                <p>{PLACES[place].about}</p>
+            </section>
+        </div>
+    );
+}
+
 function Preview({ art, settings, reduced, demo, title, help }: { art: Art | null; settings: Settings; reduced: boolean; demo?: DemoId; title: string; help: string }) {
     const game = useMemo(
         () => (art && demo ? new Game(art, settings, reduced, () => {}, demo) : null),
@@ -542,7 +606,7 @@ function Preview({ art, settings, reduced, demo, title, help }: { art: Art | nul
     }, [game, settings]);
     return (
         <section className="ta-preview" aria-label={`${title} preview`}>
-            <h3>{title}</h3>
+            <h2>{title}</h2>
             {demo && <div className="ta-screen">{game && <SceneCanvas game={game} running={!reduced} label={`Preview of ${title} with your current settings`} />}</div>}
             <p id="ta-help">{help}</p>
         </section>
@@ -635,7 +699,7 @@ function ControlsPage() {
     );
 }
 
-function TouchPad({ touch, onJump }: { touch: React.MutableRefObject<{ left: boolean; right: boolean; run: boolean }>; onJump: () => void }) {
+function TouchPad({ touch, onJump, onPause }: { touch: React.MutableRefObject<{ left: boolean; right: boolean; run: boolean }>; onJump: () => void; onPause: () => void }) {
     const hold = (k: "left" | "right" | "run") => {
         const set = (v: boolean) => (e: React.PointerEvent) => {
             e.preventDefault();
@@ -644,9 +708,10 @@ function TouchPad({ touch, onJump }: { touch: React.MutableRefObject<{ left: boo
         return { onPointerDown: set(true), onPointerUp: set(false), onPointerCancel: set(false), onPointerLeave: set(false), onContextMenu: (e: React.MouseEvent) => e.preventDefault() };
     };
     return (
-        <div className="ta-touch" aria-hidden="true">
-            <div><span {...hold("left")}>&lt;</span><span {...hold("right")}>&gt;</span></div>
-            <div><span {...hold("run")}>Run</span><span onPointerDown={(e) => { e.preventDefault(); onJump(); }}>Jump</span></div>
+        <div className="ta-touch">
+            <div aria-hidden="true"><span {...hold("left")}>&lt;</span><span {...hold("right")}>&gt;</span></div>
+            <button aria-label="Pause" onClick={onPause}>II</button>
+            <div aria-hidden="true"><span {...hold("run")}>Run</span><span onPointerDown={(e) => { e.preventDefault(); onJump(); }}>Jump</span></div>
         </div>
     );
 }
