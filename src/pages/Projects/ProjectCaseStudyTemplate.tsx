@@ -8,6 +8,7 @@ import { usePageTransition } from "../../context/TransitionContext.tsx";
 import { projects } from "../HomePage/projects.js";
 import CaseStudyBlockView from "./CaseStudyBlocks.tsx";
 import "./ProjectCaseStudyTemplate.css";
+import { loadGame } from "./loadGame.ts";
 import type { CaseStudySection, ProjectCaseStudyData } from "./projectCaseStudyTypes.ts";
 
 const sectionMotion = {
@@ -42,15 +43,22 @@ function useActiveSection(sections: CaseStudySection[]) {
     return active;
 }
 
+/** The first frame of each opening video is saved beside it, as a .jpg. */
+const posterOf = (video: string) => video.replace(/\.\w+$/, ".jpg");
+
 function NextProject({ path }: { path: string }) {
     const { transitionTo } = usePageTransition();
     // Pages that have no card on the home page lead to the first project.
     const next = projects[(projects.findIndex((p) => p.link === path) + 1) % projects.length];
 
-    const open = (e: React.MouseEvent) => {
+    useEffect(() => {
+        if (next.link === "/projects/tokyoAfterfall") loadGame();
+    }, [next]);
+
+    const open = (e: React.MouseEvent<HTMLElement>) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab or window, as usual
         e.preventDefault();
-        transitionTo(next.link);
+        transitionTo(next.link, "project", e.currentTarget.querySelector("img"));
     };
 
     return (
@@ -103,7 +111,7 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
             {hero.media && <div className="csHeroMedia arrive">{hero.media}</div>}
             {hero.videoSrc && !hero.media && (
                 <figure className="csHeroMedia arrive">
-                    <video src={hero.videoSrc} autoPlay loop muted playsInline />
+                    <video src={hero.videoSrc} poster={posterOf(hero.videoSrc)} autoPlay loop muted playsInline />
                     <figcaption className="csLabel">{hero.videoLabel ?? "Preview"}</figcaption>
                 </figure>
             )}

@@ -6,6 +6,7 @@ import Footer from "../../components/Footer/Footer.tsx";
 import useTitle from "../../components/useTitle.ts";
 import { mountHero } from "./heroEngine.js";
 import { projects } from "./projects.js";
+import { loadGame } from "../Projects/loadGame.ts";
 import "./HomePage.css";
 
 // Where the page was scrolled to when a project was opened, for the browser's Back button
@@ -68,11 +69,20 @@ function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const open = (e: React.MouseEvent, path: string) => {
+  // Once the page has settled, so that Tokyo Afterfall opens with its game in place
+  React.useEffect(() => {
+    const later = setTimeout(loadGame, 4000);
+    return () => clearTimeout(later);
+  }, []);
+
+  const open = (e: React.MouseEvent<HTMLElement>, path: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab or window, as usual
     e.preventDefault();
     leftAt = window.scrollY;
-    transitionTo(path);
+    // The card is drawn by the engine, so a copy of it makes the trip. Without WebGL the cards are plain pictures.
+    const copy = hero.current.copyCard();
+    if (copy) document.body.append(copy);
+    transitionTo(path, "project", copy ?? e.currentTarget.closest("li")?.querySelector("img"));
   };
 
   return (

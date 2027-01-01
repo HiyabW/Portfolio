@@ -17,13 +17,14 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
     const { pathname } = useLocation();
     const { transitionTo } = usePageTransition();
 
-    const to = (path: string, here?: () => void) => (e: React.MouseEvent) => {
+    const to = (path: string, here?: () => void) => (e: React.MouseEvent<HTMLElement>) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab or window, as usual
         e.preventDefault();
         if (here) return here();
         if (path === pathname) return window.scrollTo(0, 0);
         onLeave?.();
-        transitionTo(path);
+        if (path === "/about") transitionTo(path, "about", e.currentTarget.querySelector<HTMLElement>(".me"));
+        else transitionTo(path);
     };
 
     return (

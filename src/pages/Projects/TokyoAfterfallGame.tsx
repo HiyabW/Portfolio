@@ -1,9 +1,9 @@
 import React, { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
+import { loadGame } from "./loadGame.ts";
 import "./TokyoAfterfallGame.css";
 
-// The game has its own art and music, so it loads on its own, after the page.
-const Game = lazy(() => import("../../tokyoAfterfall/TokyoAfterfall.tsx").then((m) => ({ default: m.TokyoAfterfall })));
+const Game = lazy(() => loadGame().then((m) => ({ default: m.TokyoAfterfall })));
 
 /** The playable prototype, placed in the case study. */
 function TokyoAfterfallGame() {

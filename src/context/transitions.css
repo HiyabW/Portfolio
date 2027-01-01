@@ -1,0 +1,110 @@
+/* How one page becomes another. TransitionContext sets data-look on <html>, and names the picture that travels. */
+.dock {
+  view-transition-name: dock; /* stays put, above everything */
+}
+::view-transition {
+  background: var(--bg);
+}
+::view-transition-group(dock) {
+  z-index: 2;
+}
+::view-transition-group(picture) {
+  z-index: 1;
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation: vt-out 0.28s ease both;
+}
+::view-transition-new(root) {
+  animation: vt-in 0.4s 0.1s ease both;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The travelling picture keeps its crop while its shape changes */
+::view-transition-image-pair(picture) {
+  overflow: clip;
+  border-radius: 26px;
+}
+::view-transition-old(picture),
+::view-transition-new(picture) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Project: the card is picked up, and set down as the top of its page */
+[data-look='project']::view-transition-group(picture) {
+  animation-duration: 0.85s;
+  animation-timing-function: cubic-bezier(0.62, 0, 0.1, 1);
+}
+[data-look='project']::view-transition-image-pair(picture) {
+  animation: vt-carry 0.85s ease-in-out both;
+}
+[data-look='project']::view-transition-new(picture) {
+  animation: vt-in 0.4s 0.28s ease both;
+}
+[data-look='project']::view-transition-old(picture) {
+  animation: vt-out 0.3s 0.55s ease both;
+}
+@keyframes vt-carry {
+  40% {
+    transform: rotate(-1.6deg) scale(0.965);
+  }
+}
+
+/* About: the page opens in a circle from the photo in the menu, and the photo drops out of it into the portrait */
+[data-look='about']::view-transition-old(root) {
+  animation: vt-recede 0.95s ease both;
+}
+[data-look='about']::view-transition-new(root) {
+  animation: vt-iris 0.95s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+[data-look='about']::view-transition-group(picture) {
+  z-index: 3; /* it comes out of the menu */
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+}
+[data-look='about']::view-transition-image-pair(picture) {
+  border-radius: 22px;
+  animation: vt-drop 0.95s ease-in-out both;
+}
+[data-look='about']::view-transition-old(picture) {
+  animation: vt-out 0.25s 0.15s ease both;
+}
+[data-look='about']::view-transition-new(picture) {
+  animation: vt-in 0.25s 0.1s ease both;
+}
+@keyframes vt-recede {
+  to {
+    transform: scale(0.96);
+  }
+}
+@keyframes vt-iris {
+  from {
+    clip-path: circle(17px at var(--from-x) var(--from-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--from-x) var(--from-y));
+  }
+}
+@keyframes vt-drop {
+  from {
+    border-radius: 50%;
+  }
+  45% {
+    border-radius: 50%;
+    transform: rotate(-7deg);
+  }
+}

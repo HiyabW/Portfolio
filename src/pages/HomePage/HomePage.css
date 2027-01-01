@@ -106,7 +106,10 @@ html.home-locked {
   pointer-events: auto;
   cursor: pointer;
   color: var(--ink);
-  background: linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1px no-repeat;
+  /* dotted at rest, to say that it does something; a solid line runs over it when pointed at */
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1.5px no-repeat,
+    radial-gradient(circle, var(--soft) 0.8px, transparent 1.1px) 0 100% / 5px 2px repeat-x;
   transition:
     background-size 0.45s var(--out),
     color 0.3s;
@@ -121,7 +124,9 @@ html.home-locked {
   border-radius: 3px;
 }
 .home .said button.on {
-  background-size: 100% 1px;
+  background-size:
+    100% 1.5px,
+    5px 2px;
 }
 .home .said.picking {
   color: color-mix(in srgb, var(--soft) 55%, var(--bg)) !important;

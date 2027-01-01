@@ -16,13 +16,34 @@ const earlier = [
     { where: "UC Riverside", what: "B.S. in Computer Science with Business Applications." },
 ];
 
-// [name, logo in public/images/skills, drawn in one dark colour]. Front end, back end, data, delivery, then testing and design.
+// [name, logo in public/images/skills, drawn in one dark colour]. `wide` is how many icons sit side by side.
 type Skill = [name: string, logo: string, dark?: boolean];
-const skills: Skill[] = [
-    ["React", "react"], ["Next.js", "nextjs", true], ["TypeScript", "typescript"], ["JavaScript", "javascript"], ["HTML", "html5"], ["CSS", "css3"], ["D3.js", "d3js"],
-    ["Node", "nodejs"], ["Express", "express", true], ["Python", "python"], ["FastAPI", "fastapi"], ["Flask", "flask", true], ["REST APIs", "openapi"], ["PostgreSQL", "postgresql"],
-    ["MongoDB", "mongodb"], ["Redis", "redis"], ["Prisma", "prisma", true], ["Docker", "docker"], ["Kubernetes", "kubernetes"], ["AWS", "aws"], ["CI/CD", "githubactions"],
-    ["Jenkins", "jenkins"], ["Git", "git"], ["Webpack", "webpack"], ["Cypress", "cypress"], ["Jest", "jest"], ["DevTools", "chrome"], ["Figma", "figma"],
+const skills: { group: string; wide: number; items: Skill[] }[] = [
+    {
+        group: "Front end",
+        wide: 4,
+        items: [["React", "react"], ["Next.js", "nextjs", true], ["TypeScript", "typescript"], ["JavaScript", "javascript"], ["HTML", "html5"], ["CSS", "css3"], ["D3.js", "d3js"], ["Webpack", "webpack"]],
+    },
+    {
+        group: "Back end",
+        wide: 3,
+        items: [["Node", "nodejs"], ["Express", "express", true], ["Python", "python"], ["FastAPI", "fastapi"], ["Flask", "flask", true], ["REST APIs", "openapi"]],
+    },
+    {
+        group: "Database",
+        wide: 2,
+        items: [["PostgreSQL", "postgresql"], ["MongoDB", "mongodb"], ["Redis", "redis"], ["Prisma", "prisma", true]],
+    },
+    {
+        group: "Cloud and delivery",
+        wide: 3,
+        items: [["Docker", "docker"], ["Kubernetes", "kubernetes"], ["AWS", "aws"], ["CI/CD", "githubactions"], ["Jenkins", "jenkins"], ["Git", "git"]],
+    },
+    {
+        group: "Testing and design",
+        wide: 2,
+        items: [["Cypress", "cypress"], ["Jest", "jest"], ["DevTools", "chrome"], ["Figma", "figma"]],
+    },
 ];
 
 // They fill the columns top to bottom, in this order
@@ -77,14 +98,21 @@ function AboutPage() {
 
             <section className="aboutTools">
                 <h2 className="sectionTitle">What I work with</h2>
-                <ul>
-                    {skills.map(([name, logo, dark]) => (
-                        <li key={name}>
-                            <span><img className={dark ? "dark" : undefined} src={`/images/skills/${logo}.svg`} alt="" width="34" height="34" /></span>
-                            {name}
-                        </li>
+                <div className="aboutTrays">
+                    {skills.map(({ group, wide, items }) => (
+                        <div key={group} style={{ "--wide": wide, "--phone": wide === 3 ? 3 : 4 } as React.CSSProperties}>
+                            <h3>{group}</h3>
+                            <ul>
+                                {items.map(([name, logo, dark]) => (
+                                    <li key={name}>
+                                        <span><img className={dark ? "dark" : undefined} src={`/images/skills/${logo}.svg`} alt="" width="34" height="34" /></span>
+                                        {name}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     ))}
-                </ul>
+                </div>
             </section>
 
             <section>

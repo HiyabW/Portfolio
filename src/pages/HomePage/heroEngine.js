@@ -55,6 +55,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
   const api = {
     toProjects: () => $('.homeList').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }),
     toTop: () => window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }),
+    copyCard: () => null,
     stop() {
       dead = true;
       gone.abort();
@@ -488,6 +489,26 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
     listen($('.prev'), 'click', () => go(active - 1));
     listen($('.next'), 'click', () => go(active + 1));
     api.toProjects = () => go(0);
+    // The card in front, as a plain element in the same place
+    api.copyCard = () => {
+      const p = projects[active],
+        from = p?.el?.readyState > 1 ? p.el : p?.still;
+      if (morph < 0.9 || !from) return null;
+      const c = make('canvas'),
+        g = c.getContext('2d'),
+        w = half.x * 2,
+        h = half.y * 2,
+        fw = from.videoWidth || from.naturalWidth,
+        fh = from.videoHeight || from.naturalHeight,
+        k = Math.max(w / fw, h / fh);
+      c.dataset.copy = 'card';
+      c.width = w * D;
+      c.height = h * D;
+      g.scale(D, D);
+      g.drawImage(from, (w - fw * k) / 2, (h - fh * k) / 2, fw * k, fh * k);
+      c.style.cssText = `position:fixed;left:${mid.x - half.x}px;top:${mid.y - half.y + stage.getBoundingClientRect().top}px;width:${w}px;height:${h}px;border-radius:${clamp(half.x * 0.075, 14, 30)}px;pointer-events:none`;
+      return c;
+    };
     listen(window, 'keydown', e => {
       if ((e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') || e.metaKey || e.altKey || e.ctrlKey) return;
       e.preventDefault();
