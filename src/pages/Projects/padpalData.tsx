@@ -14,6 +14,8 @@ const padpalData: ProjectCaseStudyData = {
         ),
         dates: "Nov 2024 – Present",
         role: "Product Designer · Full-Stack Developer",
+        videoSrc: "/images/1.mp4",
+        videoLabel: "App preview",
         buttons: [{ label: "Open PadPal", url: "https://padpal.app", primary: true }],
     },
 
@@ -63,6 +65,13 @@ const padpalData: ProjectCaseStudyData = {
                         { label: "Services", value: "Stripe, AWS Rekognition, Ably, Twilio, PostHog" },
                         { label: "Testing and delivery", value: "Playwright, Jest, GitHub Actions, Vercel" },
                     ],
+                },
+                {
+                    type: "embed",
+                    label: "Full app walkthrough",
+                    title: "PadPal video",
+                    shape: "video",
+                    url: "https://www.youtube.com/embed/Hd4mF6R9ZKI?autoplay=1&mute=1&loop=1&playlist=Hd4mF6R9ZKI",
                 },
             ],
         },
@@ -138,10 +147,9 @@ const padpalData: ProjectCaseStudyData = {
                     type: "text",
                     text: "The first version was a desktop-first web app. Some people struggled with swiping, so I added motion hints and guided onboarding. When I rebuilt PadPal I designed for phones first and replaced one-off styles with a design system.",
                 },
-                { type: "video", label: "Before: the first version", src: "/images/1.mp4" },
                 {
                     type: "images",
-                    label: "After: the same screen today",
+                    label: "The redesigned feed on desktop",
                     layout: "single",
                     images: [
                         {

@@ -72,8 +72,6 @@ export type ImagesBlock = {
     images: ImageItem[];
 };
 
-export type VideoBlock = { type: "video"; label: string; src: string };
-
 export type EmbedBlock = {
     type: "embed";
     label: string;
@@ -102,7 +100,6 @@ export type CaseStudyBlock =
     | BreakdownBlock
     | LayersBlock
     | ImagesBlock
-    | VideoBlock
     | EmbedBlock
     | PersonaBlock;
 
