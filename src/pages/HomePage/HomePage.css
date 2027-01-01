@@ -175,18 +175,24 @@ html.home-locked {
   aspect-ratio: 560 / 479;
   margin-top: -0.64em;
 }
+.home .head {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 68%;
+}
 .home .face img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-.home .face .peace {
+/* The opening's wink and peace sign, drawn on the same lines as the drawing that stays */
+.home .face .hello {
   visibility: hidden;
 }
 
-/* Opening: name rises, makes room, a tilted peace sign pops up, then the name glides to its place while
-   she straightens up and puts her hand down, and the rest arrives */
+/* Opening: name rises, makes room, she pops up with her head tilted and a peace sign, then the name
+   glides to its place while her head straightens and her hand goes, and the rest arrives */
 .home .homeName.glide {
   transition: transform 0.8s var(--in-out);
 }
@@ -200,24 +206,26 @@ html.home-locked {
   width: 0;
 }
 .home.opening .face {
-  rotate: -30deg;
   transform: scale(0);
+}
+.home.opening .head {
+  rotate: -18deg;
 }
 .home.opening .face img {
   opacity: 0;
 }
-.home.opening .face .peace {
+.home.opening .face .hello {
   visibility: visible;
   opacity: 1;
 }
-.home .glide .face {
-  transition: rotate 0.85s cubic-bezier(0.5, 0, 0.2, 1.35);
+.home .glide .head {
+  transition: rotate 0.8s cubic-bezier(0.5, 0, 0.2, 1.25);
 }
-/* The swap comes as she turns fastest. The new drawing is all there before the old one fades, so nothing blinks. */
+/* The swap comes as the head turns fastest. The new drawing is all there before the old one fades, so nothing blinks. */
 .home .glide .face img {
   animation: home-turn 1ms 0.26s both;
 }
-.home .glide .face .peace {
+.home .glide .face .hello {
   visibility: visible;
   animation: home-turned 0.16s 0.26s linear both;
 }
@@ -261,7 +269,7 @@ html.home-locked {
 }
 @keyframes home-pop {
   from {
-    transform: scale(0) rotate(-30deg);
+    transform: scale(0);
   }
   to {
     transform: none;

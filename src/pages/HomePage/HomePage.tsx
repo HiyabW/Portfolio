@@ -102,9 +102,11 @@ function HomePage() {
                 <span className="mask"><span>Woldegebriel</span></span>
                 <span className="icon">
                   <span className="face">
-                    <img src="/images/home/hiyab.webp" alt="" width="560" height="479" />
-                    {/* Waves hello in the opening, then turns into the one above. Both are drawn on the same lines. */}
-                    <img className="peace" src="/images/home/hiyab-peace.webp" alt="" width="560" height="479" />
+                    <span className="head">
+                      <img src="/images/home/hiyab.webp" alt="" width="560" height="479" />
+                      <img className="hello" src="/images/home/hiyab-wink.webp" alt="" width="560" height="479" />
+                    </span>
+                    <img className="hello hand" src="/images/home/hiyab-hand.webp" alt="" width="560" height="479" />
                   </span>
                 </span>
               </h1>

@@ -427,7 +427,8 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
 
     // ---------- Layout ----------
     const MENU = 74; // bottom edge of the glass dock
-    let quality = 2,
+    let stale = true, // the canvas needs a new size
+      quality = 2,
       GAP,
       W,
       H,
@@ -440,9 +441,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       W = stage.clientWidth;
       H = stage.clientHeight;
       D = Math.min(devicePixelRatio || 1, quality);
-      canvas.width = Math.round(W * D);
-      canvas.height = Math.round(H * D);
-      gl.viewport(0, 0, canvas.width, canvas.height);
+      stale = true;
       const phone = W < 620,
         tall = W < 860;
       const words = bar.offsetHeight,
@@ -624,6 +623,13 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       if (dead) return;
       requestAnimationFrame(frame);
       if (!visible || gl.isContextLost()) return;
+      // A new size wipes the canvas to black, so it waits until just before something is drawn
+      if (stale) {
+        stale = false;
+        canvas.width = Math.round(W * D);
+        canvas.height = Math.round(H * D);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
       const dt = Math.min((now - last) / 1000, 0.05) || 0;
       last = now;
       const s = Math.max(0, -track.getBoundingClientRect().top) / H;
@@ -718,12 +724,13 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       });
 
       // Come to rest on a project once scrolling stops, and drop resolution if the device can't keep up
+      // (under 25 frames a second: browsers saving battery hold every page to 30)
       if (morph > 0.999 && !drag && !touching && raw < N - 1 && Math.abs(raw - Math.round(raw)) > 0.01 && now - idle > 220 && !calm) {
         idle = now + 900;
         go(Math.round(raw));
       }
       slow = mix(slow, dt, 0.04);
-      if (slow > 0.03 && quality > 1 && now - born > 4000) {
+      if (slow > 0.04 && quality > 1 && now - born > 4000) {
         quality = Math.max(1, Math.min(D, quality) - 0.5);
         slow = 0;
         layout();
