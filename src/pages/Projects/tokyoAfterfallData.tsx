@@ -118,7 +118,6 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
                     painPoints: [
                         "Overwhelmed by the amount of visual information during active gameplay.",
                         "Cannot process visual feedback quickly enough in time-sensitive moments.",
-                        "Switch system accessibility settings do not carry over into individual games.",
                     ],
                 },
             ],
@@ -187,15 +186,7 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
             blocks: [
                 {
                     type: "text",
-                    text: "Accessibility settings only help if people can find them. I gave them their own place in Options and grouped them by what the player is trying to do, then built the screens and prototype on that structure.",
-                },
-                {
-                    type: "rows",
-                    items: [
-                        { title: "Visual Assists", desc: "HUD color, HUD scale, color-blind mode and high-contrast display." },
-                        { title: "Navigational Assists", desc: "Directional aid, fall prevention and assistive zoom." },
-                        { title: "Combat Accessibility", desc: "Audio cues, health buffs and stamina buffs." },
-                    ],
+                    text: "Accessibility settings only help if people can find them. I gave them their own place in Options, in three groups based on what the player is trying to do: see, get around or fight. The screens and prototype follow that structure.",
                 },
                 {
                     type: "embed",
