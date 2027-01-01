@@ -13,6 +13,7 @@ export function SceneCanvas({ game, running, label }: { game: Game; running: boo
         const fit = () => {
             const r = canvas.getBoundingClientRect();
             const scale = Math.min(window.devicePixelRatio || 1, 2, 2200 / Math.max(1, r.width));
+            game.pixel = scale;
             const w = Math.max(1, Math.round(r.width * scale));
             const h = Math.max(1, Math.round(r.height * scale));
             if (canvas.width !== w || canvas.height !== h) {
@@ -36,6 +37,8 @@ export function SceneCanvas({ game, running, label }: { game: Game; running: boo
                     left -= 1 / 60;
                 }
             }
+            // The console can change size around the canvas, which a ResizeObserver does not report.
+            fit();
             game.draw(g, canvas.width, canvas.height, running ? dt : 0);
             frame = requestAnimationFrame(tick);
         };

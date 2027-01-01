@@ -28,6 +28,7 @@ const COLORS: { player: RGB; enemy: RGB }[] = [
     { player: [255, 221, 0], enemy: [20, 40, 190] },
 ];
 const WHITE: RGB = [255, 255, 255];
+const HUD_FONT = '6px "Press Start 2P", monospace';
 const INK: RGB = [12, 12, 16];
 
 // The sword: how long a swing takes, how far it reaches, and how many hits end a fight.
@@ -66,6 +67,8 @@ export class Game {
     stamina = 1;
     /** What the HUD shows under the sword. */
     attackKey = "X";
+    /** Canvas pixels for each pixel of the page. */
+    pixel = 1;
     private taken = new Set<string>();
     private life = { ...LIFE };
     private gone: Record<Foe, number> = { spider: 0, stranger: 0 }; // seconds since each was beaten
@@ -733,15 +736,19 @@ export class Game {
 
     private drawHud(g: CanvasRenderingContext2D, w: number, h: number) {
         const s = this.settings;
-        const wanted = (s.hudScale ? 12.9 : 7.26) * (h / WORLD_H);
-        const wide = s.hudColorblind ? 112 : 84;
+        // Follows the smaller side, but never gets too small to read. Previews show it larger.
+        const k = Math.min(h / WORLD_H, w / 900) * (this.demo ? 1.6 : 1);
+        const wanted = Math.max(5.2 * k, this.demo ? 0 : 2 * this.pixel) * (s.hudScale ? 1.7 : 1);
+        // The panel is measured from the longest health text, so the numbers always fit.
+        g.font = HUD_FONT;
+        const wide = s.hudColorblind ? 83 + g.measureText("0.5/4").width + 3.5 : 84;
         const u = Math.min(wanted, (w * 0.94) / (wide + 3));
         // Clear of the screen edge, as on a TV or a handheld with rounded corners.
         g.setTransform(u, 0, 0, u, u * 3, u * 2.5);
         const run = this.stamina < 1 || this.running;
         if (s.highContrast) {
             g.fillStyle = "#000";
-            g.fillRect(-3, -2.5, wide + 4, run ? 36 : 31);
+            g.fillRect(-3, -2.5, wide + 3, run ? 36 : 31);
         } else {
             // A soft shade keeps the hearts readable over bright signs and sky.
             const shade = g.createRadialGradient(14, 2, 4, 14, 2, 95);
@@ -754,7 +761,10 @@ export class Game {
             g.beginPath();
             g.arc(12.7, 13.3, 11.4, 0, 7);
             g.fill();
-            if (s.hudColorblind) g.fillRect(26.5, 2.5, 84, 12.5);
+            if (s.hudColorblind) {
+                g.fillStyle = "rgba(0,0,0,.72)";
+                g.fillRect(25.6, 2, wide - 25.6, run ? 31 : 24);
+            }
         }
         this.put(g, "sword", 5.2, 5.8, 0.62, 1, null, null);
         for (let i = 0; i < 4; i++) {
@@ -764,7 +774,7 @@ export class Game {
             else this.put(g, v >= 2 ? "heart_full" : v === 1 ? "heart_half" : "heart_empty", x, 5, 1, 1, null, s.highContrast ? WHITE : null);
         }
         g.textBaseline = "top";
-        g.font = '6px "Press Start 2P", monospace';
+        g.font = HUD_FONT;
         const label = (t: string, x: number, y: number) => {
             g.fillStyle = "rgba(0,0,0,.75)";
             g.fillText(t, x + 0.6, y + 0.6);

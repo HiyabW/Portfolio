@@ -32,15 +32,29 @@
 .ta-title::before, .ta-pause::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0, 14, 22, .86), rgba(0, 14, 22, .55) 32%, rgba(0, 14, 22, 0) 62%); }
 .ta-title > *, .ta-pause > * { position: relative; }
 
+/* The console */
+.ta-stage { width: 100%; height: 100%; display: grid; place-items: center; }
+.ta-stage.is-embedded { height: auto; }
+.ta-stage.is-embedded:not(.is-framed) .ta-console { height: min(620px, 82vh); }
+.ta-console { position: relative; width: 100%; height: 100%; min-width: 0; }
+.ta-glass { position: absolute; inset: 0; overflow: hidden; }
+.is-framed .ta-glass { inset: auto; background: #000609; border-radius: 1.6% / 2.8%; }
+.ta-fit { width: 100%; height: 100%; transform-origin: 0 0; }
+.ta-shell { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.ta-key { position: absolute; padding: 0; border: 0; background-color: transparent; background-repeat: no-repeat; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; transition: transform .06s, filter .06s; }
+.ta-key:hover { filter: brightness(1.35); }
+.ta-key.is-down { transform: scale(.9); filter: brightness(1.7); }
+/* Plus and minus are not round, so they get a soft plate instead of a glow. */
+.ta-key.is-flat, .ta-key.is-flat:hover { filter: none; transform: none; border-radius: 22%; }
+.ta-key.is-flat:hover { box-shadow: inset 0 0 0 99px rgba(0, 0, 0, .12); }
+.ta-key.is-flat.is-down { box-shadow: inset 0 0 0 99px rgba(0, 0, 0, .3); }
+
 /* Title */
-.ta-start { position: absolute; inset: 0; font-size: var(--fs); text-align: center; }
-.ta-start h1 { position: absolute; inset: 15% 20px auto; line-height: 1.25; text-shadow: 0 .1em 0 #001014; }
-.ta-root .ta-start h1 { font-size: clamp(30px, 4.6cqw, 84px); }
-.ta-root .ta-start button { position: absolute; inset: 0; width: 100%; text-align: center; display: grid; align-content: start; justify-items: center; padding-top: max(20cqw, 210px); text-shadow: 0 .15em 0 #001014; }
+.ta-start { position: absolute; inset: 0; font-size: var(--fs); }
+.ta-root .ta-start h1 { position: absolute; inset: 22% 0 auto; text-align: center; text-transform: uppercase; font-size: clamp(34px, 6.2cqw, 110px); line-height: 1.5; color: #ff1a1a; transform: skewX(-9deg); --o: .07em; text-shadow: var(--o) 0 #12060a, calc(var(--o) * -1) 0 #12060a, 0 var(--o) #12060a, 0 calc(var(--o) * -1) #12060a, 0 .15em #12060a; }
+.ta-root .ta-start button { position: absolute; inset: 0; width: 100%; }
 .ta-root .ta-start button:focus-visible { outline: none; }
-.ta-start button span { font-size: 1.15em; background: rgba(0, 10, 16, .72); padding: .8em 1.2em .6em; }
-.ta-tap { display: none; }
-.ta-keys, .ta-tap { animation: ta-blink 1.8s steps(1) infinite; }
+.ta-start button span { position: absolute; right: 4.5%; bottom: 17%; font-size: 1.25em; text-shadow: 0 .15em 0 #001014, 0 0 .5em #001014; animation: ta-blink 1.8s steps(1) infinite; }
 .ta-root.is-still .ta-start span { animation: none; }
 @keyframes ta-blink { 70% { opacity: .35; } }
 .ta-title { position: relative; font-size: var(--fs); padding: 8cqw 5.4cqw 24px; height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 3.2em; }
@@ -66,7 +80,7 @@
 .ta-root .ta-hint { display: inline-flex; align-items: center; gap: .6em; min-height: 44px; }
 .ta-root kbd { font: inherit; background: #fff; color: #000; min-width: 1.7em; padding: .25em .5em .15em; text-align: center; line-height: 1.2; }
 
-.ta-columns { display: grid; grid-template-columns: minmax(0, 21.2cqw) minmax(0, 1fr); align-items: center; padding-top: 6cqw; gap: 24px 0; }
+.ta-columns { display: grid; grid-template-columns: max(21.2cqw, 16em) minmax(0, 1fr); align-items: start; padding-top: 3cqw; gap: 24px 0; }
 .ta-split { display: grid; grid-template-columns: minmax(0, 53cqw) minmax(0, 1fr); gap: 32px 4.2cqw; align-items: start; }
 .ta-rows { display: flex; flex-direction: column; }
 .ta-root .ta-row { display: grid; grid-template-columns: minmax(0, 1fr) 2em 13.5em 2em; align-items: center; min-height: max(44px, 3em); color: var(--dim); }
@@ -87,6 +101,7 @@
 
 .ta-prose { max-width: 46em; line-height: 2.1; display: grid; gap: 1.6em; }
 .ta-prose .ta-item { margin-left: 0; }
+.ta-root .ta-prose[data-nav]:focus-visible { outline: none; }
 .ta-tablewrap { overflow: auto; }
 .ta-root table { border-collapse: collapse; width: 100%; max-width: 70em; }
 .ta-root th, .ta-root td { text-align: left; font-weight: 400; padding: .9em 1.4em .9em 0; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -97,41 +112,22 @@
 .ta-root .ta-play:focus-visible { outline: none; }
 .ta-view { position: relative; flex: 1; min-height: 0; }
 .ta-root .ta-note { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); max-width: calc(100% - 20px); width: max-content; background: #000; padding: .4em 1em .3em; text-align: center; }
-.ta-teach kbd { display: inline-block; margin-left: .5em; }
+.ta-teach kbd { display: inline-block; }
+.ta-teach span { display: inline-block; margin: .15em .45em; }
 .ta-corner { position: absolute; right: 24px; top: 20px; display: grid; gap: 16px; justify-items: end; }
 .ta-root .ta-corner button { background: #14232a; box-shadow: 0 -4px #3b4f57, 0 4px #3b4f57, -4px 0 #3b4f57, 4px 0 #3b4f57; min-height: 40px; padding: 0 1em; align-items: center; gap: .7em; }
 .ta-corner button { display: inline-flex; }
-/* Settings slots, like an item bar. A notched frame made of four shadows gives the pixel corners. */
-.ta-quick { flex: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 8px 12px; background: #071015; border-top: 4px solid #1c2b31; }
-.ta-root .ta-quick button { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 16px; align-items: center; padding: 6px 8px; font-size: 13px; line-height: 1.3; color: #c9d2d2; }
-.ta-quick span { align-self: end; white-space: nowrap; }
-.ta-quick b { font-weight: 400; color: #93a3a6; align-self: start; }
-.ta-tile { position: relative; grid-row: 1 / -1; width: 40px; height: 40px; margin: 4px; display: grid; place-items: center; background: #14232a; color: #c9d2d2; box-shadow: 0 -4px #3b4f57, 0 4px #3b4f57, -4px 0 #3b4f57, 4px 0 #3b4f57; }
-.ta-tile svg { width: 24px; height: 24px; }
-.ta-root .ta-tile kbd { position: absolute; left: -8px; top: -8px; min-width: 0; width: 18px; height: 18px; padding: 0; display: grid; place-items: center; font-size: 11px; font-style: normal; line-height: 1; }
-.ta-root .ta-quick button:hover { color: #fff; }
-.ta-root .ta-quick button:hover .ta-tile { background: #20363f; color: #fff; }
-.ta-root .ta-quick button:active .ta-tile { transform: translateY(4px); }
-.ta-root .ta-quick button:focus-visible { outline-offset: -2px; }
-.ta-root .ta-quick .is-on .ta-tile { background: #ffc53d; color: #1a1200; box-shadow: 0 -4px #fff, 0 4px #fff, -4px 0 #fff, 4px 0 #fff; }
-.ta-root .ta-quick .is-on { color: #fff; }
-.ta-root .ta-quick .is-on b { color: #ffc53d; }
-.ta-root .ta-quick .ta-hide span { grid-row: 1 / -1; align-self: center; }
-
 .ta-touch { display: none; position: absolute; inset: auto 12px 12px; justify-content: space-between; pointer-events: none; }
 .ta-touch div { display: flex; gap: 8px; }
 .ta-touch span { pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; min-width: 54px; height: 60px; padding: 0 6px; display: grid; place-items: center; background: rgba(0, 0, 0, .7); border: 2px solid #fff; }
 @media (pointer: coarse) {
     .ta-status:not([role]) { display: none; }
     .ta-touch { display: flex; }
-    .ta-keys { display: none; }
-    .ta-tap { display: block; }
-    .ta-root .ta-hint kbd, .ta-root span.ta-hint, .ta-root .ta-quick kbd, .ta-root .ta-corner kbd, .ta-root .ta-teach { display: none; }
+    .ta-root .ta-hint kbd, .ta-root span.ta-hint, .ta-root .ta-corner kbd, .ta-root .ta-teach { display: none; }
 }
 @media (pointer: coarse) and (orientation: portrait) { .ta-touch { position: static; padding: 12px; }
     .ta-corner { right: 12px; top: 33%; }
     .ta-root .ta-note { bottom: 2px; } }
-@media (pointer: coarse) and (orientation: landscape) { .ta-touch { bottom: 76px; } }
 
 .ta-pause { position: absolute; inset: 0; font-size: var(--fs); padding: 8cqw 5.4cqw 24px max(5.4cqw, 36px); display: flex; flex-direction: column; gap: 1.8em; overflow: auto; }
 .ta-root .ta-pause .ta-item { color: #c9d2d2; }
@@ -140,7 +136,13 @@
 
 .ta-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-@container (max-width: 860px) {
+@container (max-width: 1000px) {
+    .ta-root .ta-row { grid-template-columns: minmax(0, 1fr) 1.4em 13em 1.4em; }
+    .ta-split { column-gap: 2.6cqw; }
+    .ta-preview p { line-height: 1.7; }
+    .ta-preview { gap: 1em; }
+}
+@container (max-width: 780px) {
     .ta-title { padding: 40px 20px 20px 36px; gap: 28px; }
     .ta-frame { padding: 20px 16px 12px; }
     .ta-frame > header { gap: 12px; font-size: 1.1em; }
@@ -153,6 +155,9 @@
     .ta-hints { gap: 0 20px; padding-top: 8px; }
 }
 @container (max-width: 560px) {
+    .ta-root .ta-hints > span:first-child { display: none; }
+    .ta-root table { font-size: 11px; }
+    .ta-root th, .ta-root td { padding-right: .6em; }
     .ta-columns { grid-template-columns: minmax(0, 1fr); }
     .ta-columns .ta-list + .ta-list { border-top: 1px solid var(--line); padding-top: 16px; }
     .ta-parent { display: none; }
@@ -160,19 +165,4 @@
     .ta-root .ta-row { grid-template-columns: minmax(0, 1fr) 2em 8em 2em; }
     .ta-root .ta-title h1 { font-size: 1.9em; }
 }
-/* Less room: the words go under the picture, so they get the full width of the slot. */
-@container (max-width: 1300px) {
-    .ta-root .ta-quick button { grid-template: auto auto auto / minmax(0, 1fr); justify-items: center; align-content: start; row-gap: 3px; padding: 4px 2px; text-align: center; font-size: 12px; }
-    .ta-root .ta-tile { grid-row: auto; margin-bottom: 8px; width: 36px; height: 36px; }
-    .ta-root .ta-quick .ta-hide span { grid-row: auto; }
-}
-@container (max-width: 780px) { .ta-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 6px; } }
-@container (max-width: 380px) { .ta-root .ta-quick button { font-size: 10px; } }
-@media (max-height: 480px) {
-    .ta-quick { grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 2px 4px; }
-    .ta-root .ta-quick button { row-gap: 0; font-size: min(12px, 1.5cqw); }
-    .ta-root .ta-tile { width: 24px; height: 24px; margin-bottom: 6px; }
-    .ta-root .ta-tile kbd { left: -22px; }
-}
 @media (prefers-contrast: more) { .ta-root { --dim: #dde3e3; } }
-@media (forced-colors: active) { .ta-root .ta-tile { border: 2px solid; } .ta-root .ta-quick .is-on .ta-tile { border: 6px solid Highlight; } }

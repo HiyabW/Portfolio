@@ -14,6 +14,8 @@ export type Settings = {
     staminaBuffs: 0 | 1;
     warningTime: 0 | 1;
     motion: 0 | 1 | 2;
+    /** 0 shows the game inside the Switch, 1 fills the window. */
+    view: 0 | 1;
     volume: 0 | 1 | 2 | 3;
     ambience: 0 | 1;
     music: 0 | 1 | 2 | 3;
@@ -34,6 +36,7 @@ export const DEFAULTS: Settings = {
     staminaBuffs: 0,
     warningTime: 0,
     motion: 0,
+    view: 0,
     volume: 2,
     ambience: 1,
     music: 2,
@@ -91,18 +94,26 @@ export const CATEGORIES: Category[] = [
         title: "Gameplay",
         pages: [{
             id: "gameplay-main",
-            title: "Attack Warnings",
-            options: [{ key: "warningTime", label: "Warning Time", values: ["Normal", "Longer"], demo: "attack", help: "Gives more time between an enemy's warning and its attack" }],
+            title: "Gameplay",
+            options: [
+                { key: "warningTime", label: "Warning Time", values: ["Normal", "Longer"], demo: "attack", help: "Gives more time between an enemy's warning and its attack" },
+                ...NAVIGATION.options.slice(0, 2),
+            ],
         }],
     },
-    { id: "controls", title: "Controls", pages: [{ id: "controls-main", title: "Control List", options: [] }] },
+    { id: "controls", title: "Controls", pages: [{ id: "controls-main", title: "Controls", options: [] }] },
     {
         id: "display",
         title: "Display",
         pages: [{
             id: "display-main",
-            title: "Motion",
-            options: [{ key: "motion", label: "Motion", values: ["Match Device", "Reduced", "Full"], demo: "hud", help: "Reduced turns off rain, swaying and camera drift" }],
+            title: "Display",
+            options: [
+                { key: "view", label: "Screen", values: ["Switch", "Full Window"], help: "Plays inside the Switch, or fills the window for larger text. F changes it at any time" },
+                VISUAL.options[1],
+                NAVIGATION.options[2],
+                { key: "motion", label: "Motion", values: ["Match Device", "Reduced", "Full"], demo: "hud", help: "Reduced turns off rain, swaying and camera drift" },
+            ],
         }],
     },
     {
@@ -110,7 +121,7 @@ export const CATEGORIES: Category[] = [
         title: "Audio",
         pages: [{
             id: "audio-main",
-            title: "Sound",
+            title: "Audio",
             options: [
                 { key: "volume", label: "Volume", values: ["Mute", "Low", "Medium", "High"], help: "Sets the volume of every sound" },
                 { key: "music", label: "Music", values: ["Off", "Low", "Medium", "High"], help: "Sets the music on its own. It always drops when a warning sounds" },
@@ -126,7 +137,7 @@ export const CATEGORIES: Category[] = [
 ];
 
 export const PRESETS: { id: string; title: string; help: string; demo: DemoId; values: Partial<Settings> }[] = [
-    { id: "low-vision", title: "Low Vision", demo: "street", help: "Gray world, bright characters, outlines, larger HUD, closer camera and audio cues", values: { hudColor: 1, hudScale: 1, highContrast: 1, assistiveZoom: 1, audioCues: 1 } },
+    { id: "low-vision", title: "Low Vision", demo: "street", help: "Gray world, bright outlined characters, large HUD, closer camera and audio cues", values: { hudColor: 1, hudScale: 1, highContrast: 1, assistiveZoom: 1, audioCues: 1 } },
     { id: "color-blindness", title: "Color Blindness", demo: "street", help: "Red and blue characters on a gray world, and health shown by shape and number", values: { hudColor: 1, hudColorblind: 1, audioCues: 1 } },
     { id: "less-at-once", title: "Less at Once", demo: "attack", help: "A quieter scene, a clear next step, and longer warnings before attacks", values: { hudColor: 1, directionalAid: 1, fallPrevention: 1, audioCues: 1, warningTime: 1, ambience: 0, music: 1 } },
 ];
