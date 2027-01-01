@@ -5,6 +5,8 @@ import TokyoAfterfallPage from './pages/Projects/TokyoAfterfallPage.tsx';
 import TokyoAfterfallPlayPage from './pages/Projects/TokyoAfterfallPlayPage.tsx';
 import DocumentExplorerPage from './pages/Projects/DocumentExplorerPage.tsx';
 import CapabilityPortfolioPage from './pages/Projects/CapabilityPortfolioPage.tsx';
+import EventMapPage from './pages/Projects/EventMapPage.tsx';
+import CapabilityChatbotPage from './pages/Projects/CapabilityChatbotPage.tsx';
 import Navbar from './components/NavBar/Navbar.tsx';
 import Footer from './components/Footer/Footer.tsx';
 import { TransitionProvider } from './context/TransitionContext.tsx';
@@ -27,6 +29,8 @@ function App() {
           <Route path="/projects/tokyoAfterfall/play" element={<TokyoAfterfallPlayPage />} />
           <Route path="/projects/documentExplorer" element={<DocumentExplorerPage />} />
           <Route path="/projects/capabilityPortfolio" element={<CapabilityPortfolioPage />} />
+          <Route path="/projects/capabilityChatbot" element={<CapabilityChatbotPage />} />
+          <Route path="/projects/eventMap" element={<EventMapPage />} />
         </Routes>
         {!isHome && <Footer />}
       </TransitionProvider>
