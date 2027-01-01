@@ -88,9 +88,9 @@ function AboutPage() {
         <main className="page aboutPage">
             <header className="aboutIntro">
                 <div>
-                    <h1 className="pageTitle"><span>I care how it works, and how it feels.</span></h1>
+                    <h1 className="pageTitle"><span>Developer by day, <br />matcha enthusiast by{"\u00a0"}night.</span></h1>
                     <p className="arrive">
-                        I’m Hiyab, a developer from Los Angeles{"\u00a0"}☀️ with a soft spot for UI/UX. I also <a href="#photography">take photos</a>.
+                        I’m Hiyab, based in Los Angeles{"\u00a0"}☀️ with a soft spot for UI/UX. I also <a href="#photography">take photos</a>.
                     </p>
                 </div>
                 <img className="arrive" src="/images/aboutMe.webp" alt="Hiyab, smiling in a tan blazer on a city street" width="1536" height="1632" />

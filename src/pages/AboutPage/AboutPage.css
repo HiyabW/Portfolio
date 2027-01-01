@@ -16,7 +16,7 @@
 }
 
 .aboutIntro .pageTitle {
-    font-size: clamp(44px, 5.9vw, 84px);
+    font-size: clamp(38px, 4.9vw, 70px);
     line-height: 1.02;
 }
 
