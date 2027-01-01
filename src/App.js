@@ -3,6 +3,7 @@ import Home from './pages/HomePage/HomePage.tsx';
 import About from './pages/AboutPage/AboutPage.tsx';
 import PadPalPage from './pages/Projects/PadPalPage.tsx';
 import TokyoAfterfallPage from './pages/Projects/TokyoAfterfallPage.tsx';
+import TokyoAfterfallPlayPage from './pages/Projects/TokyoAfterfallPlayPage.tsx';
 import Navbar from './components/NavBar/Navbar.tsx';
 import Footer from './components/Footer/Footer.tsx';
 import TransitionOverlay from './components/TransitionOverlay/TransitionOverlay.tsx';
@@ -20,6 +21,7 @@ function App() {
           <Route path="/about" element={<About />} />
           <Route path="/projects/padpal" element={<PadPalPage />} />
           <Route path="/projects/tokyoAfterfall" element={<TokyoAfterfallPage />} />
+          <Route path="/projects/tokyoAfterfall/play" element={<TokyoAfterfallPlayPage />} />
         </Routes>
         <Footer />
       </TransitionProvider>
