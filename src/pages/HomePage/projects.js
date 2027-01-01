@@ -35,7 +35,7 @@ export const projects = [
   {
     name: 'Capability Portfolio Builder',
     desc: 'A capability portfolio management tool: drag-and-drop diagrams, built with GoJS, that show which capabilities are worth investing in.',
-    skills: ['Javascript', 'Cypress', 'Flask'],
+    skills: ['Javascript', 'Cypress', 'Flask', 'PostgreSQL'],
     alsoUses: ['Python'], // lights up from the intro, but has no badge
     img: '/images/home/capability.jpg',
     video: '/images/home/capability.mp4',
