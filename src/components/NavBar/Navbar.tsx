@@ -1,185 +1,91 @@
 import React from "react";
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
-import MenuItem from "@mui/material/MenuItem";
-import MenuIcon from "@mui/icons-material/Menu";
-import Menu from "@mui/material/Menu";
 import { useLocation } from "react-router-dom";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 
 import "./Navbar.css";
 
-function Navbar() {
-    const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(null);
-    const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(null);
-    const [projectsInView, setProjectsInView] = React.useState(false);
-    const location = useLocation();
-    const currPage = location.pathname;
+const RESUME = "https://drive.google.com/file/d/1FfE7ADeQH9Zn20GMBc1hPOQTqTLzfaE8/view?usp=sharing";
+
+interface NavbarProps {
+    // The home page scrolls itself instead of changing page
+    onLogo?: () => void;
+    onProjects?: () => void;
+    onLeave?: () => void;
+}
+
+function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
+    const { pathname } = useLocation();
     const { transitionTo } = usePageTransition();
 
-    React.useEffect(() => {
-        const projectsEl = document.getElementById("projects");
-        if (!projectsEl) return;
-
-        const observer = new IntersectionObserver(
-            ([entry]) => setProjectsInView(entry.isIntersecting),
-            { threshold: 0.1 }
-        );
-
-        observer.observe(projectsEl);
-        return () => observer.disconnect();
-    }, [currPage]);
-
-    const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorElNav(event.currentTarget);
-    };
-    const handleOpenUserMenu = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorElUser(event.currentTarget);
-    };
-
-    const handleCloseNavMenu = () => {
-        setAnchorElNav(null);
-    };
-
-    const handleCloseUserMenu = () => {
-        setAnchorElUser(null);
-    };
-
-    const pages = [
-        {
-            name: "Projects",
-            link: currPage === "/" ? "#projects" : "/#projects",
-            route: null,
-        },
-        {
-            name: "About",
-            link: "/about",
-            route: "/about",
-        },
-        {
-            name: "Resume",
-            link: "https://drive.google.com/file/d/1FfE7ADeQH9Zn20GMBc1hPOQTqTLzfaE8/view?usp=sharing",
-            route: null,
-        },
-    ];
-
-
-    const handleNavClick = (
-        e: React.MouseEvent,
-        page: { name: string; link: string; route: string | null }
-    ) => {
-        if (page.name === "Resume") {
-            e.preventDefault();
-            window.open(page.link);
-            return;
-        }
-        // When clicking Projects from outside the homepage, use transitionTo so
-        // internalNav:true is set and the intro animation is suppressed.
-        if (page.name === "Projects" && currPage !== "/") {
-            e.preventDefault();
-            transitionTo("/#projects");
-            return;
-        }
-        if (page.route && !page.route.includes("#")) {
-            e.preventDefault();
-            transitionTo(page.route);
-        }
-    };
-
-    const handleLogoClick = (e: React.MouseEvent) => {
-        if (currPage !== "/") {
-            e.preventDefault();
-            transitionTo("/");
-        }
+    const to = (path: string, here?: () => void) => (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; // new tab or window, as usual
+        e.preventDefault();
+        if (here) return here();
+        if (path === pathname) return window.scrollTo(0, 0);
+        onLeave?.();
+        transitionTo(path);
     };
 
     return (
-        <Box id="navbar">
-            <Box>
-                <Typography className="navLogo subheader">
-                    <a
-                        href={currPage === "/" ? "#homePage" : "/"}
-                        onClick={handleLogoClick}
-                    >
-                        Hw
-                    </a>
-                </Typography>
-            </Box>
-
-            <Box sx={{ display: { xs: "none", md: "flex" } }}>
-                {pages.map((page) => (
-                    <Typography
-                        key={page.name}
-                        className={`navLink${
-                            (page.name === "Projects" && projectsInView) ||
-                            (page.route && currPage === page.route)
-                                ? " active"
-                                : ""
-                        }`}
-                    >
-                        <a
-                            href={page.name !== "Resume" ? page.link : undefined}
-                            onClick={(e) => handleNavClick(e, page)}
-                        >
-                            {page.name}
-                        </a>
-                    </Typography>
-                ))}
-            </Box>
-            <Box sx={{ display: { xs: "none", md: "flex" } }}>
-                <Typography className="navLink">
-                    <a href={"mailto:hiyabwoldegebriel@gmail.co"}>Contact</a>
-                </Typography>
-            </Box>
-            <Box sx={{ display: { xs: "flex", md: "none" } }}>
-                <IconButton
-                    size="large"
-                    aria-label="account of current user"
-                    aria-controls="menu-appbar"
-                    aria-haspopup="true"
-                    onClick={handleOpenNavMenu}
-                    color="inherit"
-                >
-                    <MenuIcon />
-                </IconButton>
-                <Menu
-                    id="menu-appbar"
-                    anchorEl={anchorElNav}
-                    anchorOrigin={{
-                        vertical: "bottom",
-                        horizontal: "left",
-                    }}
-                    keepMounted
-                    transformOrigin={{
-                        vertical: "top",
-                        horizontal: "left",
-                    }}
-                    open={Boolean(anchorElNav)}
-                    onClose={handleCloseNavMenu}
-                    sx={{ display: { xs: "block", md: "none" } }}
-                >
-                    {pages.map((page) => (
-                        <MenuItem
-                            key={page.name}
-                            onClick={(e) => {
-                                handleCloseNavMenu();
-                                handleNavClick(e as unknown as React.MouseEvent, page);
-                            }}
-                        >
-                            <Typography sx={{ textAlign: "center" }}>
-                                <a
-                                    href={page.link}
-                                    onClick={(e) => handleNavClick(e, page)}
-                                >
-                                    {page.name}
-                                </a>
-                            </Typography>
-                        </MenuItem>
-                    ))}
-                </Menu>
-            </Box>
-        </Box>
+        <header className="dock">
+            <a className="logo" href="/" aria-label="Hiyab Woldegebriel, home" onClick={to("/", onLogo)}>
+                <img className="on-light" src="/images/home/logo-nav-black.png" alt="" width="206" height="176" />
+                <img className="on-dark" src="/images/home/logo-nav-white.png" alt="" width="206" height="176" />
+            </a>
+            <nav>
+                <a href="/#projects" onClick={to("/#projects", onProjects)}>
+                    <i className="art folder" aria-hidden="true">
+                        <svg viewBox="0 0 40 34">
+                            <path
+                                d="M3 6a3.500 3.500 0 0 1 3.500-3.500h7.200c1 0 1.900.4 2.600 1.100l1.300 1.300c.6.6 1.400.9 2.200.9h13.700A3.500 3.500 0 0 1 37 9.300V28H3z"
+                                fill="#7fb9f2"
+                            />
+                        </svg>
+                        <img src="/images/home/tokyo.jpg" alt="" style={{ objectPosition: "0 50%" }} />
+                        <img src="/images/home/tokyo.jpg" alt="" />
+                        <img src="/images/home/padpal.jpg" alt="" />
+                        <svg viewBox="0 0 40 34">
+                            <defs>
+                                <linearGradient id="dockFront" x2="0" y2="1">
+                                    <stop stopColor="#b4dafd" />
+                                    <stop offset="1" stopColor="#97c9fa" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="3" y="8.500" width="34" height="23.500" rx="3.200" fill="url(#dockFront)" />
+                            <path d="M5.500 9h29" stroke="#fff" strokeOpacity=".75" strokeLinecap="round" />
+                            <path d="M3.400 28.700h33.200" stroke="#5f9fe0" strokeOpacity=".35" strokeWidth=".8" />
+                        </svg>
+                    </i>
+                    <span>Projects</span>
+                </a>
+                <a href="/about" aria-current={pathname === "/about" ? "page" : undefined} onClick={to("/about")}>
+                    <i className="art" aria-hidden="true">
+                        <img className="me" src="/images/home/me.jpg" alt="" width="168" height="168" />
+                    </i>
+                    <span>About</span>
+                </a>
+                <a href={RESUME} target="_blank" rel="noreferrer">
+                    <i className="art" aria-hidden="true">
+                        <svg viewBox="0 0 40 34">
+                            <path d="M12 1h11.500L31 8.500V30a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z" fill="#fff" />
+                            <path
+                                d="M12 1h11.500L31 8.500V30a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z"
+                                fill="none"
+                                stroke="#0000001f"
+                            />
+                            <path d="M23.500 1 31 8.500h-5a2.500 2.500 0 0 1-2.500-2.500z" fill="#d3d3da" />
+                            <path
+                                d="M13.500 9.500h6M13.500 15h13M13.500 19.500h13M13.500 24h8"
+                                stroke="#a9a9b3"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                            />
+                        </svg>
+                    </i>
+                    <span>Resume</span>
+                </a>
+            </nav>
+        </header>
     );
 }
 
