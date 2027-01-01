@@ -6,6 +6,7 @@ import TokyoAfterfallPlayPage from './pages/Projects/TokyoAfterfallPlayPage.tsx'
 import DocumentExplorerPage from './pages/Projects/DocumentExplorerPage.tsx';
 import CapabilityPortfolioPage from './pages/Projects/CapabilityPortfolioPage.tsx';
 import EventMapPage from './pages/Projects/EventMapPage.tsx';
+import AiAgentsPage from './pages/Projects/AiAgentsPage.tsx';
 import CapabilityChatbotPage from './pages/Projects/CapabilityChatbotPage.tsx';
 import Navbar from './components/NavBar/Navbar.tsx';
 import Footer from './components/Footer/Footer.tsx';
@@ -31,6 +32,7 @@ function App() {
           <Route path="/projects/capabilityPortfolio" element={<CapabilityPortfolioPage />} />
           <Route path="/projects/capabilityChatbot" element={<CapabilityChatbotPage />} />
           <Route path="/projects/eventMap" element={<EventMapPage />} />
+          <Route path="/projects/aiAgents" element={<AiAgentsPage />} />
         </Routes>
         {!isHome && <Footer />}
       </TransitionProvider>

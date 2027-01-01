@@ -55,6 +55,16 @@ export const projects = [
     link: '/projects/capabilityChatbot',
   },
   {
+    name: 'AI Development Agents',
+    desc: 'A set of AI agents meant to standardize how teams at The Aerospace Corporation learn from existing code, add features and build software.',
+    skills: ['AI agents', 'Spec-driven development'],
+    img: '/images/home/agents.jpg',
+    video: '/images/home/agents.mp4',
+    glow: '#c43cb4',
+    note: SAMPLE,
+    link: '/projects/aiAgents',
+  },
+  {
     name: 'Document Relationship Explorer',
     desc: 'An interactive GoJS tree of how policies and requirements relate, with document comparison, analytics and one place for the latest version.',
     skills: ['React', 'Docker', 'Kubernetes'],
