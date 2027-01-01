@@ -16,6 +16,7 @@ const padpalData: ProjectCaseStudyData = {
         role: "Full-Stack Developer · Product Designer",
         videoSrc: "/images/padpal/ad.mp4",
         videoLabel: "PadPal ad",
+        videoControls: true,
         buttons: [{ label: "Open PadPal", url: "https://padpal.app", primary: true }],
     },
 

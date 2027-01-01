@@ -230,7 +230,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
     if (k <= 0.) return;
     float w = b.z / b.w;          // crop like object-fit: cover
     vec2 uv = q / (2. * b.zw) * (w > ASPECT ? vec2(1., ASPECT / w) : vec2(w / ASPECT, 1.)) + .5;
-    float lod = max(log2(float(textureSize(t, 0).x) / (2. * max(b.z, b.w * ASPECT) * uDpr)), 0.);
+    float lod = max(log2(float(textureSize(t, 0).x) / (2. * max(b.z, b.w * ASPECT) * uDpr)) - .35, 0.); // a touch under, for crisper text
     c = mix(c, mix(uBg, textureLod(t, uv, lod).rgb, r.w), k);
   }
   vec3 scene(vec2 p){

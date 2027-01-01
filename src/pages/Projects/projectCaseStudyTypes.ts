@@ -14,6 +14,8 @@ export type HeroData = {
     videoSrc?: string;
     /** Width / height of the video, so the page keeps its place while it loads. 16 / 9 if left out. */
     videoRatio?: string;
+    /** A bar to pause the video or go back in it, for videos long enough to miss the start of. */
+    videoControls?: boolean;
     /** Something to use instead of the video, such as a playable demo. */
     media?: ReactNode;
     videoLabel?: string;

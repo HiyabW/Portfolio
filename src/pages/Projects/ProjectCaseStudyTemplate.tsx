@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
 
@@ -8,6 +8,7 @@ import useTitle from "../../components/useTitle.ts";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 import { projects } from "../HomePage/projects.js";
 import CaseStudyBlockView from "./CaseStudyBlocks.tsx";
+import VideoBar from "./VideoBar.tsx";
 import "./ProjectCaseStudyTemplate.css";
 import { loadGame } from "./loadGame.ts";
 import type { CaseStudySection, ProjectCaseStudyData } from "./projectCaseStudyTypes.ts";
@@ -79,6 +80,7 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
     const { pathname } = useLocation();
     const activeSectionId = useActiveSection(sections);
     const [viewer, setViewer] = useState<Viewer | null>(null);
+    const heroVideo = useRef<HTMLVideoElement>(null);
     useTitle(hero.title);
 
     useEffect(() => {
@@ -112,7 +114,8 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
             {hero.media && <div className="csHeroMedia arrive">{hero.media}</div>}
             {hero.videoSrc && !hero.media && (
                 <figure className="csHeroMedia arrive">
-                    <video style={{ aspectRatio: hero.videoRatio ?? "16 / 9" }} src={hero.videoSrc} poster={posterOf(hero.videoSrc)} autoPlay loop muted playsInline />
+                    <video ref={heroVideo} style={{ aspectRatio: hero.videoRatio ?? "16 / 9" }} src={hero.videoSrc} poster={posterOf(hero.videoSrc)} autoPlay loop muted playsInline />
+                    {hero.videoControls && <VideoBar video={heroVideo} label={hero.videoLabel ?? "Video"} />}
                     <figcaption className="csLabel">{hero.videoLabel ?? "Preview"}</figcaption>
                 </figure>
             )}
