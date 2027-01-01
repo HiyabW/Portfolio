@@ -39,17 +39,19 @@ function HomePage() {
     },
     {
       id: 2,
-      name: 'Dashboard of Cameo Data',
-      desc: 'Dashboarding GUI that parses complex Cameo data using Python scripts into GoJS diagrams and 3D models.',
-      nda: true,
-      skills: ["React", "Docker", "Kubernetes"]
+      name: 'Document Relationship Explorer',
+      desc: 'A custom web app that maps how documents relate to each other, replacing a costly licensed tool and PDFs passed around by hand.',
+      nda: false,
+      skills: ["React", "Docker", "Kubernetes"],
+      detailRoute: '/projects/documentExplorer'
     },
     {
       id: 3,
-      name: 'Mission Creation Diagram Builder',
-      desc: 'Visual drag-and-drop builder powered by GoJs, allowing users to design task roadmaps.',
-      nda: true,
-      skills: ["Javascript", "Cypress", "Flask"]
+      name: 'Capability Portfolio Builder',
+      desc: 'A capability portfolio management tool: drag-and-drop diagrams, built with GoJS, that show which capabilities are worth investing in.',
+      nda: false,
+      skills: ["Javascript", "Cypress", "Flask"],
+      detailRoute: '/projects/capabilityPortfolio'
     },
     // {
     //   id: 4,
