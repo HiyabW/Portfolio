@@ -1,124 +1,137 @@
 import React from "react";
-import Box from "@mui/material/Box"
-import Typography from "@mui/material/Typography"
 
-import "./AboutPage.css"
-import Stack from "@mui/material/Stack";
-import { motion } from "framer-motion";
-import SkillMosaic, { SkillItem } from "../../components/SkillMosaic/SkillMosaic.tsx";
+import ImageViewer, { Viewer } from "../../components/ImageViewer/ImageViewer.tsx";
+import useTitle from "../../components/useTitle.ts";
+import "./AboutPage.css";
 
-const DI = "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons";
-const SI = "https://cdn.simpleicons.org";
-
-// Each array is ordered by importance. "large" tiles appear first in each section
-// and anchor the mosaic; subsequent large tiles mid-array create the jumbled look.
-// Layout in a 3-col dense grid: large (2×2) fills left, two smalls stack right of it.
-
-const languagesAndFrameworks: SkillItem[] = [
-    // large anchor → [JS][JS][TS  ]
-    //                [JS][JS][React]
-    { name: "JavaScript", logoUrl: `${DI}/javascript/javascript-original.svg`, size: "large" },
-    { name: "TypeScript", logoUrl: `${DI}/typescript/typescript-original.svg`, size: "small" },
-    { name: "React",      logoUrl: `${DI}/react/react-original.svg`,           size: "small" },
-    // three smalls fill a row
-    { name: "PostgreSQL", logoUrl: `${DI}/postgresql/postgresql-original.svg`, size: "small" },
-    { name: "NextJS",     logoUrl: `${DI}/nextjs/nextjs-original.svg`,         size: "small" },
-    { name: "REST APIs",  logoUrl: `${SI}/postman/FF6C37`,                     size: "small" },
-    // mid-array large → jumbles the grid: [Redis][Redis][Mongo]
-    //                                      [Redis][Redis][Python]
-    { name: "Redis",      logoUrl: `${DI}/redis/redis-original.svg`,           size: "large" },
-    { name: "MongoDB",    logoUrl: `${DI}/mongodb/mongodb-original.svg`,       size: "small" },
-    { name: "Python",     logoUrl: `${DI}/python/python-original.svg`,         size: "small" },
-    // final row of smalls
-    { name: "HTML",       logoUrl: `${DI}/html5/html5-original.svg`,           size: "small" },
-    { name: "CSS",        logoUrl: `${DI}/css3/css3-original.svg`,             size: "small" },
-    { name: "Prisma",     logoUrl: `${DI}/prisma/prisma-original.svg`,         size: "small" },
+const background = [
+    {
+        when: "Now",
+        where: "The Aerospace Corporation",
+        what: "I design and build dynamic user interfaces using React, JavaScript, HTML and CSS. I also mentor junior developers, lead UI/UX and backend initiatives, and adapt to whatever role a project needs.",
+    },
+    {
+        when: "Recognition",
+        where: "Two SPOT Awards",
+        what: "For outstanding performance at The Aerospace Corporation.",
+    },
+    {
+        when: "Before",
+        where: "ThinqTv",
+        what: "Frontend developer intern at a nonprofit supporting women of color in tech through educational resources.",
+    },
+    {
+        when: "Studied",
+        where: "UC Riverside",
+        what: "B.S. in Computer Science with Business Applications.",
+    },
 ];
 
-const toolsAndPlatforms: SkillItem[] = [
-    // large anchor top-left: [NodeJS][NodeJS][Express]
-    //                         [NodeJS][NodeJS][Flask  ]
-    { name: "NodeJS",          logoUrl: `${DI}/nodejs/nodejs-original.svg`,                            size: "large"  },
-    { name: "Express",         logoUrl: `${DI}/express/express-original.svg`,                          size: "small"  },
-    { name: "Flask",           logoUrl: `${DI}/flask/flask-original.svg`,                              size: "small"  },
-    // dense fills Git(col1), then Figma medium spans cols 2-3: [Git][Figma][Figma]
-    //                                                            [Wpk][Figma][Figma] ← 2×1 accent
-    { name: "Git",             logoUrl: `${DI}/git/git-original.svg`,                                  size: "small"  },
-    { name: "Figma",           logoUrl: `${DI}/figma/figma-original.svg`,                              size: "medium" },
-    { name: "Webpack",         logoUrl: `${DI}/webpack/webpack-original.svg`,                          size: "small"  },
-    // three smalls row
-    { name: "Jest",            logoUrl: `${DI}/jest/jest-plain.svg`,                                   size: "small"  },
-    { name: "Developer Tools", logoUrl: `${DI}/chrome/chrome-original.svg`,                           size: "small"  },
-    { name: "Cypress",         logoUrl: `${SI}/cypress/058a5e`,                                        size: "small"  },
-    // CI/CD fills gap, Docker large anchors bottom: [CI/CD][Docker][Docker]
-    //                                                 [Kube ][Docker][Docker]
-    { name: "CI/CD",           logoUrl: `${SI}/githubactions/2088FF`,                                  size: "small"  },
-    { name: "Docker",          logoUrl: `${DI}/docker/docker-original.svg`,                            size: "large"  },
-    { name: "Kubernetes",      logoUrl: `${DI}/kubernetes/kubernetes-plain.svg`,                       size: "small"  },
-    { name: "Jenkins",         logoUrl: `${DI}/jenkins/jenkins-original.svg`,                          size: "small"  },
-    { name: "AWS",             logoUrl: `${DI}/amazonwebservices/amazonwebservices-plain-wordmark.svg`, size: "small"  },
+// [name, logo in public/images/skills, drawn in one dark colour]
+type Skill = [name: string, logo: string, dark?: boolean];
+const skills: { group: string; items: Skill[] }[] = [
+    {
+        group: "Front end",
+        items: [["React", "react"], ["Next.js", "nextjs", true], ["TypeScript", "typescript"], ["JavaScript", "javascript"], ["HTML", "html5"], ["CSS", "css3"], ["Webpack", "webpack"]],
+    },
+    {
+        group: "Back end",
+        items: [["Node", "nodejs"], ["Express", "express", true], ["Python", "python"], ["FastAPI", "fastapi"], ["Flask", "flask", true], ["REST APIs", "openapi"]],
+    },
+    {
+        group: "Data",
+        items: [["PostgreSQL", "postgresql"], ["MongoDB", "mongodb"], ["Redis", "redis"], ["Prisma", "prisma", true]],
+    },
+    {
+        group: "Delivery",
+        items: [["Docker", "docker"], ["Kubernetes", "kubernetes"], ["AWS", "aws"], ["CI/CD", "githubactions"], ["Jenkins", "jenkins"], ["Git", "git"]],
+    },
+    {
+        group: "Testing and design",
+        items: [["Cypress", "cypress"], ["Jest", "jest"], ["Developer Tools", "chrome"], ["Figma", "figma"]],
+    },
+];
+
+const photos = [
+    { src: "/images/photo4.webp", alt: "A narrow street leading up to a pagoda on a grey day" },
+    { src: "/images/photo1.webp", alt: "A freeway running towards a city skyline at sunset" },
+    { src: "/images/photo2.webp", alt: "A giant red lantern under a temple gate" },
+    { src: "/images/photo3.webp", alt: "Runners racing down a city street" },
+    { src: "/images/photo5.webp", alt: "A spire of rock on a beach at dusk" },
+    { src: "/images/photo6.webp", alt: "Sunset over a rocky shore" },
 ];
 
 function AboutPage() {
-    const motionDivProps = (delay = 0) => {
-        return {
-            initial: { y: "10px", opacity: 0 },
-            animate: { y: 0, opacity: 1 },
-            transition: {
-                duration: 0.3,
-                delay: delay,
-            }
-        };
-    }
-
-    const MotionBox = motion(Box);
-    const MotionStack = motion(Stack);
+    useTitle("About");
+    const [viewer, setViewer] = React.useState<Viewer | null>(null);
 
     return (
-        <Box className="aboutPage">
-            <Stack spacing={20}>
-                <Box className="aboutIntro" >
-                    <MotionStack {...motionDivProps(0)} className="aboutBlurb" spacing={2}>
-                        <Typography>About Me</Typography>
-                        <Typography className="subheader">I'm a Web Developer from Los Angeles, CA ☀️</Typography>
-                        <Typography className="subheader"> I build performant, responsive interfaces with modern web tools.</Typography>
-                    </MotionStack>
-                    <MotionBox {...motionDivProps(0.3)} className="aboutImg">
-                        <img loading="lazy" src="/images/aboutMe.webp" />
-                    </MotionBox>
-                </Box>
+        <main className="page aboutPage">
+            <header className="aboutIntro">
+                <div>
+                    <h1 className="pageTitle"><span>Hi, I’m Hiyab</span></h1>
+                    <p className="pageLead arrive">A full stack developer from Los Angeles, CA ☀️</p>
+                    <p className="pageMeta arrive">I build performant, responsive interfaces with modern web tools.</p>
+                </div>
+                <img className="arrive" src="/images/aboutMe.webp" alt="Hiyab, smiling in a tan blazer on a city street" width="1536" height="1632" />
+            </header>
 
-                <MotionBox {...motionDivProps(0.6)} className="aboutDesc">
-                    <Typography>I earned my B.S. in <b>Computer Science with Business Applications</b> from <i>UC Riverside</i>, where I also interned as a frontend developer at ThinqTv, a nonprofit supporting women of color in tech through educational resources.</Typography>
-                    <Typography>As a Software Engineer at <i>The Aerospace Corporation</i>, I design and build dynamic user interfaces using HTML, CSS, React, and JavaScript. I <b>mentor junior developers</b>, <b>lead UI/UX and backend initiatives</b>, and <b>seamlessly adapt to diverse roles</b>. My dedication to excellence and innovation has been recognized with two SPOT Awards for outstanding performance.</Typography>
-                </MotionBox>
+            <section>
+                <h2 className="sectionTitle">Background</h2>
+                <dl className="aboutRows">
+                    {background.map((item) => (
+                        <div key={item.where}>
+                            <dt>{item.when}</dt>
+                            <dd>
+                                <h3>{item.where}</h3>
+                                <p>{item.what}</p>
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            </section>
 
-                <MotionBox {...motionDivProps(0.9)} id="skillsAndExpertise">
-                    <Box className="skillsBlurb">
-                        <Typography className="subheader">Skills & Expertise</Typography>
-                        <Typography>I've worked with a range of technologies in web development,
-                            from back-end to design.</Typography>
-                    </Box>
-                    <Box className="skills">
-                        <SkillMosaic title="Technologies & Frameworks" skills={languagesAndFrameworks} />
-                        <SkillMosaic title="Tools & Platforms" skills={toolsAndPlatforms} />
-                    </Box>
-                </MotionBox>
+            <section>
+                <h2 className="sectionTitle">What I work with</h2>
+                <dl className="aboutRows">
+                    {skills.map(({ group, items }) => (
+                        <div key={group}>
+                            <dt>{group}</dt>
+                            <dd>
+                                <ul className="aboutSkills">
+                                    {items.map(([name, logo, dark]) => (
+                                        <li key={name}>
+                                            <img className={dark ? "dark" : undefined} src={`/images/skills/${logo}.svg`} alt="" width="22" height="22" />
+                                            {name}
+                                        </li>
+                                    ))}
+                                </ul>
+                            </dd>
+                        </div>
+                    ))}
+                </dl>
+            </section>
 
-                <MotionBox {...motionDivProps(0.12)} className="photographySection">
-                    <Typography className="photographyBlurb">I also like photography! :-{')'}</Typography>
-                    <Box className="photos">
-                        <img loading="lazy" src="/images/photo4.webp" />
-                        <img loading="lazy" src="/images/photo1.webp" />
-                        <img loading="lazy" src="/images/photo2.webp" />
-                        <img loading="lazy" src="/images/photo3.webp" />
-                        <img loading="lazy" src="/images/photo5.webp" />
-                        <img loading="lazy" src="/images/photo6.webp" />
-                    </Box>
-                </MotionBox>
-            </Stack>
-        </Box>
-    )
+            <section className="aboutPhotos">
+                <h2 className="sectionTitle">I also like photography</h2>
+                <div className="photoFan">
+                    {photos.map((photo, i) => (
+                        <button
+                            key={photo.src}
+                            type="button"
+                            style={{ "--i": i - (photos.length - 1) / 2 } as React.CSSProperties}
+                            onClick={() => setViewer({ images: photos, index: i })}
+                            aria-label={`View larger: ${photo.alt}`}
+                        >
+                            <img src={photo.src} alt="" loading="lazy" />
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            {viewer && <ImageViewer viewer={viewer} onChange={setViewer} />}
+        </main>
+    );
 }
 
-export default AboutPage
+export default AboutPage;

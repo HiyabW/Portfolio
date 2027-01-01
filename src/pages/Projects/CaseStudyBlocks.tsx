@@ -1,41 +1,6 @@
 import React from "react";
-import Box from "@mui/material/Box";
-import Stack from "@mui/material/Stack";
-import Typography from "@mui/material/Typography";
-import { motion } from "framer-motion";
 
-import type {
-    CaseStudyBlock,
-    ImageItem,
-    ImagesBlock,
-    PersonaBlock,
-} from "./projectCaseStudyTypes.ts";
-
-const MotionBox = motion(Box);
-const MotionStack = motion(Stack);
-
-const listContainerVariants = {
-    hidden: {},
-    visible: {
-        transition: { staggerChildren: 0.07, delayChildren: 0.05 },
-    },
-};
-
-const listItemVariants = {
-    hidden: { y: 10, opacity: 0 },
-    visible: {
-        y: 0,
-        opacity: 1,
-        transition: { duration: 0.25, ease: "easeOut" as const },
-    },
-};
-
-const listMotion = {
-    variants: listContainerVariants,
-    initial: "hidden",
-    whileInView: "visible",
-    viewport: { once: true, amount: 0.1 },
-} as const;
+import type { CaseStudyBlock, ImageItem, ImagesBlock, PersonaBlock } from "./projectCaseStudyTypes.ts";
 
 type OpenImage = (images: ImageItem[], index: number) => void;
 
@@ -49,82 +14,64 @@ function Chips({ items }: { items: string[] }) {
 
 function Images({ block, onOpen }: { block: ImagesBlock; onOpen: OpenImage }) {
     return (
-        <Box className="csMediaBlock">
-            {block.label && <Typography className="csVideoLabel">{block.label}</Typography>}
-            <Box className={`csImages csImages-${block.layout}`}>
+        <div className="csMedia">
+            {block.label && <p className="csLabel">{block.label}</p>}
+            <div className={`csImages csImages-${block.layout}`}>
                 {block.images.map((image, i) => (
-                    <figure key={image.src} className="csFigure">
-                        <button
-                            type="button"
-                            className="csFigureButton"
-                            onClick={() => onOpen(block.images, i)}
-                            aria-label={`View larger: ${image.alt}`}
-                        >
+                    <figure key={image.src}>
+                        <button type="button" onClick={() => onOpen(block.images, i)} aria-label={`View larger: ${image.alt}`}>
                             <img src={image.src} alt={image.alt} loading="lazy" />
                         </button>
-                        {image.caption && <figcaption className="csCaption">{image.caption}</figcaption>}
+                        {image.caption && <figcaption>{image.caption}</figcaption>}
                     </figure>
                 ))}
-            </Box>
-        </Box>
-    );
-}
-
-function PersonaList({ title, items, tone }: { title: string; items: string[]; tone: string }) {
-    return (
-        <Box className="csPersonaBlock">
-            <Typography component="h3" className="csPersonaBlockTitle">{title}</Typography>
-            <MotionStack spacing={1.5} className="csPersonaList" {...listMotion}>
-                {items.map((item) => (
-                    <MotionBox key={item} className={`csPersonaListItem ${tone}`} variants={listItemVariants}>
-                        <Typography className="skillsBadges">{item}</Typography>
-                    </MotionBox>
-                ))}
-            </MotionStack>
-        </Box>
+            </div>
+        </div>
     );
 }
 
 function Persona({ block }: { block: PersonaBlock }) {
     return (
-        <Box className="csPersonaLayout">
-            <Box className="csPersonaLeft">
-                <Box className="csPersonaImageContainer">
-                    <img
-                        src={block.imageSrc}
-                        alt={`${block.name} persona`}
-                        loading="lazy"
-                        className="csPersonaImage"
-                    />
-                </Box>
-                <Typography component="h3" className="csPersonaName">{block.name}</Typography>
-                <Box className="csPersonaSynopsisRows">
+        <div className="csPersona">
+            <div className="csPersonaWho">
+                <img src={block.imageSrc} alt={`${block.name} persona`} loading="lazy" />
+                <div>
+                    <h3>{block.name}</h3>
                     {block.synopsis.map((item) => (
-                        <Box key={item.text} className="csPersonaSynopsisRow">
-                            <span className="csPersonaSynopsisIcon" aria-hidden="true">{item.icon}</span>
-                            <Typography className="csPersonaSynopsis">{item.text}</Typography>
-                        </Box>
+                        <p key={item.text}>
+                            <span aria-hidden="true">{item.icon}</span>
+                            {item.text}
+                        </p>
                     ))}
-                </Box>
-            </Box>
-            <Box className="csPersonaRight">
-                <PersonaList title="Goal" items={block.goals} tone="goals" />
-                <PersonaList title="Pain points" items={block.painPoints} tone="painPoints" />
-            </Box>
-        </Box>
+                </div>
+            </div>
+            <dl className="csColumns">
+                <div>
+                    <dt>Goal</dt>
+                    {block.goals.map((item) => <dd key={item}>{item}</dd>)}
+                </div>
+                <div>
+                    <dt>Pain points</dt>
+                    {block.painPoints.map((item) => <dd key={item}>{item}</dd>)}
+                </div>
+            </dl>
+        </div>
     );
 }
 
 function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onOpenImage: OpenImage }) {
     switch (block.type) {
         case "text":
-            return <Typography className="csText">{block.text}</Typography>;
+            return <p className="csText">{block.text}</p>;
+
+        case "heading":
+            return <h3 className="csSubheading">{block.text}</h3>;
 
         case "facts":
             return (
                 <dl className="csFacts">
                     {block.items.map((item) => (
-                        <div key={item.label} className="csFact">
+                        <div key={item.label}>
                             <dt>{item.label}</dt>
                             <dd>{item.value}</dd>
                         </div>
@@ -134,74 +81,74 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
 
         case "stats":
             return (
-                <Box className="csStats">
+                <dl className="csStats">
                     {block.items.map((item) => (
-                        <Box key={item.label} className="csStat">
-                            <Typography className="csStatValue">{item.value}</Typography>
-                            <Typography className="csStatLabel">{item.label}</Typography>
-                        </Box>
+                        <div key={item.label}>
+                            <dt>{item.label}</dt>
+                            <dd>{item.value}</dd>
+                        </div>
                     ))}
-                </Box>
+                </dl>
             );
 
         case "steps":
             return (
-                <MotionBox component="ol" className="csSteps" {...listMotion}>
+                <ol className="csSteps">
                     {block.items.map((item, i) => (
-                        <MotionBox component="li" key={item.title} className="csStep" variants={listItemVariants}>
+                        <li key={item.title}>
                             <span className="csStepNumber" aria-hidden="true">{i + 1}</span>
-                            <Box>
-                                <Typography component="h3" className="csCardTitle">{item.title}</Typography>
-                                <Typography className="csCardText">{item.desc}</Typography>
+                            <div>
+                                <h3>{item.title}</h3>
+                                <p>{item.desc}</p>
                                 {item.outputs && <Chips items={item.outputs} />}
-                            </Box>
-                        </MotionBox>
+                            </div>
+                        </li>
                     ))}
-                </MotionBox>
+                </ol>
             );
 
         case "rows":
             return (
-                <MotionStack spacing={2} {...listMotion}>
+                <div className="csRows">
                     {block.items.map((item) => (
-                        <MotionBox key={item.title} className="csHelpsItem" variants={listItemVariants}>
-                            <Typography component="h3" className="csHelpsTitle">{item.title}</Typography>
-                            <Box className="csHelpsBody">
-                                <Typography className="csHelpsDesc">{item.desc}</Typography>
+                        <div key={item.title}>
+                            <h3>{item.title}</h3>
+                            <div>
+                                <p>{item.desc}</p>
                                 {item.tags && <Chips items={item.tags} />}
-                            </Box>
-                        </MotionBox>
+                            </div>
+                        </div>
                     ))}
-                </MotionStack>
+                </div>
             );
 
         case "cards":
             return (
-                <MotionBox className="csCards" {...listMotion}>
+                <div className="csCards">
                     {block.items.map((item) => (
-                        <MotionBox key={item.title} className="csCard" variants={listItemVariants}>
-                            <Typography component="h3" className="csCardTitle">{item.title}</Typography>
-                            <Typography className="csCardText">{item.desc}</Typography>
-                        </MotionBox>
+                        <div key={item.title} className="csPanel">
+                            <h3>{item.title}</h3>
+                            <p>{item.desc}</p>
+                        </div>
                     ))}
-                </MotionBox>
+                </div>
             );
 
         case "quote":
             return (
-                <Box className="csQuote">
-                    <Typography className="csVideoLabel">{block.label}</Typography>
-                    <Typography className="csQuoteText">{block.text}</Typography>
-                </Box>
+                <figure className="csQuote">
+                    <figcaption className="csLabel">{block.label}</figcaption>
+                    <blockquote>{block.text}</blockquote>
+                </figure>
             );
 
         case "breakdown":
             return (
-                <MotionStack spacing={2} {...listMotion}>
+                <div className="csBreakdowns">
                     {block.items.map((item) => (
-                        <MotionBox key={item.title} className="csCard" variants={listItemVariants}>
-                            <Typography component="h3" className="csCardTitle">{item.title}</Typography>
-                            <dl className="csBreakdown">
+                        <div key={item.title} className="csPanel">
+                            <h3>{item.title}</h3>
+                            <dl className="csColumns">
                                 {item.parts.map((part) => (
                                     <div key={part.label}>
                                         <dt>{part.label}</dt>
@@ -209,20 +156,17 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
                                     </div>
                                 ))}
                             </dl>
-                        </MotionBox>
+                        </div>
                     ))}
-                </MotionStack>
+                </div>
             );
-
-        case "heading":
-            return <Typography component="h3" className="csSubheading">{block.text}</Typography>;
 
         case "code":
             return (
-                <Box className="csMediaBlock">
-                    <Typography className="csVideoLabel">{block.label}</Typography>
+                <div className="csMedia">
+                    <p className="csLabel">{block.label}</p>
                     <pre className="csCode" tabIndex={0}><code>{block.code}</code></pre>
-                </Box>
+                </div>
             );
 
         case "images":
@@ -230,36 +174,25 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
 
         case "video":
             return (
-                <Box className="csMediaBlock">
-                    <Typography className="csVideoLabel">{block.label}</Typography>
-                    <video
-                        src={block.src}
-                        aria-label={block.alt}
-                        className="csVideoBlock"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        controls
-                    />
-                </Box>
+                <div className="csMedia">
+                    <p className="csLabel">{block.label}</p>
+                    <video src={block.src} aria-label={block.alt} className="csVideo" autoPlay loop muted playsInline controls />
+                </div>
             );
 
         case "embed":
             return (
-                <Box className="csMediaBlock">
-                    <Typography className="csVideoLabel">{block.label}</Typography>
-                    <Box className={block.shape === "video" ? "csOverviewVideoEmbed" : "csMockups csMockupsFigma"}>
-                        <iframe
-                            src={block.url}
-                            title={block.title}
-                            loading="lazy"
-                            className={block.shape === "prototype" ? "csFigmaEmbed" : undefined}
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowFullScreen
-                        />
-                    </Box>
-                </Box>
+                <div className="csMedia">
+                    <p className="csLabel">{block.label}</p>
+                    <iframe
+                        src={block.url}
+                        title={block.title}
+                        loading="lazy"
+                        className={`csEmbed csEmbed-${block.shape}`}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                    />
+                </div>
             );
 
         case "persona":

@@ -1,105 +1,189 @@
-.aboutPage {
-    width: 100%;
-    padding-top: 2.5vw;
-    padding-bottom: 2.5vw;
-    display: block;
-    justify-content: center;
+.aboutPage > * {
+    max-width: 1240px;
+    margin-inline: auto;
+}
+
+.aboutPage section {
+    margin-top: clamp(96px, 11vw, 160px);
+}
+
+.aboutIntro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     align-items: center;
-    text-align: left;
-    gap: 9.375vw;
+    gap: clamp(32px, 6vw, 88px);
+}
 
+.aboutIntro .pageLead {
+    margin-top: 20px;
+}
+
+.aboutIntro .pageMeta {
+    margin-top: 12px;
+}
+
+/* Tilted like the cards on the home page */
+.aboutIntro img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 4.6;
+    object-fit: cover;
+    border-radius: var(--radius);
+    rotate: 2.5deg;
+}
+
+/* A label on the left, the rest on the right */
+.aboutRows {
+    margin: clamp(28px, 3.5vw, 44px) 0 0;
+}
+
+.aboutRows > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    gap: 8px 32px;
+    padding: 26px 0;
+    border-top: 1px solid var(--line);
+}
+
+.aboutRows dt {
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 28px;
+}
+
+.aboutRows dd {
+    margin: 0;
+}
+
+.aboutRows h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 28px;
+    letter-spacing: -0.012em;
+}
+
+.aboutRows p {
+    max-width: 38em;
+    margin: 6px 0 0;
+    color: var(--text);
+}
+
+.aboutSkills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.aboutSkills li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 28px;
+}
+
+.aboutSkills img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+@media (prefers-color-scheme: dark) {
+    .aboutSkills img.dark {
+        filter: invert(1) brightness(1.4);
+    }
+}
+
+/* The home page's fan, with photos */
+.aboutPhotos {
+    text-align: center;
+}
+
+.photoFan {
+    display: flex;
+    justify-content: center;
+    padding: 56px 0 24px;
+}
+
+.photoFan button {
+    flex: 0 1 220px;
+    aspect-ratio: 4 / 5;
+    margin: 0 -9px;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    overflow: hidden;
+    cursor: zoom-in;
+    transform: translateY(calc(var(--i) * var(--i) * 5px)) rotate(calc(var(--i) * 2.6deg));
+    transition: transform 0.5s var(--out);
+}
+
+.photoFan button:hover,
+.photoFan button:focus-visible {
+    z-index: 1;
+    transform: translateY(calc(var(--i) * var(--i) * 5px - 18px)) rotate(calc(var(--i) * 1.3deg)) scale(1.04);
+}
+
+.photoFan img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+@media (max-width: 760px) {
     .aboutIntro {
-        display: flex;
-        padding: 0em 12.5vw;
-        justify-content: center;
-        align-items: center;
-        gap: 10vw;
-        flex-direction: row; 
-        img {
-            display: flex;
-            height: 419px;
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 0.625vw;
-            border-radius: 30px;
-            flex: 1 0 0;
-        }
-      
-        @media (max-width: 920px) {
-          flex-direction: column; 
-          text-align: center;
-      
-          .aboutBlurb {
-            align-items: center; 
-          }
-      
-          img {
-            width: 100%;
-            height: auto;
-          }
-        }
-      }
-      
-
-    .aboutDesc {
-        display: flex;
-        padding: 0em 18.75vw;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 5vw;
-        align-self: stretch;
-    }
-
-    #skillsAndExpertise {
-        display: flex;
-        padding: 0em 12.5vw;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 5vw;
-        align-self: stretch;
-        text-align: left;
-
-        .skillsBlurb {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            align-self: stretch;
-        }
-
-        .skills {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: stretch;
-            gap: 3.75vw;
-
-            @media (max-width: 900px) {
-                flex-direction: column;
-            }
-        }
-    }
-
-    .photographySection {
+        grid-template-columns: 1fr;
         text-align: center;
+    }
 
-        .photographyBlurb {
-            margin-bottom: 20px;
-        }
+    .aboutIntro img {
+        width: min(100%, 320px);
+        margin: 0 auto;
+    }
 
-        .photos {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            /* keeps them in a row */
-            gap: 10px;
-            overflow-x: auto;
+    .aboutRows > div {
+        grid-template-columns: 1fr;
+        padding: 20px 0;
+    }
 
-            /* enables horizontal scrolling if they overflow */
-            img {
-                max-height: 300px;
-                /* or max-height if you want more flexibility */
-                object-fit: cover;
-            }
-        }
+    .aboutRows dt {
+        line-height: 22px;
+    }
+
+    .aboutSkills {
+        gap: 10px 22px;
+    }
+
+    /* A strip to swipe through, from edge to edge */
+    .photoFan {
+        justify-content: flex-start;
+        gap: 12px;
+        margin: 0 calc(-1 * var(--gutter));
+        padding: 32px var(--gutter) 16px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .photoFan button,
+    .photoFan button:hover,
+    .photoFan button:focus-visible {
+        flex: none;
+        width: 62vw;
+        margin: 0;
+        transform: none;
+        scroll-snap-align: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .photoFan button {
+        transition: none;
     }
 }

@@ -4,7 +4,7 @@ const Game = lazy(() => import("../../tokyoAfterfall/TokyoAfterfall.tsx").then((
 
 /** The playable prototype, over the whole window. */
 const TokyoAfterfallPlayPage = () => (
-    <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "#f7fcff" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 9999, background: "var(--bg)" }}>
         <Suspense fallback={null}>
             <Game />
         </Suspense>

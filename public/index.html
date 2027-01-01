@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#eeeef0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0e10" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
       content="Hiyab Woldegebriel is a full stack developer with 4+ years of experience building web apps with React, Next.js, TypeScript, Node, Python and FastAPI."
@@ -15,10 +16,6 @@
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
     <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <script>
-      // The home page's background from the first paint, in light or dark
-      if (window.location.pathname === '/') document.documentElement.classList.add('is-home');
-    </script>
 
     <!--
       Notice the use of %PUBLIC_URL% in the tags above.

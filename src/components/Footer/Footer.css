@@ -1,45 +1,30 @@
-#footer {
+.siteFooter {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: space-between;
-    position: sticky;
-    top: 0px !important;
-    padding: 20px;
+    align-items: baseline;
+    gap: 16px 40px;
+    padding: 136px max(var(--gutter), (100% - 1240px) / 2) 88px;
+}
 
+.siteFooter p {
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 34px);
+    letter-spacing: -0.012em;
+}
 
-    .footerLogo {
-        color: #212121;
-        color: color(display-p3 0.1303 0.1303 0.1303);
-        font-family: 'Libre Franklin';
-        font-size: 32px;
-        font-style: normal;
-        font-weight: 700;
-        line-height: normal;
-        text-align: left;
-    }
+.siteFooter nav {
+    display: flex;
+    gap: 28px;
+    color: var(--soft);
+    font-size: 15px;
+}
 
-    .footerDesc {
-        color: #212121;
-        color: color(display-p3 0.1303 0.1303 0.1303);
-        font-family: 'Libre Franklin';
-        font-size: 32px;
-        font-style: italic;
-        font-weight: 700;
-        line-height: normal;
-        text-align: left;
-    }
+.siteFooter a {
+    padding: 12px 0;
+    transition: color 0.2s;
+}
 
-    .footerLink {
-        margin-left: 2rem;
-        
-        a {
-            opacity: 50%;
-            font-size: 16px!important;
-            text-decoration: none;
-            cursor: pointer;
-            &:visited {
-               opacity: 50%;
-            }
-        }
-    }
+.siteFooter a:hover {
+    color: var(--ink);
 }

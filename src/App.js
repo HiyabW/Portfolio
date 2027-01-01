@@ -1,4 +1,3 @@
-import './App.css';
 import Home from './pages/HomePage/HomePage.tsx';
 import About from './pages/AboutPage/AboutPage.tsx';
 import PadPalPage from './pages/Projects/PadPalPage.tsx';
@@ -10,14 +9,15 @@ import Navbar from './components/NavBar/Navbar.tsx';
 import Footer from './components/Footer/Footer.tsx';
 import TransitionOverlay from './components/TransitionOverlay/TransitionOverlay.tsx';
 import { TransitionProvider } from './context/TransitionContext.tsx';
+import { MotionConfig } from 'framer-motion';
 import { Routes, Route, useLocation } from 'react-router-dom';
 
 function App() {
-  // The home page has its own full-width layout, menu and footer
+  // The home page places the menu and footer itself
   const isHome = useLocation().pathname === '/';
 
   return (
-    <div className={isHome ? undefined : 'App'}>
+    <MotionConfig reducedMotion="user">
       <TransitionProvider>
         <TransitionOverlay />
         {!isHome && <div className="dockBar"><Navbar /></div>}
@@ -32,7 +32,7 @@ function App() {
         </Routes>
         {!isHome && <Footer />}
       </TransitionProvider>
-    </div>
+    </MotionConfig>
   );
 }
 

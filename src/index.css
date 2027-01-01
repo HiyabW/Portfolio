@@ -1,44 +1,179 @@
-@import url('https://fonts.googleapis.com/css2?family=Chivo:ital,wght@0,100..900;1,100..900&family=Instrument+Serif:ital@1&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Libre+Franklin:ital,wght@0,100..900;1,100..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Libre+Franklin:ital,wght@0,400..700;1,400..700&display=swap');
 
+/* The design system shared by every page. Dark values follow the device. */
 :root {
-  --primary-color: #0091E7;
-  --primary-text-color: #212121;
-  --primary-font: "Archivo";
-  --secondary-font: "Libre Franklin";
+  color-scheme: light;
+  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif; /* names and headings, always italic */
+  --sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  --secondary-font: var(--sans);
+
+  --bg: #eeeef0;
+  --ink: #141416;
+  --text: #4d4d54; /* long reading */
+  --soft: #65656c; /* labels, dates, captions */
+  --hair: #b2b2b6;
+  --line: #14141621; /* dividers and picture edges */
+  --hover: #0000000d;
+  --panel: #ffffff8c;
+  --badge: #212121;
+  --badge-ink: #fff;
+  --glass: #ffffff73;
+  --rim: #ffffffd9;
+  --rim-low: #ffffff59;
+  --grid: 0.2; /* strength of the background grid */
+  --glow: 0.3; /* strength of a project's colour behind its picture */
+  --on-light: block;
+  --on-dark: none;
+
+  --gutter: clamp(20px, 7vw, 100px);
+  --radius: 22px;
+  --radius-small: 14px;
   --navbar-height: 76px;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0e0e10;
+    --ink: #f3f3f5;
+    --text: #b4b4bb;
+    --soft: #929299;
+    --hair: #3c3c42;
+    --line: #ffffff24;
+    --hover: #ffffff17;
+    --panel: #ffffff0d;
+    --badge: #2b2b30;
+    --badge-ink: #f3f3f5;
+    --glass: #2a2a3080;
+    --rim: #ffffff2e;
+    --rim-low: #ffffff0f;
+    --grid: 0.3;
+    --glow: 0.34;
+    --on-light: none;
+    --on-dark: block;
+  }
 }
 
 html {
+  background: var(--bg);
   scroll-behavior: smooth;
   overflow-x: hidden;
+}
+/* The home page moves the scroll position itself */
+html.is-home {
+  scroll-behavior: auto;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 17px/1.6 var(--sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
 
+a,
+a:visited {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
 
-  a {
-    color: var(--primary-text-color);
-    text-decoration: none;
+/* ---------- Every page except the home page, which draws its own background ---------- */
+.page {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip; /* the glows are wider than a phone */
+  box-sizing: border-box;
+  margin-top: calc(-1 * var(--navbar-height)); /* starts behind the menu */
+  padding: calc(var(--navbar-height) + clamp(56px, 11vh, 120px)) var(--gutter) 0;
+}
+.page *,
+.page *::before,
+.page *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+/* The home page's grid, airbrushed away towards the edges */
+.page::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(100vh, 900px);
+  opacity: var(--grid);
+  background:
+    linear-gradient(var(--hair) 1px, transparent 1px) 50% 0 / 32px 32px,
+    linear-gradient(90deg, var(--hair) 1px, transparent 1px) 50% 0 / 32px 32px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  pointer-events: none;
+}
 
-    &:visited {
-      color: var(--primary-text-color);
-    }
+.pageTitle,
+.sectionTitle {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.pageTitle {
+  overflow: hidden;
+  margin: -0.1em -0.1em -0.16em;
+  padding: 0.1em 0.1em 0.26em;
+  font-size: clamp(50px, 7.2vw, 104px);
+  line-height: 0.98;
+}
+.pageTitle > span {
+  display: block;
+  animation: title-rise 0.9s var(--out) both;
+}
+.sectionTitle {
+  font-size: clamp(36px, 3.7vw, 52px);
+  line-height: 1.06;
+}
+.pageLead {
+  margin: 0;
+  font-size: clamp(19px, 15px + 0.8vw, 26px);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.pageMeta {
+  margin: 0;
+  color: var(--soft);
+  font-size: clamp(15px, 1.2vw, 17px);
+}
+.arrive {
+  animation: page-arrive 0.9s var(--d, 0.15s) var(--out) both;
+}
+@keyframes title-rise {
+  from {
+    transform: translateY(115%);
   }
-
-  .halfOpacity {
-    opacity: 50%;
+}
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .pageTitle > span,
+  .arrive {
+    animation: none;
+  }
 }
-/* Colours of the home page and the menu. Dark mode is on for the home page only, until the other pages support it. */
-:root { --gutter: clamp(20px, 7vw, 100px); --on-light: block; --on-dark: none; --bg: #eeeef0; --ink: #141416; --soft: #6c6c73; --text: #55555b; --badge: #212121; --badge-ink: #fff; --hair: #b2b2b6; --hover: #0000000d; --glass: #ffffff73; --rim: #ffffffd9; --rim-low: #ffffff59; --grid: .2; --glow: .3; }
-html.is-home { background: var(--bg); scroll-behavior: auto; }
-html.is-home body { background: var(--bg); }
-@media (prefers-color-scheme: dark) { html.is-home { color-scheme: dark; --on-light: none; --on-dark: block; --bg: #0e0e10; --ink: #f3f3f5; --soft: #8f8f97; --text: #a9a9b0; --badge: #2b2b30; --badge-ink: #f3f3f5; --hair: #3c3c42; --hover: #ffffff17; --glass: #2a2a3080; --rim: #ffffff2e; --rim-low: #ffffff0f; --grid: .3; --glow: .34; } }

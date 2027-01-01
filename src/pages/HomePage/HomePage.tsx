@@ -2,6 +2,8 @@ import * as React from "react";
 import { useLocation } from "react-router-dom";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 import Navbar from "../../components/NavBar/Navbar.tsx";
+import Footer from "../../components/Footer/Footer.tsx";
+import useTitle from "../../components/useTitle.ts";
 import { mountHero } from "./heroEngine.js";
 import { projects } from "./projects.js";
 import "./HomePage.css";
@@ -37,6 +39,7 @@ function Tech({ children }: { children: string }) {
 
 function HomePage() {
   const { transitionTo } = usePageTransition();
+  useTitle();
   const location = useLocation();
   const homeRef = React.useRef<HTMLDivElement>(null);
   const hero = React.useRef<any>(null);
@@ -120,14 +123,7 @@ function HomePage() {
         </div>
       </main>
 
-      <footer>
-        <p>Like what you see? Let’s talk.</p>
-        <nav>
-          <a href="mailto:hiyabwoldegebriel@gmail.com">Email</a>
-          <a href="https://github.com/HiyabW">GitHub</a>
-          <a href="https://www.linkedin.com/in/hiyab-woldegebriel-119009178/">LinkedIn</a>
-        </nav>
-      </footer>
+      <Footer />
     </div>
   );
 }
