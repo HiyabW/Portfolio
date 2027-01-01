@@ -25,9 +25,15 @@ const LURK = { home: 1527, notice: 430, leap: 470, speed: 1350 };
 const REACH = 1985; // the tongue never goes further than this
 const COLORS: { player: RGB; enemy: RGB }[] = [
     { player: [255, 0, 0], enemy: [24, 44, 255] },
-    { player: [0, 255, 24], enemy: [255, 220, 0] },
+    { player: [255, 221, 0], enemy: [20, 40, 190] },
 ];
 const WHITE: RGB = [255, 255, 255];
+const INK: RGB = [12, 12, 16];
+
+// The sword: how long a swing takes, how far it reaches, and how many hits end a fight.
+const SWING = { time: 0.32, reach: 185 };
+const LIFE = { spider: 5, stranger: 3 };
+type Foe = keyof typeof LIFE;
 
 // Attack frames: how long each is shown, and which rows the tongue covers.
 const HIT = [
@@ -44,10 +50,11 @@ export type Input = { left: boolean; right: boolean; run: boolean };
 export type GameEvent =
     | { type: "enter"; place: PlaceId }
     | { type: "ping"; pan: number }
-    | { type: "warn"; pan: number; who: "spider" | "stranger" }
+    | { type: "warn"; pan: number; who: Foe }
     | { type: "coin"; count: number; left: number }
+    | { type: "beaten"; who: Foe }
     | { type: "hurt" | "fell"; health: number }
-    | { type: "strike" | "swipe" | "step" | "jump" | "faint" | "all-coins" | "edge" };
+    | { type: "strike" | "swing" | "clang" | "swipe" | "step" | "jump" | "faint" | "all-coins" | "edge" };
 
 type GirlState = "free" | "hit" | "fall" | "faint";
 
@@ -57,7 +64,14 @@ export class Game {
     coins = 14;
     health = 5; // half hearts, as in the mock-ups: two and a half of four
     stamina = 1;
+    /** What the HUD shows under the sword. */
+    attackKey = "X";
     private taken = new Set<string>();
+    private life = { ...LIFE };
+    private gone: Record<Foe, number> = { spider: 0, stranger: 0 }; // seconds since each was beaten
+    private flash: Record<Foe, number> = { spider: 0, stranger: 0 };
+    private cut = 9; // seconds since the last swing began
+    private cutLanded = false;
     private x = 1000;
     private face: 1 | -1 = 1;
     private air = 0;
@@ -120,6 +134,13 @@ export class Game {
         this.emit({ type: "jump" });
     }
 
+    swing() {
+        if (this.state !== "free" || this.cut < SWING.time + 0.08) return;
+        this.cut = 0;
+        this.cutLanded = false;
+        this.emit({ type: "swing" });
+    }
+
     describe(): string {
         const p = PLACES[this.place];
         const left = p.coins.filter((_, i) => !this.taken.has(`${this.place}${i}`)).length;
@@ -134,6 +155,12 @@ export class Game {
         const p = PLACES[this.place];
         this.st += dt;
         this.safe = Math.max(0, this.safe - dt);
+        this.cut += dt;
+        for (const f of ["spider", "stranger"] as Foe[]) {
+            this.flash[f] = Math.max(0, this.flash[f] - dt);
+            if (this.life[f] === 0) this.gone[f] += dt;
+        }
+        if (!this.demo && this.cut > 0.07 && this.cut < 0.22 && !this.cutLanded && this.state === "free") this.land();
 
         if (this.state === "free") this.walk(dt, p);
         else if (this.state === "hit" && this.st > 1.35) {
@@ -239,6 +266,7 @@ export class Game {
     }
 
     private stepSpider(dt: number) {
+        if (!this.life.spider) return;
         this.sp += dt;
         const warn = this.warnTime;
         if (this.spider === "idle") {
@@ -270,11 +298,41 @@ export class Game {
         }
     }
 
+    /** Does this swing touch the enemy in this place? */
+    private land() {
+        const foe: Foe | null = this.place === "forest" ? "spider" : this.place === "street" ? "stranger" : null;
+        if (!foe || this.life[foe] === 0) return;
+        const at = foe === "spider" ? SPIDER.x + SPIDER.w * 0.75 : this.lx;
+        const gap = (at - this.x) * this.face;
+        if (gap < -60 || gap > SWING.reach + (foe === "spider" ? 30 : 0) || this.air > 230) return;
+        this.cutLanded = true;
+        this.life[foe]--;
+        this.flash[foe] = 0.18;
+        if (this.life[foe] === 0) {
+            this.emit({ type: "beaten", who: foe });
+            return;
+        }
+        this.emit({ type: "clang" });
+        // A hit breaks off an attack that is still being prepared.
+        if (foe === "spider") {
+            if (this.spider === "warn") {
+                this.spider = "idle";
+                this.sp = 0.3;
+            }
+        } else {
+            this.lx = Math.max(950, Math.min(2150, this.lx + this.face * 70));
+            this.lurk = "rest";
+            this.lt = 0.35;
+            this.landed = false;
+        }
+    }
+
     private get warnTime() {
         return this.settings.warningTime ? 1.9 : 1.05;
     }
 
     private getHit(face: 1 | -1) {
+        this.cut = 9;
         this.face = face;
         this.air = this.vy = 0;
         this.state = "hit";
@@ -286,6 +344,7 @@ export class Game {
 
     /** It waits, turns to her, crouches, leaps, then walks home. Jumping or keeping away both work. */
     private stepStranger(dt: number) {
+        if (!this.life.stranger) return;
         this.lt += dt;
         const gap = this.x - this.lx;
         const go = (s: Game["lurk"]) => {
@@ -385,7 +444,8 @@ export class Game {
         const p = PLACES[this.place];
         const look: BackdropLook = s.highContrast ? "dark" : s.hudColor ? "gray" : "normal";
         const pair = s.hudColor ? COLORS[s.hudColor - 1] : null;
-        const edge = s.highContrast ? WHITE : null;
+        // Flat colors get a dark edge, so yellow still shows against a pale wall.
+        const edge = s.highContrast ? WHITE : pair ? INK : null;
         const still = this.reduced;
 
         const zoom = s.assistiveZoom ? 1.55 : 1;
@@ -419,21 +479,23 @@ export class Game {
         }
         if (s.directionalAid && this.state === "free") this.drawAid(g, p.ground);
 
-        if (this.place === "street") this.drawStranger(g, pair && pair.enemy, edge);
-        if (this.place === "forest") this.drawSpider(g, pair && pair.enemy, edge);
+        if (this.place === "street") this.fading(g, "stranger", 984, () => this.drawStranger(g, this.flash.stranger ? WHITE : pair && pair.enemy, edge));
+        if (this.place === "forest") this.fading(g, "spider", 960, () => this.drawSpider(g, this.flash.spider ? WHITE : pair && pair.enemy, edge));
 
         p.coins.forEach((cx, i) => {
             if (this.taken.has(`${this.place}${i}`)) return;
             const bob = still ? 0 : Math.round(Math.sin(this.time * 3 + i) * 2) * 3;
-            this.put(g, "coin", cx - 8 * 4.6, p.ground - 190 + bob, 4.6, 1, null, edge);
+            this.put(g, "coin", cx - 8 * 4.6, p.ground - 190 + bob, 4.6, 1, null, s.highContrast ? WHITE : null);
         });
         this.drawGirl(g, p, pair && pair.player, edge);
-        if (this.place === "forest") this.drawTongue(g, pair && pair.enemy, edge);
-        if (this.place === "forest" && this.spider === "warn" && s.audioCues) {
+        this.drawSword(g, p, !!s.highContrast);
+        this.drawLife(g);
+        if (this.place === "forest" && this.life.spider) this.drawTongue(g, pair && pair.enemy, edge);
+        if (this.place === "forest" && this.life.spider && this.spider === "warn" && s.audioCues) {
             // The mark stays on screen even when the spider is not.
             this.put(g, "bang", Math.max(SPIDER.x + 160, camX + 30), 640 - 29 * 10, 10, 1, null, WHITE);
         }
-        if (this.place === "street" && this.lurk === "warn" && s.audioCues) {
+        if (this.place === "street" && this.life.stranger && this.lurk === "warn" && s.audioCues) {
             this.put(g, "bang", Math.max(camX + 30, Math.min(camX + vw - 100, this.lx - 32)), 620 - 29 * 9, 9, 1, null, WHITE);
         }
         if (this.place === "fence" && !still) this.drawRain(g, camX, vw, look !== "normal");
@@ -479,6 +541,67 @@ export class Game {
             g.restore();
         } else this.put(g, name, x, y, CELL, this.face, tint, edge);
         g.globalAlpha = 1;
+    }
+
+    /** A beaten enemy shakes and sinks into the ground. */
+    private fading(g: CanvasRenderingContext2D, foe: Foe, ground: number, draw: () => void) {
+        const t = this.gone[foe];
+        if (this.life[foe] > 0) return draw();
+        if (t > 1.1) return;
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, WORLD_W, ground);
+        g.clip();
+        g.globalAlpha = 1 - t / 1.3;
+        g.translate(this.reduced ? 0 : (Math.floor(t * 24) % 2) * 8 - 4, (t / 1.1) ** 2 * 380);
+        draw();
+        g.restore();
+    }
+
+    private drawSword(g: CanvasRenderingContext2D, p: Place, bright: boolean) {
+        if (this.cut > SWING.time || this.state !== "free") return;
+        const t = this.cut / SWING.time;
+        const f = this.face;
+        const c = 6;
+        const size = 24 * c;
+        const hx = this.x + f * 34;
+        const hy = p.ground - 150 - this.air;
+        // The picture has its tip at the top left. Mirroring it gives the two ends of the swing.
+        const sword = this.art.sprite("sword", null, bright ? WHITE : null);
+        const low = t > 0.3;
+        g.save();
+        g.translate(hx, hy);
+        g.scale(-f, low ? -1 : 1);
+        g.drawImage(sword, -size + 12, -size + 12, sword.width * c, sword.height * c);
+        g.restore();
+        if (t < 0.15 || t > 0.8) return;
+        // The path of the blade, in blocks, fading from the back
+        for (let i = 0; i < 15; i++) {
+            const a = -1.05 + (i / 14) * 2.0;
+            if (i / 14 > t * 1.7) break;
+            const thick = 1 + Math.round(Math.sin((i / 14) * Math.PI) * 3);
+            g.fillStyle = i < 5 ? "rgba(255,255,255,.45)" : "#fff";
+            for (let j = 0; j < thick; j++) {
+                const r = 168 - j * CELL;
+                g.fillRect(Math.round((hx + f * Math.cos(a) * r) / CELL) * CELL, Math.round((hy + Math.sin(a) * r) / CELL) * CELL, CELL + 0.5, CELL * 1.6);
+            }
+        }
+    }
+
+    /** How much fight an enemy has left, shown once it has been hit. */
+    private drawLife(g: CanvasRenderingContext2D) {
+        const foe: Foe | null = this.place === "forest" ? "spider" : this.place === "street" ? "stranger" : null;
+        if (!foe || !this.life[foe] || this.life[foe] === LIFE[foe]) return;
+        const n = LIFE[foe];
+        const w = 26;
+        const x = (foe === "spider" ? SPIDER.x + SPIDER.w / 2 : this.lx) - (n * w) / 2;
+        const y = foe === "spider" ? SPIDER.y - 34 : 600;
+        g.fillStyle = "#000";
+        g.fillRect(x - 6, y - 6, n * w + 6, 26);
+        for (let i = 0; i < n; i++) {
+            g.fillStyle = i < this.life[foe] ? "#fff" : "#55595c";
+            g.fillRect(x + i * w, y, w - 6, 14);
+        }
     }
 
     private drawStranger(g: CanvasRenderingContext2D, tint: RGB | null, edge: RGB | null) {
@@ -651,6 +774,13 @@ export class Game {
         if (s.hudColorblind) label(`${this.health / 2}/4`, 83, 5.6);
         this.put(g, "coin", 28.2, 16.2, 0.58, 1, null, null);
         label(String(this.coins), 41, 17.8);
+        if (this.attackKey && !this.demo) {
+            g.fillStyle = "#fff";
+            g.fillRect(0.6, 20, 7.4, 7);
+            g.fillStyle = "#000";
+            g.font = '5px "Press Start 2P", monospace';
+            g.fillText(this.attackKey, 2, 21.1);
+        }
         if (run) {
             g.fillStyle = "#000";
             g.fillRect(28, 27, 40, 4);

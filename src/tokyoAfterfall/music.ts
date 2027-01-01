@@ -1,5 +1,6 @@
-// Background music, written as notes and played by the browser. Each place has
-// its own version of one slow tune, so walking between them feels connected.
+// Background music, written as notes and played by the browser. The title has
+// its own song. The places share a slower tune, so walking between them feels
+// connected, and it keeps playing, muffled, while the game is paused.
 
 export type Track = "title" | "street" | "fence" | "forest";
 type Chord = { bass: number; notes: number[] };
@@ -27,6 +28,28 @@ const UNEASY: Chord[] = [
     { bass: 37, notes: [56, 61, 64] },
 ];
 
+// The title song: brighter and quicker, in D, for a city at night.
+const NIGHT: Chord[] = [
+    { bass: 43, notes: [59, 62, 66, 69] },
+    { bass: 45, notes: [61, 64, 67, 69] },
+    { bass: 42, notes: [57, 61, 64, 69] },
+    { bass: 47, notes: [59, 62, 66, 69] },
+    { bass: 43, notes: [59, 62, 66, 71] },
+    { bass: 45, notes: [57, 61, 64, 67] },
+    { bass: 38, notes: [57, 61, 62, 66] },
+    { bass: 38, notes: [57, 62, 64, 66] },
+];
+const NIGHT_TUNE: (number | null)[][] = [
+    [78, _, 76, 74, _, 76, _, 74],
+    [73, _, _, 69, _, _, 71, 73],
+    [74, _, 73, 71, _, 69, _, 66],
+    [71, _, _, _, _, _, 69, 71],
+    [74, _, 76, 78, _, 81, _, 78],
+    [76, _, _, 73, _, _, 74, 76],
+    [78, _, _, _, 74, _, 69, _],
+    [_, _, _, _, _, _, 74, 76],
+];
+
 // One entry per eighth note.
 const TUNE: (number | null)[][] = [
     [76, _, _, 74, 72, _, 71, _],
@@ -41,7 +64,7 @@ const TUNE: (number | null)[][] = [
 const SPARSE: (number | null)[][] = [[76, _, _, _, _, _, _, _], [_], [71, _, _, _, 74, _, _, _], [_], [72, _, _, _, _, _, _, _], [_], [69, _, _, _, _, _, 72, _], [_]];
 
 const SONGS: Record<Track, Song> = {
-    title: { bpm: 76, chords: CALM, lead: TUNE, arp: true, drums: false, lift: 1 },
+    title: { bpm: 96, chords: NIGHT, lead: NIGHT_TUNE, arp: true, drums: true, lift: 0.85 },
     street: { bpm: 84, chords: CALM, lead: TUNE, arp: true, drums: true, lift: 0.8 },
     fence: { bpm: 70, chords: CALM, lead: SPARSE, arp: true, drums: false, lift: 0.85 },
     forest: { bpm: 66, chords: UNEASY, lead: [[_]], arp: false, drums: true, lift: 1 },
@@ -50,6 +73,7 @@ const SONGS: Record<Track, Song> = {
 export class Music {
     private bus: GainNode;
     private echo: DelayNode;
+    private tone: BiquadFilterNode;
     private group: GainNode | null = null;
     private track: Track | null = null;
     private bar = 0;
@@ -58,7 +82,10 @@ export class Music {
 
     constructor(private ctx: BaseAudioContext, out: AudioNode) {
         this.bus = ctx.createGain();
-        this.bus.connect(out);
+        this.tone = ctx.createBiquadFilter();
+        this.tone.type = "lowpass";
+        this.tone.frequency.value = 9000;
+        this.bus.connect(this.tone).connect(out);
         this.echo = ctx.createDelay(1);
         this.echo.delayTime.value = 0.36;
         const back = ctx.createGain();
@@ -102,6 +129,11 @@ export class Music {
         this.bus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.1);
     }
 
+    /** As if heard through a wall, while the game is paused. */
+    muffle(on: boolean) {
+        this.tone.frequency.setTargetAtTime(on ? 520 : 9000, this.ctx.currentTime, 0.12);
+    }
+
     /** Steps back while a warning sounds, so the cue is never masked. */
     duck(level: number) {
         const t = this.ctx.currentTime;
@@ -137,7 +169,7 @@ export class Music {
             });
         }
         if (s.drums) {
-            const hits = forest ? [0, 0.35] : [0, 2];
+            const hits = forest ? [0, 0.35] : track === "title" ? [0, 1.5, 2] : [0, 2];
             hits.forEach((b) => this.thump(t + b * beat, forest ? 0.2 : 0.12));
         }
         this.bar++;

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 
-export type PadButton = "up" | "down" | "left" | "right" | "a" | "b" | "x" | "y" | "start";
+export type PadButton = "up" | "down" | "left" | "right" | "a" | "b" | "x" | "y" | "run" | "start";
 export type PadHeld = Record<PadButton, boolean>;
 
-const NONE: PadHeld = { up: false, down: false, left: false, right: false, a: false, b: false, x: false, y: false, start: false };
+const NONE: PadHeld = { up: false, down: false, left: false, right: false, a: false, b: false, x: false, y: false, run: false, start: false };
 
 /** Reports presses as they happen, and what is held down on every frame. */
 export function useGamepad(onPress: (b: PadButton) => void, onHeld: (h: PadHeld) => void) {
@@ -45,6 +45,7 @@ export function useGamepad(onPress: (b: PadButton) => void, onHeld: (h: PadHeld)
                 b: on(nin ? 0 : 1),
                 x: on(nin ? 3 : 2),
                 y: on(nin ? 2 : 3),
+                run: on(5) || on(7) || on(4) || on(6),
                 start: on(9),
             };
             const any = Object.values(now).some(Boolean);

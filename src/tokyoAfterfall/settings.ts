@@ -40,7 +40,6 @@ export const DEFAULTS: Settings = {
 };
 
 const ON_OFF = ["Off", "On"];
-const OFF_1_2 = ["Off", "Setting 1", "Setting 2"];
 
 export type DemoId = "street" | "hud" | "aid" | "fall" | "zoom" | "attack" | "run";
 
@@ -59,10 +58,10 @@ export const VISUAL: Page = {
     id: "visual",
     title: "Visual Assists",
     options: [
-        { key: "hudColor", label: "HUD Color", values: OFF_1_2, demo: "street", help: "Changes the color of the player and enemies, and turns the world gray" },
-        { key: "hudScale", label: "HUD Scale", values: ON_OFF, demo: "hud", help: "Changes the size of in-game HUD elements" },
-        { key: "hudColorblind", label: "HUD Colorblind Mode", values: ON_OFF, demo: "hud", help: "Shows health by shape and number, not only by color" },
-        { key: "highContrast", label: "High Contrast Display", values: ON_OFF, demo: "street", help: "Darkens the world and outlines characters, coins and hazards" },
+        { key: "hudColor", label: "Character Colors", values: ["Off", "Red / Blue", "Yellow / Blue"], demo: "street", help: "Gives the player and enemies clear colors, and turns the world gray" },
+        { key: "hudScale", label: "HUD Size", values: ["Normal", "Large"], demo: "hud", help: "Changes the size of health, coins and weapon" },
+        { key: "hudColorblind", label: "Colorblind HUD", values: ON_OFF, demo: "hud", help: "Shows health by shape and number, not only by color" },
+        { key: "highContrast", label: "High Contrast", values: ON_OFF, demo: "street", help: "Darkens the world and outlines characters, coins and hazards" },
     ],
 };
 
@@ -70,7 +69,7 @@ export const NAVIGATION: Page = {
     id: "navigation",
     title: "Navigational Assists",
     options: [
-        { key: "directionalAid", label: "Directional Aid", values: OFF_1_2, demo: "aid", help: "Setting 1 points to the next coin. Setting 2 adds a path and a sound" },
+        { key: "directionalAid", label: "Directional Aid", values: ["Off", "Arrow", "Arrow + Path"], demo: "aid", help: "An arrow points to the next coin. The path adds a trail and a sound" },
         { key: "fallPrevention", label: "Fall Prevention", values: ON_OFF, demo: "fall", help: "Stops the player at the edge of a drop. Jumping still works" },
         { key: "assistiveZoom", label: "Assistive Zoom", values: ON_OFF, demo: "zoom", help: "Moves the camera closer to the player" },
     ],

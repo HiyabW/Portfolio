@@ -1,3 +1,4 @@
+import { PixelIcon, type Picture } from "./icons.tsx";
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Art, PlaceId } from "./art.ts";
 import { Game, GameEvent, PLACES } from "./game.ts";
@@ -15,12 +16,20 @@ import forestSrc from "./art/forest.webp";
 import "./tokyoAfterfall.css";
 
 type Screen =
-    | { id: "title" | "story" | "load" | "extras" | "play" | "pause" }
+    | { id: "start" | "title" | "story" | "load" | "extras" | "play" | "pause" }
     | { id: "options"; category: string }
     | { id: "page"; category: string; page: string };
 
 const PAGES: Page[] = CATEGORIES.flatMap((c) => c.pages);
 const QUICK: Option[] = [VISUAL.options[0], VISUAL.options[1], VISUAL.options[2], VISUAL.options[3], COMBAT.options[0]];
+// Short names and pictures for the same settings, in the same order.
+const SLOTS: { name: string; icon: Picture }[] = [
+    { name: "Colors", icon: "colors" },
+    { name: "HUD Size", icon: "size" },
+    { name: "Colorblind", icon: "colorblind" },
+    { name: "Contrast", icon: "contrast" },
+    { name: "Audio Cues", icon: "sound" },
+];
 
 const STARTS: { place: PlaceId; x: number; face: 1 | -1 }[] = [
     { place: "street", x: 760, face: 1 },
@@ -33,7 +42,8 @@ const PICTURES: Record<PlaceId, string> = { street: streetSrc, fence: fenceSrc, 
 const CONTROLS = [
     ["Move", "Left and right arrows, or A and D", "Left stick or D-pad"],
     ["Jump", "Space, up arrow or W", "A"],
-    ["Run", "Hold Shift", "Hold X"],
+    ["Swing the sword", "X or J", "X"],
+    ["Run", "Hold Shift", "Hold a shoulder button"],
     ["Pause", "Escape or P", "Start"],
     ["Change a setting while playing", "1 to 5", "Pause, then Options"],
     ["Hide the settings bar", "H", ""],
@@ -58,7 +68,7 @@ const isKeyButton = (el: EventTarget | null) => el instanceof HTMLElement && !!e
 
 export function TokyoAfterfall() {
     const [settings, setSettings] = useState<Settings>(loadSettings);
-    const [stack, setStack] = useState<Screen[]>([{ id: "title" }]);
+    const [stack, setStack] = useState<Screen[]>([{ id: "start" }]);
     const [art, setArt] = useState<Art | null>(null);
     const [failed, setFailed] = useState(false);
     const [pad, setPad] = useState(false);
@@ -109,6 +119,23 @@ export function TokyoAfterfall() {
     }, []);
     useEffect(() => () => window.clearTimeout(noteTimer.current), []);
 
+    // Try to play as soon as the page opens. Most browsers hold sound back until
+    // the first press, which is what the "press any key" screen is for.
+    useEffect(() => {
+        const a = sound.current;
+        const wake = () => a.wake();
+        const hide = () => a.rest(document.hidden);
+        const first = ["pointerdown", "pointerup", "keydown"];
+        wake();
+        first.forEach((n) => window.addEventListener(n, wake));
+        document.addEventListener("visibilitychange", hide);
+        return () => {
+            first.forEach((n) => window.removeEventListener(n, wake));
+            document.removeEventListener("visibilitychange", hide);
+            a.rest(true);
+        };
+    }, []);
+
     // ---- moving between screens ----
 
     const open = useCallback((s: Screen) => {
@@ -119,6 +146,10 @@ export function TokyoAfterfall() {
             delete focusMemory.current[old.length];
             return [...old, s];
         });
+    }, []);
+    const enter = useCallback(() => {
+        sound.current.loaded();
+        setStack([{ id: "title" }]);
     }, []);
     const back = useCallback(() => {
         sound.current.select();
@@ -138,6 +169,12 @@ export function TokyoAfterfall() {
         } else if (e.type === "ping") a.ping(e.pan);
         else if (e.type === "strike") a.strike();
         else if (e.type === "swipe") a.swipe();
+        else if (e.type === "swing") a.swing();
+        else if (e.type === "clang") a.clang();
+        else if (e.type === "beaten") {
+            a.beaten();
+            say(e.who === "spider" ? "The spider is gone" : "The stranger is gone", true);
+        }
         else if (e.type === "step") a.step();
         else if (e.type === "jump") a.jump();
         else if (e.type === "coin") {
@@ -169,6 +206,7 @@ export function TokyoAfterfall() {
         teachTimer.current = window.setTimeout(() => setTeach(false), 14000);
         const g = new Game(art, settings, reduced, onEvent);
         game.current = g;
+        if (window.matchMedia?.("(pointer: coarse)").matches) g.attackKey = "";
         setStack([{ id: "title" }, { id: "play" }]);
         focusMemory.current = {};
         g.goTo(from.place, from.x, from.face);
@@ -184,14 +222,14 @@ export function TokyoAfterfall() {
     useEffect(() => {
         if (!playing) {
             sound.current.ambience(null);
-            sound.current.song("title");
+            sound.current.song(game.current && inGame ? game.current.place : "title", inGame);
             keys.current = { left: false, right: false, run: false };
             touch.current = { left: false, right: false, run: false };
         } else if (game.current) {
             sound.current.ambience(game.current.place);
             sound.current.song(game.current.place);
         }
-    }, [playing]);
+    }, [playing, inGame]);
 
     // Pause when the window loses attention.
     useEffect(() => {
@@ -297,6 +335,12 @@ export function TokyoAfterfall() {
         if (pad) setPad(false);
         const k = e.key;
         const low = k.toLowerCase();
+        if (top.id === "start") {
+            if (k === "Tab" || k === "Shift") return;
+            enter();
+            e.preventDefault();
+            return;
+        }
         if (low === "m") {
             setSettings((old) => {
                 if (old.volume) loud.current = old.volume;
@@ -312,6 +356,9 @@ export function TokyoAfterfall() {
             else if (k === "ArrowLeft" || low === "a") keys.current.left = true;
             else if (k === "ArrowRight" || low === "d") keys.current.right = true;
             else if (k === "Shift") keys.current.run = true;
+            else if (low === "x" || low === "j") {
+                if (!e.repeat) game.current?.swing();
+            }
             else if (k === "ArrowUp" || low === "w" || (k === " " && !isKeyButton(e.target))) {
                 if (!e.repeat) game.current?.jump();
             } else if (num >= 1 && num <= QUICK.length) change(QUICK[num - 1], 1, true);
@@ -343,9 +390,11 @@ export function TokyoAfterfall() {
             sound.current.wake();
             if (playing) {
                 if (b === "a") game.current?.jump();
+                if (b === "x") game.current?.swing();
                 if (b === "start") pause();
                 return;
             }
+            if (top.id === "start") return enter();
             if (b === "down") moveFocus(1);
             if (b === "up") moveFocus(-1);
             if (b === "left") sideways(-1);
@@ -354,7 +403,7 @@ export function TokyoAfterfall() {
             if (b === "b" || (b === "start" && top.id === "pause")) back();
             if (b === "y") reset();
         },
-        (h) => { padKeys.current = { left: h.left, right: h.right, run: h.x }; },
+        (h) => { padKeys.current = { left: h.left, right: h.right, run: h.run }; },
     );
 
     // The scene reads whatever is held: keyboard, controller or touch.
@@ -384,7 +433,14 @@ export function TokyoAfterfall() {
     );
 
     let body: React.ReactNode = null;
-    if (top.id === "title") {
+    if (top.id === "start") {
+        body = (
+            <main className="ta-start">
+                <h1>Tokyo Afterfall</h1>
+                <button data-nav="start" onClick={enter}><span className="ta-keys">Press any key</span><span className="ta-tap">Tap to start</span></button>
+            </main>
+        );
+    } else if (top.id === "title") {
         body = (
             <main className="ta-title">
                 <h1>Tokyo Afterfall</h1>
@@ -440,7 +496,7 @@ export function TokyoAfterfall() {
                 <div className="ta-prose" tabIndex={0} data-nav="about" role="region" aria-label="About this prototype">
                     <p>Tokyo Afterfall is a concept for a 2D handheld game, designed around players with low vision and color blindness.</p>
                     <p>This is a working prototype of its accessibility settings. Change one in Options, or press 1 to 5 while you walk, and the scene changes as you play.</p>
-                    <p>The characters and places come from the original design. Walking, the hole in the yard, the arrows, the music and the sounds were added for this version.</p>
+                    <p>The characters and places come from the original design. Walking, the hole in the yard, the arrows, the sword swing, the music and the sounds were added for this version.</p>
                 </div>
             </Frame>
         );
@@ -468,11 +524,11 @@ export function TokyoAfterfall() {
             {showScene && game.current && (
                 <main className="ta-play" ref={view} tabIndex={-1}>
                     <div className="ta-view">
-                        <SceneCanvas game={game.current} running label="Side view of the girl walking. Arrow keys move, Space jumps, Escape pauses." />
+                        <SceneCanvas game={game.current} running label="Side view of the girl walking. Arrow keys move, Space jumps, X swings the sword, Escape pauses." />
                         {note && <p className="ta-note" aria-hidden="true">{note}</p>}
                         {!note && teach && (
                             <p className="ta-note ta-teach">
-                                {pad ? <><kbd>A</kbd> Jump <kbd>X</kbd> Run</> : <><kbd>&lt;</kbd><kbd>&gt;</kbd> Move <kbd>Space</kbd> Jump <kbd>Shift</kbd> Run</>}
+                                {pad ? <><kbd>A</kbd> Jump <kbd>X</kbd> Sword <kbd>R</kbd> Run</> : <><kbd>&lt;</kbd><kbd>&gt;</kbd> Move <kbd>Space</kbd> Jump <kbd>X</kbd> Sword <kbd>Shift</kbd> Run</>}
                             </p>
                         )}
                         <div className="ta-corner">
@@ -480,24 +536,25 @@ export function TokyoAfterfall() {
                             {!bar && <button onClick={() => setBar(true)}><kbd aria-hidden="true">H</kbd><span>Settings</span></button>}
                         </div>
                     </div>
-                    <TouchPad touch={touch} onJump={() => game.current?.jump()} onPause={pause} />
+                    <TouchPad touch={touch} onJump={() => game.current?.jump()} onSwing={() => game.current?.swing()} />
                     {bar && <div className="ta-quick" role="toolbar" aria-label="Settings you can change while playing">
                         {QUICK.map((o, i) => (
                             <button
                                 key={o.key}
                                 className={settings[o.key] ? "is-on" : ""}
+                                title={o.help}
                                 onClick={(e) => {
                                     change(o, 1, true);
                                     // After a mouse click, Space should jump again.
                                     if (e.detail > 0) view.current?.focus({ preventScroll: true });
                                 }}
                             >
-                                <kbd aria-hidden="true">{i + 1}</kbd>
-                                <span>{o.label.replace(" Display", "").replace("HUD Colorblind Mode", "Colorblind HUD")}</span>
-                                <b>{o.values[settings[o.key]]}</b>
+                                <i className="ta-tile"><PixelIcon name={SLOTS[i].icon} /><kbd aria-hidden="true">{i + 1}</kbd></i>
+                                <span>{SLOTS[i].name}</span>{" "}
+                                <b>{o.values[settings[o.key]].split(" / ").map((v, n) => n ? <React.Fragment key={n}>/<wbr />{v}</React.Fragment> : v)}</b>
                             </button>
                         ))}
-                        <button className="ta-hide" onClick={() => { setBar(false); view.current?.focus({ preventScroll: true }); }}><kbd aria-hidden="true">H</kbd><span>Hide</span></button>
+                        <button className="ta-hide" onClick={() => { setBar(false); view.current?.focus({ preventScroll: true }); }}><i className="ta-tile"><PixelIcon name="hide" /><kbd aria-hidden="true">H</kbd></i><span>Hide</span></button>
                     </div>}
                 </main>
             )}
@@ -699,7 +756,7 @@ function ControlsPage() {
     );
 }
 
-function TouchPad({ touch, onJump, onPause }: { touch: React.MutableRefObject<{ left: boolean; right: boolean; run: boolean }>; onJump: () => void; onPause: () => void }) {
+function TouchPad({ touch, onJump, onSwing }: { touch: React.MutableRefObject<{ left: boolean; right: boolean; run: boolean }>; onJump: () => void; onSwing: () => void }) {
     const hold = (k: "left" | "right" | "run") => {
         const set = (v: boolean) => (e: React.PointerEvent) => {
             e.preventDefault();
@@ -710,8 +767,7 @@ function TouchPad({ touch, onJump, onPause }: { touch: React.MutableRefObject<{ 
     return (
         <div className="ta-touch">
             <div aria-hidden="true"><span {...hold("left")}>&lt;</span><span {...hold("right")}>&gt;</span></div>
-            <button aria-label="Pause" onClick={onPause}>II</button>
-            <div aria-hidden="true"><span {...hold("run")}>Run</span><span onPointerDown={(e) => { e.preventDefault(); onJump(); }}>Jump</span></div>
+            <div aria-hidden="true"><span {...hold("run")}>Run</span><span onPointerDown={(e) => { e.preventDefault(); onSwing(); }}>Hit</span><span onPointerDown={(e) => { e.preventDefault(); onJump(); }}>Jump</span></div>
         </div>
     );
 }

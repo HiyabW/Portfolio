@@ -15,9 +15,10 @@ export class Sound {
     private place: string | null = null;
     private music: Music | null = null;
     private track: Track | null = null;
+    private muffled = false;
     private settings: Settings | null = null;
 
-    /** Browsers only allow sound after a key press or click. */
+    /** Called on load, and again on the first press, since most browsers wait for one. */
     wake() {
         if (!this.ctx) {
             const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -46,6 +47,12 @@ export class Sound {
         if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
     }
 
+    /** Silence while the tab is hidden. */
+    rest(on: boolean) {
+        if (!this.ctx) return;
+        (on ? this.ctx.suspend() : this.ctx.resume()).catch(() => {});
+    }
+
     apply(s: Settings) {
         this.settings = s;
         this.refresh();
@@ -58,8 +65,9 @@ export class Sound {
     }
 
     /** One tune for the menus, and one for each place. */
-    song(track: Track | null) {
+    song(track: Track | null, muffled = false) {
         this.track = track;
+        this.muffled = muffled;
         this.refresh();
     }
 
@@ -71,6 +79,7 @@ export class Sound {
         const level = this.place && this.settings.ambience ? (this.place === "fence" ? 0.05 : 0.07) : 0;
         this.amb.gain.setTargetAtTime(level, t, 0.3);
         this.music?.setLevel(MUSIC[this.settings.music]);
+        this.music?.muffle(this.muffled);
         this.music?.play(this.settings.music && this.settings.volume ? this.track : null);
     }
 
@@ -113,6 +122,15 @@ export class Sound {
     /** Two soft notes, when a place is loaded. */
     loaded() {
         [[64, 0], [71, 0.13], [76, 0.26]].forEach(([n, t]) => this.tone("triangle", hz(n), hz(n), t, 0.5, 0.16));
+    }
+    swing() { this.tone("sawtooth", 1500, 300, 0, 0.1, 0.07); }
+    clang() {
+        this.tone("square", 1300, 900, 0, 0.06, 0.09);
+        this.tone("sawtooth", 300, 90, 0, 0.16, 0.16);
+    }
+    beaten() {
+        this.tone("sawtooth", 260, 35, 0, 0.9, 0.18);
+        [69, 72, 76].forEach((n, i) => this.tone("triangle", hz(n), hz(n), 0.5 + i * 0.1, 0.5, 0.14));
     }
     swipe() {
         this.tone("sawtooth", 760, 120, 0, 0.16, 0.14);
