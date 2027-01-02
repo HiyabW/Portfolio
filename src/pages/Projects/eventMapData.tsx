@@ -48,7 +48,7 @@ const eventMapData: ProjectCaseStudyData = {
                         { label: "Also worked on", value: "Parts of the front end" },
                         { label: "Front end", value: "Next.js, React, H3" },
                         { label: "Back end", value: "Python, FastAPI, TimescaleDB" },
-                        { label: "Load testing", value: "Locust, Kubernetes, AWS" },
+                        { label: "Load testing", value: "Locust, Docker, Gitea, Kubernetes, AWS" },
                         { label: "Worked with", value: "Scientists who helped design the algorithms" },
                         { label: "Confidentiality", value: "High level only, with no data sources, customer information or real screens" },
                     ],
@@ -131,7 +131,7 @@ const eventMapData: ProjectCaseStudyData = {
                     images: [
                         {
                             src: "/images/event-map-benchmark.svg",
-                            alt: "Diagram of a private Kubernetes namespace on AWS. A Locust job sends queries to a pod running the database being tested, and the pod keeps its data on a persistent volume claim.",
+                            alt: "Diagram. Locust tests packed in a Docker image are pushed to the Gitea image registry. In a private Kubernetes namespace on AWS, a Locust job pulls that image and sends queries to a pod running the database being tested, and the pod keeps its data on a persistent volume claim.",
                         },
                     ],
                 },
@@ -147,8 +147,8 @@ const eventMapData: ProjectCaseStudyData = {
                             desc: "A persistent volume claim held the test data, separate from the pod itself.",
                         },
                         {
-                            title: "Locust as a job",
-                            desc: "The load test ran as a Kubernetes job inside the same namespace.",
+                            title: "Locust in a container",
+                            desc: "I containerized my Locust tests and pushed the image to Gitea. A Kubernetes job pulled it from there and ran the load test.",
                         },
                     ],
                 },

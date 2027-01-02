@@ -16,7 +16,7 @@ export const projects = [
     name: 'Geospatial Event Mapping Platform',
     desc: 'A web platform that analyzes data from many sources and shows on a world map where events are concentrated.',
     skills: ['Next.js', 'FastAPI', 'TimescaleDB', 'Kubernetes'],
-    alsoUses: ['React', 'Python', 'PostgreSQL'], // TimescaleDB is PostgreSQL with an extension
+    alsoUses: ['React', 'Python', 'PostgreSQL', 'Docker'], // TimescaleDB is PostgreSQL with an extension
     img: '/images/home/event-map.jpg',
     video: '/images/home/event-map.mp4',
     glow: '#e08a2b',
@@ -36,7 +36,7 @@ export const projects = [
     name: 'Capability Portfolio Builder',
     desc: 'A capability portfolio management tool: drag-and-drop diagrams, built with GoJS, that show which capabilities are worth investing in.',
     skills: ['Javascript', 'Cypress', 'Flask', 'PostgreSQL'],
-    alsoUses: ['Python'], // lights up from the intro, but has no badge
+    alsoUses: ['Python', 'Docker'], // light up from the intro, but have no badge
     img: '/images/home/capability.jpg',
     video: '/images/home/capability.mp4',
     glow: '#6d5cf5',
@@ -47,6 +47,7 @@ export const projects = [
     name: 'AI Chatbot',
     desc: 'A chatbot inside the Capability Portfolio Builder that answers from a team’s documents, and reads or changes live data on request.',
     skills: ['Python', 'RAG', 'Tool calling', 'OpenCode SDK'],
+    alsoUses: ['Docker'],
     img: '/images/home/chatbot.jpg',
     video: '/images/home/chatbot.mp4',
     glow: '#ff7a5c',
