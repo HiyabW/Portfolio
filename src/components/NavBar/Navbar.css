@@ -109,28 +109,6 @@
     0 0 0 1px var(--rim),
     0 1px 3px #0003;
 }
-/* Email: a tile like LinkedIn's, dark on the dark menu so it doesn't glare */
-.dock .tile {
-  stroke: #0000001f;
-  stroke-width: 0.8;
-}
-.dock .tileTop {
-  stop-color: #fff;
-}
-.dock .tileEnd {
-  stop-color: #f1f1f4;
-}
-@media (prefers-color-scheme: dark) {
-  .dock .tile {
-    stroke: #ffffff24;
-  }
-  .dock .tileTop {
-    stop-color: #3a3a42;
-  }
-  .dock .tileEnd {
-    stop-color: #26262c;
-  }
-}
 /* Projects: a folder whose pictures pop out on hover */
 .dock .folder svg,
 .dock .folder img {
