@@ -498,15 +498,56 @@ html.home-locked {
   margin-bottom: 12px;
 }
 @media (max-width: 600px) {
+  /* Only the name sits between the arrows. The tags and description get the full width, so they take fewer lines. */
+  .home .homeBar > * {
+    grid-row: 1;
+  }
+  .home .homeInfo {
+    grid-column: 1 / -1;
+  }
+  .home .homeBar button {
+    z-index: 1;
+  }
+  .home .homeBar .prev {
+    grid-column: 1;
+  }
+  .home .homeBar .next {
+    grid-column: 3;
+  }
   .home article p {
     font-size: 15px;
   }
   .home article h2 {
     line-height: 1.15;
-    padding: 9px 0;
+    padding: 9px 44px;
+  }
+  .home .tags {
+    gap: 6px;
+  }
+  .home .tags li {
+    padding: 4px 10px;
   }
   .home .said {
     font-size: min(15.5px, 4.5vw);
+  }
+}
+/* The smallest phones */
+@media (max-width: 340px) {
+  .home article h2 {
+    font-size: 19px;
+  }
+  .home article p {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .home article .note {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+  .home .tags li {
+    padding: 2px 8px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

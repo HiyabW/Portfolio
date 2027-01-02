@@ -431,37 +431,54 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       quality = 2,
       GAP,
       W,
-      H,
+      H, // the stage, which scrolling is measured in
+      seenH, // the part of it that the browser's bars leave in view, which the cards and words have to fit
+      low = { w: 0, h: 0 }, // the shortest window so far at this width
       D,
       half,
       mid,
       pitch,
       fan;
+    // Safari on iPhone can report the whole screen as 100svh while its bars cover a fifth of it. So on touch screens
+    // the window's own height counts too: the shortest seen, as the bars come and go with scrolling.
+    function inView() {
+      if (!matchMedia('(pointer: coarse)').matches) return H;
+      if (low.w !== W) low = { w: W, h: Infinity };
+      if (!(window.visualViewport?.scale > 1.01)) low.h = Math.min(low.h, window.innerHeight, window.visualViewport?.height ?? Infinity);
+      const h = Math.min(H, low.h),
+        tab = window.navigator.standalone === false; // a browser tab on an iPhone or iPad, which never has the whole screen
+      return tab && W < 620 && h > window.screen.height * 0.9 ? window.screen.height * 0.8 : h;
+    }
     function layout() {
       W = stage.clientWidth;
       H = stage.clientHeight;
+      seenH = inView();
       D = Math.min(devicePixelRatio || 1, quality);
       stale = true;
       const phone = W < 620,
         tall = W < 860;
       const words = bar.offsetHeight,
-        head = clamp(H * 0.12, 92, 108),
-        room = H - head - words - (GAP = clamp(H * 0.055, 30, 52)) - clamp(H * 0.05, 24, 48);
+        head = clamp(seenH * 0.12, 92, 108),
+        room = seenH - head - words - (GAP = clamp(seenH * 0.055, phone ? 18 : 30, 52)) - clamp(seenH * 0.05, phone ? 14 : 24, 48);
       let w = W * (phone ? 0.6 : 0.48),
-        h = Math.max(160, Math.min(room, w * (phone ? 1.6 : tall ? 1.3 : 0.8)));
+        h = Math.max(phone ? 120 : 160, Math.min(room, w * (phone ? 1.6 : tall ? 1.3 : 0.8)));
       w = Math.min(w, h * 1.5);
       half = { x: w / 2, y: h / 2 };
       pitch = w * 1.15;
-      mid = { x: W / 2, y: MENU + (H - MENU - h - GAP - words) / 2 + h / 2 }; // picture and words centred below the menu
+      mid = { x: W / 2, y: MENU + (seenH - MENU - h - GAP - words) / 2 + h / 2 }; // picture and words centred below the menu
       const span = Math.min(W - (phone ? 8 : 2 * clamp(W * 0.07, 20, 100)), 1240),
         gap = span / (tall ? N : Math.max(N, 5.8)); // a few cards stay small and only peek in, so the intro keeps its space
       fan = { gap, w: gap * 1.09, h: gap * (phone ? 1.9 : 1.2) };
-      fan.top = H - (tall ? fan.h * 0.84 : Math.min(fan.h * 0.84, span * 0.142));
+      fan.top = seenH - (tall ? fan.h * 0.84 : Math.min(fan.h * 0.84, span * 0.142));
       stage.style.setProperty('--fan', fan.top - fan.h * 0.05 + 'px');
       track.style.height = H * (1 + MORPH + STEP * (N - 1) + 0.25) + 'px';
     }
     const sized = new ResizeObserver(layout);
     sized.observe(stage);
+    sized.observe(bar); // the words can wrap differently once their font is in
+    listen(window, 'resize', () => {
+      if (inView() !== seenH) layout();
+    });
     undo.push(() => sized.disconnect());
     layout();
     document.fonts?.load('400 48px "Libre Franklin"').then(
