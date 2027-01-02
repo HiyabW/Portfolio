@@ -475,9 +475,11 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
     const yOf = i => top() + H * (MORPH + STEP * i) + 1;
     // Past either end the strip carries on round: the page jumps to the other end unseen, and the strip takes one more step
     let over = 0;
+    let bound = null; // the project a fan card was opened on: the strip opens there, not by way of the ones before it
     const go = (n, behavior = calm ? 'auto' : 'smooth') => {
       const i = turnTo(n);
       over = 0;
+      bound = null;
       if (i !== n) {
         pos += i - n;
         behavior = 'auto';
@@ -485,6 +487,24 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       ownScroll(behavior === 'auto' ? 120 : 900);
       window.scrollTo({ top: yOf(i), behavior });
     };
+    const openAt = i => {
+      go(i);
+      if (calm) return;
+      bound = i;
+      idle = performance.now();
+      // Unseen while the cards are still a fan. Later the strip eases over, the short way round.
+      pos = morph < 0.16 ? i : i + wrap(pos - i);
+    };
+    // Scrolling by hand takes over
+    for (const e of ['wheel', 'touchstart'])
+      listen(
+        window,
+        e,
+        () => {
+          bound = null;
+        },
+        { passive: true },
+      );
     listen($('.prev'), 'click', () => go(active - 1));
     listen($('.next'), 'click', () => go(active + 1));
     api.toProjects = () => go(0);
@@ -566,22 +586,31 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       );
     let drag = null,
       mouse = null;
+    // The project whose card is drawn on top at a point, or -1
+    const cardAt = (x, clientY) => {
+      const y = clientY - stage.getBoundingClientRect().top;
+      for (let k = N - 1; k >= 0; k--) {
+        const i = order[k],
+          [cx, cy, w, h] = box.subarray(i * 4, i * 4 + 4),
+          [cos, sin] = rot.subarray(i * 4, i * 4 + 2),
+          dx = x - cx,
+          dy = y - cy;
+        if (Math.abs(cos * dx + sin * dy) < w && Math.abs(cos * dy - sin * dx) < h) return i;
+      }
+      return -1;
+    };
     // What the mouse can do where it is: open a card of the fan, or grab the strip. Nothing anywhere else.
     const cursorAt = (x, clientY) => {
       const y = clientY - stage.getBoundingClientRect().top;
       if (morph >= 0.9) return Math.abs(y - mid.y) < half.y ? 'grab' : '';
-      for (let i = 0; i < N; i++) {
-        const [cx, cy, w, h] = box.subarray(i * 4, i * 4 + 4);
-        if (Math.abs(x - cx) < w && Math.abs(y - cy) < h) return 'pointer';
-      }
-      return '';
+      return cardAt(x, clientY) < 0 ? '' : 'pointer';
     };
     listen(window, 'pointermove', e => {
       mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null;
     });
     listen(canvas, 'pointerdown', e => {
       if (e.button === 0 && (e.pointerType !== 'mouse' || cursorAt(e.clientX, e.clientY))) {
-        drag = { x: e.clientX, y: e.clientY, from: Math.round(pos), moved: 0, off: 0 };
+        drag = { x: e.clientX, y: e.clientY, from: Math.round(pos), moved: 0, off: 0, card: cardAt(e.clientX, e.clientY) };
         try {
           canvas.setPointerCapture(e.pointerId);
         } catch {}
@@ -606,7 +635,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
         return;
       }
       if (e.type !== 'pointerup' || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;
-      if (morph < 0.9) return go(0);
+      if (morph < 0.9) return openAt(Math.max(d.card, 0));
       const o = Math.round((e.clientX - W / 2) / pitch);
       if (o) go(active + o);
       else projects[active].info.querySelector('a')?.click();
@@ -650,7 +679,8 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       const goalM = clamp(s / MORPH),
         raw = clamp((s - MORPH) / STEP, 0, N - 1),
         i0 = Math.floor(raw);
-      const goalP = drag && drag.moved > 5 ? drag.from + drag.off : i0 + inOut(raw - i0) + over;
+      if (bound !== null && (Math.abs(raw - bound) < 0.02 || now - idle > 450)) bound = null;
+      const goalP = drag && drag.moved > 5 ? drag.from + drag.off : bound !== null ? bound : i0 + inOut(raw - i0) + over;
       if (over && now - idle > 450) over = 0;
       const was = pos;
       morph = calm ? goalM : mix(morph, goalM, 1 - Math.exp(-dt * 11));
