@@ -79,7 +79,7 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
                     onFocus={loadCharacter}
                 >
                     <i className="art" aria-hidden="true">
-                        <img className="me" src="/images/home/me-3d.webp" alt="" width="180" height="204" />
+                        <img className="me" src="/images/home/me.jpg" alt="" width="168" height="168" />
                     </i>
                     <span>About</span>
                 </a>

@@ -5,9 +5,6 @@ import still from "../../shiqi/img/poster.webp";
 /** Her still picture, shown until she is ready to move */
 export const STILL: string = still;
 
-/** The part of it that is the face in the menu (public/images/home/me-3d.webp): left, top, width and height, from 0 to 1 */
-export const HEADSHOT = [223 / 780, 100 / 1040, 330 / 780, 374 / 1040];
-
 let asked: Promise<void> | null = null;
 let picture: HTMLImageElement | null = null; // kept, so the browser doesn't drop it before it is needed
 

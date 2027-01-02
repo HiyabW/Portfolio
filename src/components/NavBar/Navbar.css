@@ -100,11 +100,10 @@
 }
 .dock .me {
   display: block;
-  width: 30px; /* this shape and picture are a cut-out of her still picture: see HEADSHOT in AboutPage/character.ts */
+  width: 30px; /* the About portrait's shape, which it grows into */
   height: 34px;
   margin: 0 auto;
   object-fit: cover;
-  background: var(--me-tile);
   border-radius: 8px;
   box-shadow:
     0 0 0 1px var(--rim),
