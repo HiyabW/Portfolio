@@ -33,6 +33,8 @@ const does = (s) => ({ onPointerEnter: () => setState(s), onPointerLeave: () => 
 <Shiqi state={state} style={{ maxWidth: 560 }} />
 ```
 
+While she is only standing there, her eyes follow a mouse that is over her, and her head turns a little after them. When it leaves she looks back at the viewer. Touch and reduced motion leave this out. The limits are `HEAD` in `lib/act.js`.
+
 The camera joins in: it glides to a 3/4 view if she is facing front, or to the front if someone has turned her, and back again afterwards. Dragging always wins. The angles are `ANGLE` in `lib/motion.js`.
 
 Switch at any moment: she carries on from whatever pose she is in. The painting picks up where she left off until it is finished. People who ask their device for reduced motion get a still pose of each state.

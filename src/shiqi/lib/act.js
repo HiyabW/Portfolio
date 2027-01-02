@@ -35,6 +35,11 @@ const between = (a, b) => a + (b - a) * rnd(), pick = (a) => a[Math.floor(rnd() 
 
 export const act = { state: 'idle', on: false, paused: true, still: true, t: 0, hips: new M4(), chest: new M4(), head: new M4(), chestInv: new M4(), blink: [0, 0], paint: 0, tap: 0, spin: 0, lift: 0, short: false }
 const S = {}, L = [], Rt = [] // springs: body channels, both arms
+// Someone's mouse over her: where it is, in world units just in front of her. Her eyes go first and her head comes a little
+// way after. Only while she stands and breathes: whatever else she is doing, she keeps her eyes on that.
+// on = the mouse is over her, k = how far her eyes have gone over to it, head = how far her head has turned and nodded
+export const watch = { on: false, to: [0, 0], at: [0, 0], z: 6, k: 0, turn: 0, head: { y: spring(0), p: spring(0) } }
+const FACE_Y = 9.9, HEAD = { share: 0.38, turn: 0.3, up: 0.13, down: 0.17, k: 42, c: 11 } // her face's height; how much of the way her head goes, and how far at most
 let queue, pose, age, hold, pending, beat, boil, nextBoil, nextBlink, blinkAt, groove, brush
 
 /* ---------------- poses ---------------- */
@@ -126,6 +131,7 @@ export function resetAct(s = 1) {
   flat(REST_L).forEach((x, i) => (L[i] = spring(x))); flat(REST_R).forEach((x, i) => (Rt[i] = spring(x)))
   Object.assign(act, { state: 'idle', still: true, t: 0, paint: 0, tap: 0, dab: 0, swirl: 0, drink: 0, level: 1, spin: 0, lift: 0, blink: [0, 0], turns: 0, v: S, L, R: Rt })
   queue = []; pose = null; age = 0; hold = 0; pending = null; beat = 0; boil = {}; nextBoil = 0; nextBlink = 1.2; blinkAt = -9; groove = 0; brush = null
+  watch.k = 0; for (const s of Object.values(watch.head)) s.x = s.v = s.to = 0
   act.play = idle(); settle()
 }
 // Safe to call at any moment: the springs carry her over from wherever she is.
@@ -193,7 +199,7 @@ function settle() {
   const v = S, br = act.on ? Math.sin(act.t * 1.7) : 0
   about(act.hips, HIPS, 0, v.ht.x, v.hr.x, v.hx.x, -v.hy.x, v.hz.x)
   act.chest.copy(act.hips).multiply(about(m2, CHEST, v.cp.x - 0.014 * br, v.ct.x, v.cr.x, 0, 0.032 * br, 0.01 * br))
-  act.head.copy(act.chest).multiply(about(m2, NECK, v.np.x, v.ny.x, v.nr.x))
+  act.head.copy(act.chest).multiply(about(m2, NECK, v.np.x + watch.head.p.x, v.ny.x + watch.head.y.x, v.nr.x))
   act.chestInv.copy(act.chest).invert()
 }
 function integrate(dt) {
@@ -202,6 +208,18 @@ function integrate(dt) {
     for (const k in S) { const s = S[k], [K, z] = SPRING[KIND[k]], add = wob[k] ?? 0; s.v += (K * (s.to + add - s.x) - 2 * z * Math.sqrt(K) * s.v) * h; s.x += s.v * h }
     for (const A of [L, Rt]) { const [K, z] = SPRING[A === L && brush ? 'brush' : 'arm']; for (let j = 0; j < A.length; j++) { const s = A[j]; s.v += (K * (s.to + (j < 3 ? wob[(A === L ? 'l' : 'r') + j] ?? 0 : 0) - s.x) - 2 * z * Math.sqrt(K) * s.v) * h; s.x += s.v * h } }
   }
+}
+const limit = (x, a, b) => (x > 0 ? b * Math.tanh(x / b) : a * Math.tanh(x / a)) // eases up to its limits
+function follow(dt) {
+  const w = watch, { y, p } = w.head, near = w.k < 0.02 ? 1 : 1 - Math.exp(-dt * 15)
+  for (let i = 0; i < 2; i++) w.at[i] += (w.to[i] - w.at[i]) * near
+  const turn = Math.atan2(w.at[0], w.z) - w.turn, side = Math.atan2(Math.sin(turn), Math.cos(turn))
+  const on = w.on && act.state === 'idle' && pose.calm && Math.abs(side) < 1.2 // not over her shoulder, if someone has turned her round
+  w.k += ((on ? 1 : 0) - w.k) * (1 - Math.exp(-dt * 9))
+  y.to = on ? limit(HEAD.share * side, -HEAD.turn, HEAD.turn) : 0
+  p.to = on ? limit(-HEAD.share * Math.atan2(w.at[1] - FACE_Y, w.z), -HEAD.up, HEAD.down) : 0
+  const n = Math.ceil(dt / 0.009), h = dt / n
+  for (const s of [y, p]) for (let i = 0; i < n; i++) { s.v += (HEAD.k * (s.to - s.x) - HEAD.c * s.v) * h; s.x += s.v * h }
 }
 const wob = { nr: 0, ny: 0, np: 0, cr: 0, l0: 0, l1: 0, l2: 0 }
 const lid = (t) => (t < 0 || t > 0.24 ? 0 : t < 0.07 ? t / 0.07 : t < 0.11 ? 1 : 1 - (t - 0.11) / 0.13)
@@ -223,11 +241,11 @@ export function stepAct(dt) {
   if (act.dab) { wob.l1 = 0.12 * Math.sin(act.t * 17); wob.l0 = 0.07 * Math.cos(act.t * 8) }
   if (act.drink && act.v.glass.x > 0.5 && age > 0.2) act.level = Math.max(0.3, act.level - dt * 0.14)
   const gl = act.glance; if (gl && act.t > gl[0]) { if (act.t > gl[1]) { act.glance = null; S.look.to = pending.o.look ?? 1; S.gx.to = pending.o.gx ?? 0; S.gy.to = pending.o.gy ?? 0 } else { S.look.to = 0.2; S.gx.to = gl[2]; S.gy.to = gl[3] } }
-  const hx0 = S.hx.x, oldHead = S.ny.x + S.ct.x + S.ht.x + S.fy.x, sideWas = S.cr.x * 3 + hx0 + S.nr.x * 1.6, upWas = S.fj.x - S.hy.x + S.np.x * 0.8
+  const hx0 = S.hx.x, oldHead = S.ny.x + watch.head.y.x + S.ct.x + S.ht.x + S.fy.x, sideWas = S.cr.x * 3 + hx0 + S.nr.x * 1.6, upWas = S.fj.x - S.hy.x + (S.np.x + watch.head.p.x) * 0.8
   if (brush) stroke(); else if (act.drink && pending.done.has('arm')) toLips()
-  integrate(dt); settle()
+  integrate(dt); follow(dt); settle()
   // what the hair and everything hanging off her feel
-  act.spin = Math.max(-7, Math.min(7, (S.ny.x + S.ct.x + S.ht.x + S.fy.x - oldHead) / dt + (0.45 * (S.cr.x * 3 + S.hx.x + S.nr.x * 1.6 - sideWas)) / dt)); act.lift = (S.fj.x - S.hy.x + S.np.x * 0.8 - upWas) / dt
+  act.spin = Math.max(-7, Math.min(7, (S.ny.x + watch.head.y.x + S.ct.x + S.ht.x + S.fy.x - oldHead) / dt + (0.45 * (S.cr.x * 3 + S.hx.x + S.nr.x * 1.6 - sideWas)) / dt)); act.lift = (S.fj.x - S.hy.x + (S.np.x + watch.head.p.x) * 0.8 - upWas) / dt
   // eyes
   if (act.t > nextBlink) { blinkAt = act.t; nextBlink = act.t + (rnd() < 0.18 ? 0.3 : between(1.6, 4.2)) }
   const shut = lid(act.t - blinkAt)
