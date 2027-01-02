@@ -10,6 +10,102 @@ const RESUME = "https://drive.google.com/file/d/1FfE7ADeQH9Zn20GMBc1hPOQTqTLzfaE
 const LINKEDIN = "https://www.linkedin.com/in/hiyab-woldegebriel/";
 const EMAIL = "hiyabwoldegebriel@gmail.com";
 
+// Each copy on the page needs its own gradient: one inside a hidden icon doesn't paint
+function LinkedInArt() {
+    const id = React.useId();
+    return (
+        <svg viewBox="0 0 40 34">
+            <defs>
+                <linearGradient id={id} x2="0" y2="1">
+                    <stop stopColor="#2f86dc" />
+                    <stop offset="1" stopColor="#0a66c2" />
+                </linearGradient>
+            </defs>
+            <rect x="4.500" y="1.500" width="31" height="31" rx="7.500" fill={`url(#${id})`} />
+            <circle cx="13" cy="10.200" r="2.400" fill="#fff" />
+            <path
+                d="M13 15v10.500M19.200 25.500V15M19.200 20c0-2.300 1.500-3.500 3.500-3.500s3.600 1.200 3.600 3.800v5.200"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="3.800"
+            />
+        </svg>
+    );
+}
+
+const MailArt = () => (
+    <svg viewBox="0 0 40 34">
+        <rect x="2.500" y="4" width="35" height="26" rx="4" fill="#fff" stroke="#0000001f" />
+        <path d="M2.500 9v17a4 4 0 0 0 4 4H10V14.500z" fill="#4285f4" />
+        <path d="M37.500 9v17a4 4 0 0 1-4 4H30V14.500z" fill="#34a853" />
+        <path d="M30 14.500 37.500 9V8a4 4 0 0 0-6.400-3.200L30 5.700z" fill="#fbbc04" />
+        <path d="M10 14.500 2.500 9V8a4 4 0 0 1 6.400-3.200L20 13.100l11.100-8.300L30 14.500 20 22z" fill="#ea4335" />
+    </svg>
+);
+
+// On phones LinkedIn and Email share one place in the menu, which opens to show both
+function Contact({ away }: { away: boolean }) {
+    const [open, setOpen] = React.useState(false);
+    const box = React.useRef<HTMLDivElement>(null);
+    const button = React.useRef<HTMLButtonElement>(null);
+
+    React.useEffect(() => {
+        if (away) setOpen(false);
+    }, [away]);
+
+    React.useEffect(() => {
+        if (!open) return;
+        const outside = (e: Event) => {
+            if (!box.current?.contains(e.target as Node)) setOpen(false);
+        };
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key !== "Escape") return;
+            setOpen(false);
+            button.current?.focus();
+        };
+        document.addEventListener("pointerdown", outside);
+        document.addEventListener("focusin", outside);
+        document.addEventListener("keydown", onKey);
+        return () => {
+            document.removeEventListener("pointerdown", outside);
+            document.removeEventListener("focusin", outside);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [open]);
+
+    return (
+        <div className="contact" ref={box}>
+            <button
+                ref={button}
+                type="button"
+                aria-expanded={open}
+                aria-controls="contactLinks"
+                onClick={() => setOpen(!open)}
+            >
+                <i className="art pair" aria-hidden="true">
+                    <LinkedInArt />
+                    <MailArt />
+                </i>
+                <span>Contact</span>
+            </button>
+            <div id="contactLinks" className={open ? "sheet open" : "sheet"} onClick={() => setOpen(false)}>
+                <a href={LINKEDIN} target="_blank" rel="noreferrer">
+                    <i className="art" aria-hidden="true">
+                        <LinkedInArt />
+                    </i>
+                    LinkedIn
+                </a>
+                <a href={`mailto:${EMAIL}`}>
+                    <i className="art" aria-hidden="true">
+                        <MailArt />
+                    </i>
+                    Email
+                </a>
+            </div>
+        </div>
+    );
+}
+
 interface NavbarProps {
     // The home page scrolls itself instead of changing page
     onLogo?: () => void;
@@ -105,39 +201,19 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
                     </i>
                     <span>Resume</span>
                 </a>
-                <a href={LINKEDIN} target="_blank" rel="noreferrer">
+                <a className="onWide" href={LINKEDIN} target="_blank" rel="noreferrer">
                     <i className="art" aria-hidden="true">
-                        <svg viewBox="0 0 40 34">
-                            <defs>
-                                <linearGradient id="dockLinkedIn" x2="0" y2="1">
-                                    <stop stopColor="#2f86dc" />
-                                    <stop offset="1" stopColor="#0a66c2" />
-                                </linearGradient>
-                            </defs>
-                            <rect x="4.500" y="1.500" width="31" height="31" rx="7.500" fill="url(#dockLinkedIn)" />
-                            <circle cx="13" cy="10.200" r="2.400" fill="#fff" />
-                            <path
-                                d="M13 15v10.500M19.200 25.500V15M19.200 20c0-2.300 1.500-3.500 3.500-3.500s3.600 1.200 3.600 3.800v5.200"
-                                fill="none"
-                                stroke="#fff"
-                                strokeWidth="3.800"
-                            />
-                        </svg>
+                        <LinkedInArt />
                     </i>
                     <span>LinkedIn</span>
                 </a>
-                <a href={`mailto:${EMAIL}`} title={EMAIL}>
+                <a className="onWide" href={`mailto:${EMAIL}`} title={EMAIL}>
                     <i className="art" aria-hidden="true">
-                        <svg viewBox="0 0 40 34">
-                            <rect x="2.500" y="4" width="35" height="26" rx="4" fill="#fff" stroke="#0000001f" />
-                            <path d="M2.500 9v17a4 4 0 0 0 4 4H10V14.500z" fill="#4285f4" />
-                            <path d="M37.500 9v17a4 4 0 0 1-4 4H30V14.500z" fill="#34a853" />
-                            <path d="M30 14.500 37.500 9V8a4 4 0 0 0-6.400-3.200L30 5.700z" fill="#fbbc04" />
-                            <path d="M10 14.500 2.500 9V8a4 4 0 0 1 6.400-3.200L20 13.100l11.100-8.300L30 14.500 20 22z" fill="#ea4335" />
-                        </svg>
+                        <MailArt />
                     </i>
                     <span>Email</span>
                 </a>
+                <Contact away={away} />
             </nav>
         </header>
     );
