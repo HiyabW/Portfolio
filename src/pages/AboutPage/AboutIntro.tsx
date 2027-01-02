@@ -32,7 +32,7 @@ function AboutIntro() {
             <div className="aboutWords">
                 <h1 className="pageTitle">
                     <span>
-                        By day, I’m a <br />software developer
+                        By day, I’m a <br />software developer…
                     </span>
                 </h1>
                 <p className="arrive">
