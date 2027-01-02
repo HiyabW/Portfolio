@@ -49,7 +49,7 @@ const capabilityPortfolioData: ProjectCaseStudyData = {
                         { label: "Also worked on", value: "REST APIs, diagram data parsing and database schemas" },
                         { label: "Front end", value: "JavaScript, GoJS" },
                         { label: "Back end", value: "Python, Flask, PostgreSQL" },
-                        { label: "Testing", value: "Cypress" },
+                        { label: "Testing and tools", value: "Cypress, Docker" },
                         { label: "Confidentiality", value: "Under NDA, so this page stays high level, with no customer information or real screens" },
                     ],
                 },
