@@ -98,28 +98,29 @@ function foldLashes(m) {
 
 // The body bends like a three-bone spine: planted feet, hips, chest. Applied in figure space to everything she wears from the neck down.
 export const body = { uFig: { value: new THREE.Matrix4() }, uInv: { value: new THREE.Matrix4() }, uHip: { value: new THREE.Matrix4() }, uChest: { value: new THREE.Matrix4() }, uKnee: { value: new THREE.Vector4() }, uStep: { value: new THREE.Vector4() }, uHem: { value: new THREE.Vector2() } }
-const bendGLSL = `uniform mat4 uFig, uInv, uHip, uChest; uniform vec4 uKnee, uStep; uniform vec2 uHem;
+const bendGLSL = `uniform mat4 uFig, uInv, uHip, uChest; uniform vec4 uKnee, uStep; uniform vec2 uHem, uBends;
   vec4 bend(vec4 world) {
+    if (uBends.x < 0.5) return world;
     vec4 q = uInv * world; float y = q.y, foot = smoothstep(2.0, 0.5, y), k = q.x > 0.0 ? uKnee.y : uKnee.x, h = q.x > 0.0 ? uKnee.w : uKnee.z;
     vec3 p = mix(q.xyz, (uHip * q).xyz, smoothstep(0.5, 4.3, y));
     p.z += k * exp(-pow((y - 2.5) / 1.1, 2.0)) * smoothstep(4.0, 3.2, y);
     p.y += h * smoothstep(0.75, -0.3, q.z) * foot; p.z += h * 0.35 * foot * smoothstep(0.2, 1.6, y);
     p.xz += (q.x > 0.0 ? uStep.zw : uStep.xy) * smoothstep(3.3, 0.7, y);
     p = mix(p, (uChest * q).xyz, smoothstep(4.9, 7.4, y));
-    #ifdef HEM
-      p.xz += uHem * smoothstep(5.5, 3.3, y);
-    #endif
+    p.xz += uBends.y * uHem * smoothstep(5.5, 3.3, y);
     return uFig * vec4(p, 1.0);
   }\n`
-function bendy(m, hem) {
+// Everything carries the same code, told by uBends whether it bends and whether its hem swings: materials that differ in
+// nothing else then share a shader, and fewer shaders to build means she is ready sooner.
+function bendy(m, bends, hem) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey.call(m)
   m.onBeforeCompile = (s, r) => {
-    prev?.call(m, s, r); Object.assign(s.uniforms, body)
-    s.vertexShader = ((hem ? '#define HEM\n' : '') + bendGLSL + s.vertexShader)
+    prev?.call(m, s, r); Object.assign(s.uniforms, body, { uBends: { value: new THREE.Vector2(+bends, +hem) } })
+    s.vertexShader = (bendGLSL + s.vertexShader)
       .replace('#include <project_vertex>', 'vec4 bent = bend(modelMatrix * vec4(transformed, 1.0)); vec4 mvPosition = viewMatrix * bent; gl_Position = projectionMatrix * mvPosition;')
       .replace('#include <worldpos_vertex>', '#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined( USE_SHADOWMAP ) || NUM_SPOT_LIGHT_COORDS > 0\n vec4 worldPosition = bent;\n#endif')
   }
-  m.customProgramCacheKey = () => 'bend' + (hem ? 'hem' : '') + key
+  m.customProgramCacheKey = () => 'bend' + key
   return m
 }
 const CLOTH = ['tweed', 'lining', 'suit', 'pinkNote', 'pinkBack'], WORN = ['body', 'shirt', 'thread', 'suitInside', 'tie', 'tieKnot', 'tieBand', 'yellowNote', 'yellowBack', 'beltLeather', 'beltThread', 'silver', 'hole', 'button', 'pearl', 'sock', 'pump']
@@ -249,6 +250,7 @@ export async function buildMaterials(raw, { low }) {
   }
   // parts that move on their own bones keep unbent copies
   for (const k of ['tweed', 'lining', 'hole', 'button']) all[k + 'Free'] = all[k].clone()
-  for (const [list, hem] of [[CLOTH, true], [WORN, false]]) { const depth = bendy(new THREE.MeshDepthMaterial(), hem); for (const k of list) bendy(all[k], hem).userData.depth = depth }
+  for (const [list, hem] of [[CLOTH, true], [WORN, false]]) { const depth = bendy(new THREE.MeshDepthMaterial(), true, hem); for (const k of list) bendy(all[k], true, hem).userData.depth = depth }
+  for (const [k, m] of Object.entries(all)) if (m.isMaterial && k !== 'hairCore' && !m.userData.depth && !Object.hasOwn(m, 'onBeforeCompile')) bendy(m, false, false)
   return all
 }

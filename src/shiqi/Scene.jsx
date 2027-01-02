@@ -26,13 +26,13 @@ function Director({ state, animate, low }) {
   return null
 }
 
-export default function Scene({ active, quality, state, animate, onReady, onZoom, onLost, onError }) {
+export default function Scene({ active, quality, state, animate, onReady, onZoom, onLost, onError, after }) {
   const [q] = useState(() => pickQuality(quality)), [assets, setAssets] = useState(null)
   useEffect(() => {
     const stop = new AbortController(); resetMotion()
-    buildAssets(q, stop.signal).then((a) => stop.signal.aborted || setAssets(a), (e) => stop.signal.aborted || onError(e))
+    Promise.all([buildAssets(q, stop.signal), after]).then(([a]) => stop.signal.aborted || setAssets(a), (e) => stop.signal.aborted || onError(e))
     return () => stop.abort()
-  }, [q, onError])
+  }, [q, onError, after])
   if (!assets) return null
   return (
     <Canvas frameloop={active ? 'demand' : 'never'} shadows="percentage" dpr={[1, 2]} resize={{ scroll: false }} gl={{ antialias: false, powerPreference: 'high-performance' }} camera={{ fov: 17, position: [0, 6.3, 48] }}>

@@ -22,7 +22,10 @@ export const loadCharacter = () => {
         picture.src = STILL;
     }
     asked ??= import("../../shiqi").then(
-        (module) => { Character = module.default; },
+        (module) => {
+            Character = module.default;
+            import("../../shiqi/Scene").catch(() => {}); // her 3D half, so that it doesn't wait its turn later
+        },
         () => { asked = null; }
     );
     return asked;

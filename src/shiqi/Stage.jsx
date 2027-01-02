@@ -108,10 +108,25 @@ export function Renderer({ q: Q, onReady, onZoom }) {
     if (R.skip) return
     step(Math.min(0.05, Math.max(0.004, R.wait))); R.wait = 0; const o = scene.getObjectByName('turntable'); if (o) o.rotation.y = motion.yaw }, -1)
 
+  // The first draw with a shader can take the graphics chip a while, and the whole page stands still meanwhile.
+  // So they are tried out two at a time, unseen, with room for the page in between.
+  const warmUp = () => {
+    if (!R.cold) { const all = new Set(); scene.traverse((o) => { if (o.isMesh) [o.material].flat().forEach((m) => m.visible && all.add(m)) }); R.cold = [...all]; R.warm = []; R.cold.forEach((m) => { m.visible = false }) }
+    const now = [], met = new Set(R.warm.map((m) => gl.properties.get(m).currentProgram)), before = met.size
+    while (R.cold.length && met.size < before + 2) { const m = R.cold.shift(); met.add(gl.properties.get(m).currentProgram); now.push(m) }
+    now.forEach((m) => { m.visible = true })
+    for (const t of [R.lo, R.frame]) { gl.setRenderTarget(t); gl.render(scene, camera) }
+    gl.setRenderTarget(null)
+    now.forEach((m) => { m.visible = false }); R.warm.push(...now)
+    if (R.cold.length) { invalidate(); return }
+    R.warm.forEach((m) => { m.visible = true }); R.cold = R.warm = null; R.compiled = true; motion.wake()
+  }
+
   useFrame(() => {
     if (lights.current.length < 5) return
     if (R.compiled !== true) { // let the driver build its shaders in the background
-      if (!R.compiled) { R.compiled = 'busy'; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(R.lo); const done = () => { R.compiled = true; motion.wake() }; gl.compileAsync(scene, camera).then(done, done); gl.setRenderTarget(null) }
+      if (!R.compiled) { R.compiled = 'busy'; gl.toneMapping = THREE.NoToneMapping; gl.setRenderTarget(R.lo); const done = () => { R.compiled = 'warm'; invalidate() }; gl.compileAsync(scene, camera).then(done, done); gl.setRenderTarget(null) }
+      else if (R.compiled === 'warm') warmUp()
       return
     }
     if (R.skip) { invalidate(); return }

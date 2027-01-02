@@ -8,6 +8,14 @@ import poster from './img/poster.webp'
 
 const Scene = lazy(() => import('./Scene'))
 class Guard extends Component { state = { bad: false }; static getDerivedStateFromError = () => ({ bad: true }); render() { return this.state.bad ? null : this.props.children } }
+// Resolves once the still picture is really on screen and has stopped moving: starting 3D can hold up the whole page for a moment.
+const frame = () => new Promise((done) => requestAnimationFrame(done))
+async function pictureShown(box) {
+  await box.querySelector('img').decode().catch(() => {})
+  await frame()
+  await Promise.all(document.getAnimations().filter((a) => a.effect?.target?.contains(box) && a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {})))
+  await frame(); await frame()
+}
 const fill = { position: 'absolute', inset: 0 }
 
 /**
@@ -19,10 +27,10 @@ const fill = { position: 'absolute', inset: 0 }
  * @param {(close: boolean) => void} onZoom called when the view moves in close, or back out
  */
 export default function Shiqi({ className, style, quality = 'auto', immersive = false, alt = 'Chibi doll with a curly black ponytail in a belted tweed blazer, carrying a maroon leather bag', state = 'idle', animate = true, onZoom, onTouch }) {
-  const box = useRef(null), [near, setNear] = useState(false), [active, setActive] = useState(false), [ready, setReady] = useState(false), [run, setRun] = useState(0), [off, setOff] = useState(false)
+  const box = useRef(null), [near, setNear] = useState(false), [active, setActive] = useState(false), [ready, setReady] = useState(false), [run, setRun] = useState(0), [off, setOff] = useState(false), shown = useRef(null)
   useEffect(() => {
     if (navigator.connection?.saveData || !canRender()) { setOff(true); return }
-    const load = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); load.disconnect() } }, { rootMargin: '300px' })
+    const load = new IntersectionObserver(([e]) => { if (e.isIntersecting) { shown.current ??= Promise.race([pictureShown(box.current), new Promise((done) => setTimeout(done, 4000))]); setNear(true); load.disconnect() } }, { rootMargin: '300px' })
     const seen = new IntersectionObserver(([e]) => setActive(e.isIntersecting))
     load.observe(box.current); seen.observe(box.current)
     return () => { load.disconnect(); seen.disconnect() }
@@ -39,7 +47,7 @@ export default function Shiqi({ className, style, quality = 'auto', immersive = 
       </div>
       {near && !off && run < 3 && (
         <div style={{ ...fill, opacity: ready ? 1 : 0, transition: ready ? 'opacity .35s' : undefined }}>
-          <Guard key={run}><Suspense fallback={null}><Scene active={active} quality={quality} state={state} animate={animate} onReady={onReady} onZoom={onZoom} onLost={onLost} onError={onError} /></Suspense></Guard>
+          <Guard key={run}><Suspense fallback={null}><Scene active={active} quality={quality} state={state} animate={animate} onReady={onReady} onZoom={onZoom} onLost={onLost} onError={onError} after={shown.current} /></Suspense></Guard>
         </div>
       )}
     </div>

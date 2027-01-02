@@ -32,13 +32,12 @@ function AboutIntro() {
             <div className="aboutWords">
                 <h1 className="pageTitle">
                     <span>
-                        By day, I’m a software developer. In my free time, I’m a{" "}
-                        <button {...word("matcha")}>matcha enthusiast</button> and I love to{" "}
-                        <button {...word("painting")}>paint</button>.
+                        By day, I’m a <br />software developer
                     </span>
                 </h1>
                 <p className="arrive">
-                    I’m Hiyab, based in Los Angeles{"\u00a0"}☀️ with a soft spot for UI/UX. I also <a href="#photography">take photos</a>.
+                    In my free time, I’m a <button {...word("matcha")}>matcha enthusiast 🍵</button> and I{" "}
+                    love <button {...word("painting")}>art 🎨</button>
                 </p>
             </div>
             <div className="aboutStage arrive">
