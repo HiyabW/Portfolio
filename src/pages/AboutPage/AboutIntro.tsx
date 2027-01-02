@@ -36,8 +36,8 @@ function AboutIntro() {
                     </span>
                 </h1>
                 <p className="arrive">
-                    In my free time, I’m a <button {...word("matcha")}>matcha enthusiast 🍵</button> and I{" "}
-                    love <button {...word("painting")}>art 🎨</button>
+                    By night, I’m a <button {...word("matcha")}>matcha enthusiast 🍵</button> who loves{" "}
+                    making <button {...word("painting")}>art 🎨</button>
                 </p>
             </div>
             <div className="aboutStage arrive">
