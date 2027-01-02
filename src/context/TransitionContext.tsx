@@ -7,7 +7,7 @@ import './transitions.css';
 
 /**
  * project  the picture that was clicked grows into the top of the project's page
- * about    the page opens out of the photo in the menu, which becomes the character
+ * about    the photo in the menu turns over as it grows, with the character on its back
  * fade     everything else
  */
 type Look = 'project' | 'about' | 'fade';
@@ -68,9 +68,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         let landing: HTMLElement | null = null;
         root.dataset.look = look;
         if (from) {
-            const { left, top, width, height } = from.getBoundingClientRect();
-            root.style.setProperty('--from-x', `${left + width / 2}px`);
-            root.style.setProperty('--from-y', `${top + height / 2}px`);
+            if (from instanceof HTMLImageElement) root.style.setProperty('--photo', `url("${from.src}")`);
             from.style.viewTransitionName = 'picture';
         }
 
@@ -84,7 +82,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
             // It arrives by growing, not with the rest of the page
             landing.closest<HTMLElement>('.arrive')?.style.setProperty('animation', 'none');
             landing.style.viewTransitionName = 'picture';
-            await atMost(250, loaded(landing.getAttribute('poster') ?? landing.getAttribute('src')));
+            await atMost(look === 'about' ? 800 : 250, loaded(landing.getAttribute('poster') ?? landing.getAttribute('src')));
         });
         change.ready.catch(() => {}); // skipped, for example in a hidden tab: the page still changes
         change.finished.catch(() => {}).finally(() => {

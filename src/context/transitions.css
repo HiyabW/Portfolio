@@ -64,46 +64,78 @@
   }
 }
 
-/* About: the page opens in a rounded rectangle from the photo in the menu, and the photo drops out of it into the character */
+/* About: the photo in the menu is a card. It lifts out, turns over as it grows, and the character on its back steps out of it. */
 [data-look='about']::view-transition-old(root) {
-  animation: vt-recede 0.95s ease both;
+  animation: vt-recede 0.4s ease both;
 }
 [data-look='about']::view-transition-new(root) {
-  animation: vt-iris 0.95s cubic-bezier(0.6, 0, 0.2, 1) both;
+  animation: vt-in 0.5s 0.3s ease both;
 }
 [data-look='about']::view-transition-group(picture) {
   z-index: 3; /* it comes out of the menu */
-  animation-duration: 0.95s;
-  animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+  animation-duration: 1.05s;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.1, 1);
 }
 [data-look='about']::view-transition-image-pair(picture) {
-  border-radius: 22px;
-  animation: vt-drop 0.95s ease-in-out both;
+  animation: vt-flip 1.05s both;
 }
 [data-look='about']::view-transition-old(picture) {
-  animation: vt-out 0.25s 0.15s ease both;
+  display: none; /* as small as it was in the menu; the card shows the photo itself, which stays sharper */
 }
 [data-look='about']::view-transition-new(picture) {
-  animation: vt-in 0.25s 0.1s ease both;
+  animation: vt-back 1.05s both;
 }
 @keyframes vt-recede {
   to {
-    transform: scale(0.96);
+    opacity: 0;
+    transform: scale(0.97);
   }
 }
-@keyframes vt-iris {
+@keyframes vt-flip {
   from {
-    clip-path: inset(calc(var(--from-y) - 17px) calc(100% - var(--from-x) - 15px) calc(100% - var(--from-y) - 17px) calc(var(--from-x) - 15px) round 8px);
+    transform: perspective(1200px) rotateY(0);
+    background: var(--photo) center / cover;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px #0000;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  42% {
+    transform: perspective(1200px) rotateY(90deg);
+    background: var(--photo) center / cover;
+    border-radius: 18px;
+    box-shadow: 0 18px 44px #0003;
+    animation-timing-function: step-end;
+  }
+  42.01% {
+    transform: perspective(1200px) rotateY(-90deg);
+    background: #cfe3b0; /* matcha green */
+    border-radius: 18px;
+    box-shadow: 0 18px 44px #0003;
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.3, 1);
+  }
+  76% {
+    transform: perspective(1200px) rotateY(0);
+    background: #cfe3b0;
+    border-radius: 30px;
+    box-shadow: 0 18px 44px #0002;
+    animation-timing-function: ease-out;
   }
   to {
-    clip-path: inset(-60px round 60px); /* its corners end outside the window */
+    transform: perspective(1200px) rotateY(0);
+    background: #cfe3b000;
+    border-radius: 30px;
+    box-shadow: 0 18px 44px #0000;
   }
 }
-@keyframes vt-drop {
-  from {
-    border-radius: 8px;
+/* The character is only on the back */
+@keyframes vt-back {
+  from,
+  42% {
+    opacity: 0;
+    animation-timing-function: step-end;
   }
-  45% {
-    transform: rotate(-7deg);
+  42.01%,
+  to {
+    opacity: 1;
   }
 }

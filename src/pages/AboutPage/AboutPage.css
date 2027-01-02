@@ -52,6 +52,15 @@
     line-height: 1.08;
 }
 
+/* The words follow her in */
+.aboutIntro .pageTitle > span {
+    animation-delay: 0.3s;
+}
+
+.aboutIntro .aboutWords .arrive {
+    --d: 0.5s;
+}
+
 /* The same underline as the technologies on the home page */
 .aboutIntro button {
     all: unset;

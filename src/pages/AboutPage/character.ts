@@ -13,7 +13,7 @@ export let Character: ComponentType<any> | null = null;
 
 /**
  * She brings three.js along, so she loads on her own rather than with every page. Asking early means that she is there
- * when About opens, for the menu's photo to grow into. Safe to call often.
+ * when About opens, for the menu's photo to turn into. Safe to call often.
  */
 export const loadCharacter = () => {
     if (!picture) {
