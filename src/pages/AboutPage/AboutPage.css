@@ -52,13 +52,13 @@
     line-height: 1.08;
 }
 
-/* The words follow her in */
+/* The words come as the photo from the menu goes */
 .aboutIntro .pageTitle > span {
-    animation-delay: 0.3s;
+    animation-delay: var(--wait, 0s);
 }
 
 .aboutIntro .aboutWords .arrive {
-    --d: 0.5s;
+    --d: calc(var(--wait, 0s) + 0.15s);
 }
 
 /* The same underline as the technologies on the home page */

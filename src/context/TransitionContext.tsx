@@ -2,12 +2,13 @@ import React, { createContext, useCallback, useContext, useLayoutEffect, useRef 
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { loadCharacter } from '../pages/AboutPage/character.ts';
+import { becomeHer } from './becomeHer.ts';
 import { loadGame } from '../pages/Projects/loadGame.ts';
 import './transitions.css';
 
 /**
  * project  the picture that was clicked grows into the top of the project's page
- * about    the photo in the menu turns over as it grows, with the character on its back
+ * about    the photo in the menu fills the window and turns into the character (becomeHer.ts)
  * fade     everything else
  */
 type Look = 'project' | 'about' | 'fade';
@@ -15,7 +16,6 @@ type TransitionTo = (path: string, look?: Look, from?: HTMLElement | null) => vo
 
 const LANDS_ON: Partial<Record<Look, string>> = {
     project: '.csHeroMedia > video, .csHeroMedia .taGameStage',
-    about: '.aboutIntro img',
 };
 
 const TOKYO = '/projects/tokyoAfterfall';
@@ -57,7 +57,15 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
             if (!path.startsWith('/#') && path !== '/') window.scrollTo({ top: 0, behavior: 'instant' });
         };
 
-        if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (look === 'about') {
+            if (from && !calm) becomeHer(from, open).then((done) => done || transitionTo(path));
+            else transitionTo(path);
+            return;
+        }
+
+        // A fade on its own moves nothing, so About keeps it for people who ask for less motion
+        if (!document.startViewTransition || (calm && path !== '/about')) {
             if (from?.dataset.copy) from.remove();
             open();
             return;
@@ -68,7 +76,6 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         let landing: HTMLElement | null = null;
         root.dataset.look = look;
         if (from) {
-            if (from instanceof HTMLImageElement) root.style.setProperty('--photo', `url("${from.src}")`);
             from.style.viewTransitionName = 'picture';
         }
 
@@ -82,7 +89,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
             // It arrives by growing, not with the rest of the page
             landing.closest<HTMLElement>('.arrive')?.style.setProperty('animation', 'none');
             landing.style.viewTransitionName = 'picture';
-            await atMost(look === 'about' ? 800 : 250, loaded(landing.getAttribute('poster') ?? landing.getAttribute('src')));
+            await atMost(250, loaded(landing.getAttribute('poster') ?? landing.getAttribute('src')));
         });
         change.ready.catch(() => {}); // skipped, for example in a hidden tab: the page still changes
         change.finished.catch(() => {}).finally(() => {
