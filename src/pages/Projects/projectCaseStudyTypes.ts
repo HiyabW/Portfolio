@@ -12,8 +12,6 @@ export type HeroData = {
     dates: string;
     role: string;
     videoSrc?: string;
-    /** Width / height of the video, so the page keeps its place while it loads. 16 / 9 if left out. */
-    videoRatio?: string;
     /** A bar to pause the video or go back in it, for videos long enough to miss the start of. */
     videoControls?: boolean;
     /** Something to use instead of the video, such as a playable demo. */
@@ -80,7 +78,6 @@ export type EmbedBlock = {
     label: string;
     title: string;
     url: string;
-    shape: "video" | "prototype";
 };
 
 export type PersonaBlock = {
@@ -118,19 +115,7 @@ export type CaseStudySection = {
     blocks: CaseStudyBlock[];
 };
 
-export type AccentColor = {
-    /** Primary accent, used for navigation links, highlight text and outlines */
-    primary: string;
-    /** Subtle tint, used for card and list-item backgrounds */
-    background: string;
-};
-
 export type ProjectCaseStudyData = {
-    /**
-     * Optional theme accent. Defaults to the blue PadPal palette when omitted.
-     * Override per-project to give each case study its own color identity.
-     */
-    accentColor?: AccentColor;
     hero: HeroData;
     /** Shown in this order. Each project picks its own sections. */
     sections: CaseStudySection[];

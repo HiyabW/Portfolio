@@ -71,7 +71,6 @@ const padpalData: ProjectCaseStudyData = {
                     type: "embed",
                     label: "Full app walkthrough",
                     title: "PadPal video",
-                    shape: "video",
                     url: "https://www.youtube.com/embed/Hd4mF6R9ZKI?autoplay=1&mute=1&loop=1&playlist=Hd4mF6R9ZKI",
                 },
             ],

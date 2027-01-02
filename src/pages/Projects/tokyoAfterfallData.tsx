@@ -5,11 +5,6 @@ import TokyoAfterfallGame from "./TokyoAfterfallGame.tsx";
 const SCREENS = "/images/tokyoAfterfallHifis";
 
 const tokyoAfterfallData: ProjectCaseStudyData = {
-    accentColor: {
-        primary: "#B83A42",
-        background: "#faeaeb",
-    },
-
     hero: {
         title: "Tokyo Afterfall",
         tagline: (
@@ -192,7 +187,6 @@ const tokyoAfterfallData: ProjectCaseStudyData = {
                     type: "embed",
                     label: "Partial design walkthrough",
                     title: "Tokyo Afterfall design walkthrough",
-                    shape: "video",
                     url: "https://www.youtube.com/embed/KDChzTR9Hcc?autoplay=1&mute=1&loop=1&playlist=KDChzTR9Hcc",
                 },
             ],
