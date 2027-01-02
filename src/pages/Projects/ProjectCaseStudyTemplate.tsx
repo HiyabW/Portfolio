@@ -76,7 +76,7 @@ function NextProject({ path }: { path: string }) {
 }
 
 function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
-    const { hero, sections, accentColor } = data;
+    const { hero, sections } = data;
     const { pathname } = useLocation();
     const activeSectionId = useActiveSection(sections);
     const [viewer, setViewer] = useState<Viewer | null>(null);
@@ -88,7 +88,7 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
     }, []);
 
     // Each project keeps the colour it has on the home page.
-    const glow = projects.find((p) => p.link === pathname)?.glow ?? accentColor?.primary ?? "#3b82f6";
+    const glow = projects.find((p) => p.link === pathname)?.glow ?? "#3b82f6";
 
     return (
         <main className="page caseStudyPage" style={{ "--glow-color": glow } as React.CSSProperties}>
@@ -114,7 +114,7 @@ function ProjectCaseStudyTemplate({ data }: { data: ProjectCaseStudyData }) {
             {hero.media && <div className="csHeroMedia arrive">{hero.media}</div>}
             {hero.videoSrc && !hero.media && (
                 <figure className="csHeroMedia arrive">
-                    <video ref={heroVideo} style={{ aspectRatio: hero.videoRatio ?? "16 / 9" }} src={hero.videoSrc} poster={posterOf(hero.videoSrc)} autoPlay loop muted playsInline />
+                    <video ref={heroVideo} style={{ aspectRatio: "16 / 9" }} src={hero.videoSrc} poster={posterOf(hero.videoSrc)} autoPlay loop muted playsInline />
                     {hero.videoControls && <VideoBar video={heroVideo} label={hero.videoLabel ?? "Video"} />}
                     <figcaption className="csLabel">{hero.videoLabel ?? "Preview"}</figcaption>
                 </figure>
