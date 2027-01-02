@@ -782,5 +782,3 @@ function TouchPad({ touch, onJump, onSwing }: { touch: React.MutableRefObject<{ 
         </div>
     );
 }
-
-export default TokyoAfterfall;

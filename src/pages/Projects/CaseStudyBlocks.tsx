@@ -188,7 +188,7 @@ function CaseStudyBlockView({ block, onOpenImage }: { block: CaseStudyBlock; onO
                         src={block.url}
                         title={block.title}
                         loading="lazy"
-                        className={`csEmbed csEmbed-${block.shape}`}
+                        className="csEmbed"
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                         allowFullScreen
                     />
