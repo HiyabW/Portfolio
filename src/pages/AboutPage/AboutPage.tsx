@@ -10,7 +10,7 @@ const numbers = [
     { value: "4+", label: "years building full-stack software" },
     { value: "~1,500", label: "engineers in the Claude Code workshops I designed and led" },
     { value: "5", label: "engineers I onboarded and mentored" },
-    { value: "6", label: "awards, including four SPOT Awards" },
+    { value: "6", label: "company awards, with recognition from customers, project leads and my general manager" },
 ];
 
 const earlier = [
