@@ -100,7 +100,7 @@
 }
 .dock .me {
   display: block;
-  width: 30px; /* the About portrait's shape, which it grows into */
+  width: 30px; /* about the shape of the character's picture, which it turns into */
   height: 34px;
   margin: 0 auto;
   object-fit: cover;

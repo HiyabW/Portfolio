@@ -55,7 +55,7 @@ const capabilityChatbotData: ProjectCaseStudyData = {
                         { label: "What it is", value: "An AI feature inside an existing internal tool" },
                         { label: "What I built", value: "The chat interface, document search, tool calls and the agent behind them" },
                         { label: "AI", value: "OpenCode SDK, retrieval-augmented generation (RAG), tool calling" },
-                        { label: "Data", value: "Vector database, MinIO, the app's own APIs" },
+                        { label: "Data and tools", value: "Vector database, MinIO, Docker, the app's own APIs" },
                         { label: "First version", value: "A custom two-step harness in Python" },
                         { label: "Confidentiality", value: "High level only, with no customer information or real screens" },
                     ],

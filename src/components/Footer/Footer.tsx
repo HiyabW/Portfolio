@@ -9,7 +9,7 @@ function Footer() {
             <nav aria-label="Contact">
                 <a href="mailto:hiyabwoldegebriel@gmail.com">Email</a>
                 <a href="https://github.com/HiyabW">GitHub</a>
-                <a href="https://www.linkedin.com/in/hiyab-woldegebriel-119009178/">LinkedIn</a>
+                <a href="https://www.linkedin.com/in/hiyab-woldegebriel/">LinkedIn</a>
             </nav>
         </footer>
     );

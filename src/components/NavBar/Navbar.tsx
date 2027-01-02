@@ -2,7 +2,7 @@ import React from "react";
 import { useLocation } from "react-router-dom";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 
-import { loadPortrait } from "../../pages/AboutPage/portrait.ts";
+import { loadCharacter } from "../../pages/AboutPage/character.ts";
 import { useAway } from "./useAway";
 import "./Navbar.css";
 
@@ -22,11 +22,12 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
     const { transitionTo } = usePageTransition();
     const away = useAway(pathname);
 
-    // Once this page has what it needs, get the About photo ready
+    // Once this page has what it needs, get the character on About ready
     React.useEffect(() => {
-        if (document.readyState === "complete") return loadPortrait();
-        window.addEventListener("load", loadPortrait);
-        return () => window.removeEventListener("load", loadPortrait);
+        const load = () => { loadCharacter(); };
+        if (document.readyState === "complete") return load();
+        window.addEventListener("load", load);
+        return () => window.removeEventListener("load", load);
     }, []);
 
     const to = (path: string, here?: () => void) => (e: React.MouseEvent<HTMLElement>) => {
@@ -75,9 +76,9 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
                     href="/about"
                     aria-current={pathname === "/about" ? "page" : undefined}
                     onClick={to("/about")}
-                    onPointerEnter={loadPortrait}
-                    onPointerDown={loadPortrait}
-                    onFocus={loadPortrait}
+                    onPointerEnter={loadCharacter}
+                    onPointerDown={loadCharacter}
+                    onFocus={loadCharacter}
                 >
                     <i className="art" aria-hidden="true">
                         <img className="me" src="/images/home/me.jpg" alt="" width="168" height="168" />
