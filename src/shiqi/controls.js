@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { motion, poke, FRAME } from './lib/motion'
+import { watch } from './lib/act'
+import { motion, poke, EYE_Y, FRAME } from './lib/motion'
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), TAU = 2 * Math.PI
 const LIMIT = { zoom: [0.8, 7], x: [-4, 4], y: [-6.2, 6.5], pitch: [-0.1, 0.75] }
@@ -33,6 +34,15 @@ export function useTurntable(ref, { enabled, immersive, onTouch }) {
       motion.wake(); onTouch?.()
     }
     const up = (e) => { if (!pts.delete(e.pointerId)) return; pinch = 0; if (!pts.size) { el.style.cursor = 'grab'; motion.tYaw += clamp(fling * 7, -1.2, 1.2); fling = 0; motion.wake() } }
+    // a mouse over her: she looks at it (lib/act.js), except while it is turning her
+    const see = (e) => {
+      if (e.pointerType === 'touch') return
+      const r = el.getBoundingClientRect(), asp = r.width / r.height, H = Math.max(FRAME, 9.6 / asp) / motion.zoom
+      watch.on = !e.buttons; watch.to = [motion.x + ((e.clientX - r.left) / r.width - 0.5) * asp * H, EYE_Y + motion.y - ((e.clientY - r.top) / r.height - 0.5) * H]
+    }
+    const unsee = () => { watch.on = false }
+    for (const t of ['pointerenter', 'pointermove', 'pointerdown', 'pointerup']) on(t, see)
+    for (const t of ['pointerleave', 'pointercancel']) on(t, unsee)
     window.addEventListener('pointermove', move, { signal: off.signal })
     for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, up, { signal: off.signal })
     on('wheel', (e) => { if (!immersive && !e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), e.clientX, e.clientY) }, { passive: false })
@@ -43,6 +53,6 @@ export function useTurntable(ref, { enabled, immersive, onTouch }) {
       const k = { ArrowLeft: () => (motion.tYaw -= 0.35), ArrowRight: () => (motion.tYaw += 0.35), ArrowUp: () => tilt(0.1), ArrowDown: () => tilt(-0.1), '+': () => zoomMid(1.25), '=': () => zoomMid(1.25), '-': () => zoomMid(0.8), 0: reset, ' ': () => poke() }[e.key]
       if (k) { e.preventDefault(); k(); motion.wake(); onTouch?.() }
     })
-    return () => off.abort()
+    return () => { off.abort(); unsee() }
   }, [ref, enabled, immersive, onTouch])
 }

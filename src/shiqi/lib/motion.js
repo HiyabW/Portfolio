@@ -1,4 +1,4 @@
-import { act, resetAct, stepAct, moving as acting } from './act'
+import { act, resetAct, stepAct, watch, moving as acting } from './act'
 
 // Framing in world units: camera height, and how much of the scene fits the window.
 export const EYE_Y = 6.92, FRAME = 15.7
@@ -28,6 +28,7 @@ export const motion = {
   swing: { bag: spring(48, 6.5, 0.05), charm: spring(90, 7.5, 0.12), cord: spring(40, 6, 0.1), tie: spring(75, 8, 0.035) },
 }
 export function step(dt) {
+  watch.turn = motion.yaw
   stepAct(dt)
   const m = motion, prev = m.all ?? 0, pv = m.pall ?? 0, k = 1 - Math.exp(-dt * 9), c = m.shot
   if (c && c.t < 1) { // a camera move: ease in, ease out. Anyone dragging takes over at once.
