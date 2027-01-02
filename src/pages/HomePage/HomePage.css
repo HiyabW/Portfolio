@@ -54,8 +54,8 @@ html.home-locked {
   position: absolute;
   left: var(--gutter);
   right: var(--gutter);
-  top: 74px;
-  height: calc(var(--fan, 76svh) - 74px); /* between the menu and the cards */
+  top: var(--menu-end);
+  height: calc(var(--fan, 76svh) - var(--menu-end)); /* between the menu and the cards */
   display: flex;
   flex-direction: column;
   justify-content: center;

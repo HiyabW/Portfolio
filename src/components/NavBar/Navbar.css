@@ -150,7 +150,7 @@
   --u: -11px;
 }
 
-/* Phones: LinkedIn and Email fold into Contact, so four items have room to breathe */
+/* Phones: LinkedIn and Email fold into Contact, and the bar shrinks to icons only */
 .dock .contact {
   display: none;
   position: relative;
@@ -222,6 +222,19 @@
   background: var(--hover);
 }
 @media (max-width: 520px) {
+  .dock {
+    top: 10px;
+    gap: 4px;
+    height: 48px;
+    padding: 0 6px;
+    border-radius: 18px;
+  }
+  .dock .logo {
+    padding: 0 9px 0 5px;
+  }
+  .dock .logo img {
+    height: 34px;
+  }
   .dock .onWide {
     display: none !important;
   }
@@ -230,7 +243,27 @@
   }
   .dock nav > a,
   .dock .contact button {
-    width: clamp(48px, (100vw - 112px) / 4, 66px);
+    align-content: center;
+    width: 48px;
+    height: 48px;
+  }
+  .dock nav > a .art,
+  .dock .contact button .art {
+    zoom: 0.8;
+  }
+  /* The names stay for screen readers */
+  .dock nav > a span,
+  .dock .contact button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dock .sheet {
+    top: calc(100% + 10px);
+    right: -6px;
   }
 }
 
