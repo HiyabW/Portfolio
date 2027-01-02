@@ -7,6 +7,8 @@ import { useAway } from "./useAway";
 import "./Navbar.css";
 
 const RESUME = "https://drive.google.com/file/d/1FfE7ADeQH9Zn20GMBc1hPOQTqTLzfaE8/view?usp=sharing";
+const LINKEDIN = "https://www.linkedin.com/in/hiyab-woldegebriel/";
+const EMAIL = "hiyabwoldegebriel@gmail.com";
 
 interface NavbarProps {
     // The home page scrolls itself instead of changing page
@@ -101,6 +103,39 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
                         </svg>
                     </i>
                     <span>Resume</span>
+                </a>
+                <a href={LINKEDIN} target="_blank" rel="noreferrer">
+                    <i className="art" aria-hidden="true">
+                        <svg viewBox="0 0 40 34">
+                            <defs>
+                                <linearGradient id="dockLinkedIn" x2="0" y2="1">
+                                    <stop stopColor="#2f86dc" />
+                                    <stop offset="1" stopColor="#0a66c2" />
+                                </linearGradient>
+                            </defs>
+                            <rect x="4.500" y="1.500" width="31" height="31" rx="7.500" fill="url(#dockLinkedIn)" />
+                            <circle cx="13" cy="10.200" r="2.400" fill="#fff" />
+                            <path
+                                d="M13 15v10.500M19.200 25.500V15M19.200 20c0-2.300 1.500-3.500 3.500-3.500s3.600 1.200 3.600 3.800v5.200"
+                                fill="none"
+                                stroke="#fff"
+                                strokeWidth="3.800"
+                            />
+                        </svg>
+                    </i>
+                    <span>LinkedIn</span>
+                </a>
+                <a href={`mailto:${EMAIL}`} title={EMAIL}>
+                    <i className="art" aria-hidden="true">
+                        <svg viewBox="0 0 40 34">
+                            <rect x="2.500" y="4" width="35" height="26" rx="4" fill="#fff" stroke="#0000001f" />
+                            <path d="M2.500 9v17a4 4 0 0 0 4 4H10V14.500z" fill="#4285f4" />
+                            <path d="M37.500 9v17a4 4 0 0 1-4 4H30V14.500z" fill="#34a853" />
+                            <path d="M30 14.500 37.500 9V8a4 4 0 0 0-6.400-3.200L30 5.700z" fill="#fbbc04" />
+                            <path d="M10 14.500 2.500 9V8a4 4 0 0 1 6.400-3.200L20 13.100l11.100-8.300L30 14.500 20 22z" fill="#ea4335" />
+                        </svg>
+                    </i>
+                    <span>Email</span>
                 </a>
             </nav>
         </header>
