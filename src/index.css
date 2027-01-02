@@ -16,6 +16,7 @@
   --badge: #212121;
   --badge-ink: #fff;
   --glass: #ffffff73;
+  --sheet: #fafafc; /* a menu over the page, which glass inside glass can't blur */
   --rim: #ffffffd9;
   --rim-low: #ffffff59;
   --grid: 0.2; /* strength of the background grid */
@@ -44,6 +45,7 @@
     --badge: #2b2b30;
     --badge-ink: #f3f3f5;
     --glass: #2a2a3080;
+    --sheet: #232328;
     --rim: #ffffff2e;
     --rim-low: #ffffff0f;
     --grid: 0.3;
