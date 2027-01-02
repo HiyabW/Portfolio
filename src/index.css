@@ -18,6 +18,7 @@
   --glass: #ffffff73;
   --rim: #ffffffd9;
   --rim-low: #ffffff59;
+  --me-tile: #cfe3b0; /* matcha green, behind the face in the menu */
   --grid: 0.2; /* strength of the background grid */
   --glow: 0.3; /* strength of a project's colour behind its picture */
   --on-light: block;

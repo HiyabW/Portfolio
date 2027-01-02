@@ -64,46 +64,50 @@
   }
 }
 
-/* About: the page opens in a rounded rectangle from the photo in the menu, and the photo drops out of it into the character */
+/* About: the face in the menu is a hole in front of her whole picture. She comes forward while the hole opens around her. */
 [data-look='about']::view-transition-old(root) {
-  animation: vt-recede 0.95s ease both;
+  animation: vt-recede 0.35s ease both;
 }
 [data-look='about']::view-transition-new(root) {
-  animation: vt-iris 0.95s cubic-bezier(0.6, 0, 0.2, 1) both;
+  animation: vt-in 0.5s 0.25s ease both;
 }
 [data-look='about']::view-transition-group(picture) {
-  z-index: 3; /* it comes out of the menu */
-  animation-duration: 0.95s;
-  animation-timing-function: cubic-bezier(0.5, 0, 0.1, 1);
+  z-index: 3; /* she comes out of the menu */
+  animation: vt-forward 0.95s cubic-bezier(0.6, 0, 0.1, 1) both;
 }
 [data-look='about']::view-transition-image-pair(picture) {
-  border-radius: 22px;
-  animation: vt-drop 0.95s ease-in-out both;
+  overflow: visible;
+  border-radius: 0;
+  animation: vt-hole 0.95s cubic-bezier(0.6, 0, 0.1, 1) both;
 }
 [data-look='about']::view-transition-old(picture) {
-  animation: vt-out 0.25s 0.15s ease both;
+  display: none; /* the same face, already in the new picture */
 }
 [data-look='about']::view-transition-new(picture) {
-  animation: vt-in 0.25s 0.1s ease both;
+  animation: none;
 }
 @keyframes vt-recede {
   to {
-    transform: scale(0.96);
+    opacity: 0;
+    transform: scale(0.97);
   }
 }
-@keyframes vt-iris {
+@keyframes vt-forward {
   from {
-    clip-path: inset(calc(var(--from-y) - 17px) calc(100% - var(--from-x) - 15px) calc(100% - var(--from-y) - 17px) calc(var(--from-x) - 15px) round 8px);
-  }
-  to {
-    clip-path: inset(-60px round 60px); /* its corners end outside the window */
+    transform: translate(var(--whole-x), var(--whole-y));
+    width: var(--whole-w);
+    height: var(--whole-h);
   }
 }
-@keyframes vt-drop {
+@keyframes vt-hole {
   from {
-    border-radius: 8px;
+    clip-path: inset(var(--hole) round 8px);
+    background-color: var(--me-tile);
   }
   45% {
-    transform: rotate(-7deg);
+    background-color: transparent;
+  }
+  to {
+    clip-path: inset(0% round 60px);
   }
 }

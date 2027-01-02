@@ -1,13 +1,13 @@
 import React, { createContext, useCallback, useContext, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { loadCharacter } from '../pages/AboutPage/character.ts';
+import { HEADSHOT, loadCharacter } from '../pages/AboutPage/character.ts';
 import { loadGame } from '../pages/Projects/loadGame.ts';
 import './transitions.css';
 
 /**
  * project  the picture that was clicked grows into the top of the project's page
- * about    the page opens out of the photo in the menu, which becomes the character
+ * about    the face in the menu grows, and turns out to be the whole character
  * fade     everything else
  */
 type Look = 'project' | 'about' | 'fade';
@@ -69,8 +69,16 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         root.dataset.look = look;
         if (from) {
             const { left, top, width, height } = from.getBoundingClientRect();
-            root.style.setProperty('--from-x', `${left + width / 2}px`);
-            root.style.setProperty('--from-y', `${top + height / 2}px`);
+            if (look === 'about') {
+                // Where her whole picture would be if the face in the menu were a hole that shows part of it
+                const [x, y, w, h] = HEADSHOT;
+                const [fullWidth, fullHeight] = [width / w, height / h];
+                root.style.setProperty('--whole-x', `${left - x * fullWidth}px`);
+                root.style.setProperty('--whole-y', `${top - y * fullHeight}px`);
+                root.style.setProperty('--whole-w', `${fullWidth}px`);
+                root.style.setProperty('--whole-h', `${fullHeight}px`);
+                root.style.setProperty('--hole', [y, 1 - x - w, 1 - y - h, x].map((part) => `${part * 100}%`).join(' '));
+            }
             from.style.viewTransitionName = 'picture';
         }
 
@@ -84,7 +92,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
             // It arrives by growing, not with the rest of the page
             landing.closest<HTMLElement>('.arrive')?.style.setProperty('animation', 'none');
             landing.style.viewTransitionName = 'picture';
-            await atMost(250, loaded(landing.getAttribute('poster') ?? landing.getAttribute('src')));
+            await atMost(look === 'about' ? 800 : 250, loaded(landing.getAttribute('poster') ?? landing.getAttribute('src')));
         });
         change.ready.catch(() => {}); // skipped, for example in a hidden tab: the page still changes
         change.finished.catch(() => {}).finally(() => {
