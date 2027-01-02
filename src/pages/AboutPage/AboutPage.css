@@ -371,6 +371,7 @@
     overflow: hidden;
     break-inside: avoid;
     cursor: zoom-in;
+    position: relative;
 }
 
 .photoWall img {
@@ -383,6 +384,19 @@
 .photoWall button:hover img,
 .photoWall button:focus-visible img {
     scale: 1.03;
+}
+
+/* A small label on one photo, the same in light and dark because it sits on the picture */
+.photoTag {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 3px 13px 5px;
+    border-radius: 99px;
+    background: #fffffff0;
+    color: #16171a;
+    font: italic 20px/1.1 var(--serif);
+    rotate: -4deg;
 }
 
 @media (max-width: 920px) {
@@ -508,6 +522,13 @@
     .photoWall button {
         margin-bottom: 10px;
         border-radius: 12px;
+    }
+
+    .photoTag {
+        left: 8px;
+        bottom: 8px;
+        padding: 2px 10px 4px;
+        font-size: 17px;
     }
 }
 
