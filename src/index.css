@@ -3,7 +3,6 @@
   color-scheme: light;
   --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif; /* names and headings, always italic */
   --sans: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  --secondary-font: var(--sans);
 
   --bg: #eeeef0;
   --ink: #141416;

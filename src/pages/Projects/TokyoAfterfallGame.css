@@ -31,7 +31,7 @@
 
 .taGame figcaption {
     margin-top: 1rem;
-    font-family: var(--secondary-font);
+    font-family: var(--sans);
     font-size: 0.9375rem;
     line-height: 1.6;
     color: var(--soft);
