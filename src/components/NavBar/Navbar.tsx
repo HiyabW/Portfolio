@@ -128,11 +128,20 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
                 <a href={`mailto:${EMAIL}`} title={EMAIL}>
                     <i className="art" aria-hidden="true">
                         <svg viewBox="0 0 40 34">
-                            <rect x="2.500" y="4" width="35" height="26" rx="4" fill="#fff" stroke="#0000001f" />
-                            <path d="M2.500 9v17a4 4 0 0 0 4 4H10V14.500z" fill="#4285f4" />
-                            <path d="M37.500 9v17a4 4 0 0 1-4 4H30V14.500z" fill="#34a853" />
-                            <path d="M30 14.500 37.500 9V8a4 4 0 0 0-6.400-3.200L30 5.700z" fill="#fbbc04" />
-                            <path d="M10 14.500 2.500 9V8a4 4 0 0 1 6.400-3.200L20 13.100l11.100-8.300L30 14.500 20 22z" fill="#ea4335" />
+                            <defs>
+                                <linearGradient id="dockMail" x2="0" y2="1">
+                                    <stop className="tileTop" />
+                                    <stop offset="1" className="tileEnd" />
+                                </linearGradient>
+                            </defs>
+                            <rect className="tile" x="4.500" y="1.500" width="31" height="31" rx="7.500" fill="url(#dockMail)" />
+                            <g transform="translate(20 17) scale(.27) translate(-96 -75)">
+                                <path d="M58 108h14V74L52 59v43c0 3.320 2.690 6 6 6" fill="#4285f4" />
+                                <path d="M120 108h14c3.320 0 6-2.690 6-6V59l-20 15" fill="#34a853" />
+                                <path d="M120 48v26l20-15v-8c0-7.420-8.470-11.650-14.400-7.200" fill="#fbbc04" />
+                                <path d="M72 74V48l24 18 24-18v26L96 92" fill="#ea4335" />
+                                <path d="M52 51v8l20 15V48l-5.600-4.200c-5.940-4.450-14.400-.220-14.400 7.200" fill="#c5221f" />
+                            </g>
                         </svg>
                     </i>
                     <span>Email</span>
