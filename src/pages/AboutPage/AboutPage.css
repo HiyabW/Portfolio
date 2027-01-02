@@ -7,17 +7,84 @@
     margin-top: clamp(96px, 11vw, 160px);
 }
 
-/* The home page opens with a name in the middle. This one opens with the person: portrait first, then a thought. */
+/* The home page opens with a name in the middle. This one opens with a character, as tall as the window, and the words that move her. */
+.aboutPage {
+    padding-top: 0;
+}
+
 .aboutIntro {
+    position: relative;
+    z-index: 2; /* her shoes and the words stay sharp, above the frost */
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: center;
-    gap: clamp(36px, 7vw, 104px);
+    gap: clamp(20px, 3.5vw, 56px);
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.aboutStage {
+    --top: 36px; /* her hair starts just under the menu */
+    position: relative;
+    order: -1;
+    height: clamp(340px, 100vh - var(--top), 1060px);
+    height: clamp(340px, 100svh - var(--top), 1060px);
+    margin-top: var(--top);
+}
+
+.aboutCharacter {
+    height: 100%;
+    container-type: size;
+}
+
+/* Her still picture while her code loads, placed exactly as she places it herself */
+.aboutCharacter > img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: min(100cqh, 163.54cqw);
+    aspect-ratio: 3 / 4;
+    transform: translate(-50%, -50%);
 }
 
 .aboutIntro .pageTitle {
-    font-size: clamp(38px, 4.9vw, 70px);
-    line-height: 1.02;
+    font-size: clamp(44px, 5vw, 76px);
+    line-height: 1.08;
+}
+
+/* The words follow her in */
+.aboutIntro .pageTitle > span {
+    animation-delay: 0.3s;
+}
+
+.aboutIntro .aboutWords .arrive {
+    --d: 0.5s;
+}
+
+/* The same underline as the technologies on the home page */
+.aboutIntro button {
+    all: unset;
+    padding-bottom: 2px;
+    color: var(--ink);
+    cursor: pointer;
+    white-space: nowrap;
+    background:
+        linear-gradient(var(--ink), var(--ink)) 0 100% / 0 1.5px no-repeat,
+        radial-gradient(circle, var(--soft) 0.8px, transparent 1.1px) 0 100% / 5px 2px repeat-x;
+    transition: background-size 0.45s var(--out);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.aboutIntro button.on {
+    background-size:
+        100% 1.5px,
+        5px 2px;
+}
+
+.aboutIntro button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+    border-radius: 4px;
 }
 
 .aboutIntro p {
@@ -28,29 +95,6 @@
     line-height: 1.5;
     letter-spacing: -0.01em;
     text-wrap: pretty;
-}
-
-.aboutIntro a {
-    color: var(--ink);
-    text-decoration: underline dotted 1.5px;
-    text-underline-offset: 6px;
-}
-
-.aboutIntro a:hover {
-    text-decoration-style: solid;
-}
-
-/* Tilted like the cards on the home page */
-.aboutIntro img {
-    display: block;
-    order: -1;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 4.6;
-    object-fit: cover;
-    background: var(--panel) center / cover; /* a blurred copy, until the photo is in */
-    border-radius: var(--radius);
-    rotate: -2.5deg;
 }
 
 /* ---------- Background: a short story, then numbers ---------- */
@@ -286,6 +330,15 @@
 }
 
 @media (prefers-color-scheme: dark) {
+    /* A studio light behind her, so that her black hair doesn't vanish into the page */
+    .aboutStage::before {
+        content: "";
+        position: absolute;
+        inset: -14% -8% 0;
+        background: radial-gradient(50% 50% at 50% 46%, #ffffff5c, #ffffff2b 50%, #ffffff0d 78%, transparent);
+        pointer-events: none;
+    }
+
     .aboutTools {
         --tray: #ffffff0d;
     }
@@ -363,16 +416,51 @@
     }
 }
 
-@media (max-width: 760px) {
+/* Her above, the words below, both on the first screen: a tap on a word has to show */
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
     .aboutIntro {
         grid-template-columns: 1fr;
-        gap: 32px;
+        align-content: start;
+        gap: 12px;
+        min-height: 0;
     }
 
-    .aboutIntro img {
-        width: min(72%, 320px);
+    .aboutStage {
+        --top: 58px;
+        height: clamp(300px, 57vh, 900px);
+        height: clamp(300px, 57svh, 900px);
+        margin-inline: calc(-1 * var(--gutter)); /* room for her easel */
+    }
+}
+
+/* A phone on its side */
+@media (min-width: 761px) and (max-height: 500px) {
+    .aboutWords {
+        padding-top: 72px;
     }
 
+    .aboutIntro .pageTitle {
+        font-size: 40px;
+    }
+
+    .aboutIntro p {
+        margin-top: 12px;
+        font-size: 17px;
+    }
+}
+
+@media (min-width: 600px) and (max-width: 1100px) and (orientation: portrait) {
+    .aboutStage {
+        height: 66vh;
+        height: 66svh;
+    }
+
+    .aboutIntro .pageTitle {
+        font-size: 8vw;
+    }
+}
+
+@media (max-width: 760px) {
     .aboutEarlier {
         grid-template-columns: 1fr;
     }

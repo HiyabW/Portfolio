@@ -1,0 +1,2 @@
+// Shadow-casting mesh shorthand. Materials that bend with her body bring a shadow version that bends the same way.
+export const M = ({ g, m, cast = true, receive = true, ...p }) => { const d = (Array.isArray(m) ? m[0] : m)?.userData.depth; return <mesh geometry={g} material={m} castShadow={cast} receiveShadow={receive} {...(d ? { customDepthMaterial: d, frustumCulled: false } : null)} {...p} /> }
