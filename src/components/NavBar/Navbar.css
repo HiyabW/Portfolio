@@ -100,7 +100,7 @@
 }
 .dock .me {
   display: block;
-  width: 30px; /* cut from me-large.webp, which takes over when About opens */
+  width: 30px; /* about the shape of the character's picture, which it turns into */
   height: 34px;
   margin: 0 auto;
   object-fit: cover;

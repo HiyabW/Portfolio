@@ -3,7 +3,6 @@ import { useLocation } from "react-router-dom";
 import { usePageTransition } from "../../context/TransitionContext.tsx";
 
 import { loadCharacter } from "../../pages/AboutPage/character.ts";
-import { loadPhoto } from "../../context/becomeHer.ts";
 import { useAway } from "./useAway";
 import "./Navbar.css";
 
@@ -23,10 +22,7 @@ function Navbar({ onLogo, onProjects, onLeave }: NavbarProps) {
 
     // Once this page has what it needs, get the character on About ready
     React.useEffect(() => {
-        const load = () => {
-            loadPhoto();
-            loadCharacter();
-        };
+        const load = () => { loadCharacter(); };
         if (document.readyState === "complete") return load();
         window.addEventListener("load", load);
         return () => window.removeEventListener("load", load);

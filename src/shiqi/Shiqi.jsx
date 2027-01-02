@@ -8,13 +8,12 @@ import poster from './img/poster.webp'
 
 const Scene = lazy(() => import('./Scene'))
 class Guard extends Component { state = { bad: false }; static getDerivedStateFromError = () => ({ bad: true }); render() { return this.state.bad ? null : this.props.children } }
-// Resolves once the still picture is really on screen and nothing on the page is moving: starting 3D can hold up the whole page for a moment.
+// Resolves once the still picture is really on screen and has stopped moving: starting 3D can hold up the whole page for a moment.
 const frame = () => new Promise((done) => requestAnimationFrame(done))
 async function pictureShown(box) {
   await box.querySelector('img').decode().catch(() => {})
   await frame()
-  const moving = () => document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations !== Infinity)
-  for (let now = moving(); now.length; now = moving()) await Promise.all(now.map((a) => a.finished.catch(() => {})))
+  await Promise.all(document.getAnimations().filter((a) => a.effect?.target?.contains(box) && a.effect.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {})))
   await frame(); await frame()
 }
 const fill = { position: 'absolute', inset: 0 }
