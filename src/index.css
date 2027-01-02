@@ -27,7 +27,16 @@
   --radius: 22px;
   --radius-small: 14px;
   --navbar-height: 76px;
+  --menu-end: 74px; /* bottom edge of the glass dock, also in heroEngine.js */
   --out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The menu is icons only on phones */
+@media (max-width: 520px) {
+  :root {
+    --navbar-height: 60px;
+    --menu-end: 58px;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

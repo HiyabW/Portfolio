@@ -426,7 +426,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       idle = 0;
 
     // ---------- Layout ----------
-    const MENU = 74; // bottom edge of the glass dock
+    const menuEnd = () => (W <= 520 ? 58 : 74); // bottom edge of the glass dock, which is shorter on phones
     let stale = true, // the canvas needs a new size
       quality = 2,
       GAP,
@@ -465,7 +465,7 @@ export function mountHero(home, { projects: list, start, opening: mayOpen }) {
       w = Math.min(w, h * 1.5);
       half = { x: w / 2, y: h / 2 };
       pitch = w * 1.15;
-      mid = { x: W / 2, y: MENU + (seenH - MENU - h - GAP - words) / 2 + h / 2 }; // picture and words centred below the menu
+      mid = { x: W / 2, y: menuEnd() + (seenH - menuEnd() - h - GAP - words) / 2 + h / 2 }; // picture and words centred below the menu
       const span = Math.min(W - (phone ? 8 : 2 * clamp(W * 0.07, 20, 100)), 1240),
         gap = span / (tall ? N : Math.max(N, 5.8)); // a few cards stay small and only peek in, so the intro keeps its space
       fan = { gap, w: gap * 1.09, h: gap * (phone ? 1.9 : 1.2) };
