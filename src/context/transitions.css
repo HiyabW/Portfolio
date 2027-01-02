@@ -64,7 +64,7 @@
   }
 }
 
-/* About: the page opens in a rounded rectangle from the photo in the menu, and the photo drops out of it into the portrait */
+/* About: the page opens in a rounded rectangle from the photo in the menu, and the photo drops out of it into the character */
 [data-look='about']::view-transition-old(root) {
   animation: vt-recede 0.95s ease both;
 }

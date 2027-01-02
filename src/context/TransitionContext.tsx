@@ -1,12 +1,13 @@
 import React, { createContext, useCallback, useContext, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import { loadCharacter } from '../pages/AboutPage/character.ts';
 import { loadGame } from '../pages/Projects/loadGame.ts';
 import './transitions.css';
 
 /**
  * project  the picture that was clicked grows into the top of the project's page
- * about    the page opens out of the photo in the menu, which becomes the portrait
+ * about    the page opens out of the photo in the menu, which becomes the character
  * fade     everything else
  */
 type Look = 'project' | 'about' | 'fade';
@@ -48,6 +49,7 @@ export function TransitionProvider({ children }: { children: React.ReactNode }) 
         if (path === TOKYO) loadGame();
 
         const open = async () => {
+            if (path === '/about') await atMost(600, loadCharacter());
             const onPage = new Promise<void>((done) => { arrived.current = done; });
             navigate(path, { state: { internalNav: true } });
             await atMost(1500, onPage);
